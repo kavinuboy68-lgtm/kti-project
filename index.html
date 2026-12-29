@@ -56,7 +56,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal-backdrop.open{display:flex}
 .modal{background:var(--panel);border:1px solid var(--border);border-radius:14px;max-width:440px;width:100%;padding:18px}
-.receipt-box{background:#fff;color:#0f172a;border-radius:12px;padding:16px;font-family:system-ui,sans-serif;max-width:380px;margin:0 auto}
+.receipt-box{background:#fff;color:#0f172a;border-radius:12px;padding:16px;font-family:system-ui,sans-serif;max-width:420px;margin:0 auto}
 .receipt-head{display:flex;align-items:center;gap:10px;border-bottom:2px dashed #cbd5e1;padding-bottom:10px;margin-bottom:10px}
 .receipt-logo{width:84px;height:48px;position:relative;flex:0 0 auto}
 .receipt-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#e2e8f0;color:#0f172a}
@@ -116,7 +116,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
     </div>
     <div class="card">
       <h2>Full Products & Main Storage (Password Protected)</h2>
-      <div class="tbl-wrap"><table><thead><tr><th>Product</th><th class="num">Total Produced</th><th class="num">Main Storage</th><th>Action</th></tr></thead><tbody id="fullProductsBody"></tbody></table></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Product</th><th class="num">Price (Rs.)</th><th class="num">Total Produced</th><th class="num">Main Storage</th><th>Action</th></tr></thead><tbody id="fullProductsBody"></tbody></table></div>
     </div>
     <div class="grid-2">
       <div class="card"><h2>Search Produced by Date</h2><div class="row"><label>Date <input type="date" id="searchDate" onchange="renderDateSearch()"></label></div><table><thead><tr><th>Product</th><th class="num">Qty</th></tr></thead><tbody id="dateSearchBody"></tbody></table></div>
@@ -145,8 +145,15 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
         <table><thead><tr><th>Ingredient</th><th>Unit</th><th class="num">Stock</th><th class="num">Price</th><th>Action</th></tr></thead><tbody id="rawStockBody"></tbody></table>
       </div>
       <div class="card">
-        <h2>Products & Recipes</h2>
-        <div class="row"><input id="newProdName" placeholder="New product"><button type="button" class="primary" onclick="addProd()">Add Product</button></div>
+        <h2>Products & Prices</h2>
+        <div class="row">
+          <input id="newProdName" placeholder="New product (e.g. Yoghurt)">
+          <input id="newProdPrice" type="number" step="any" min="0" placeholder="Price (Rs.)" style="width:110px">
+          <button type="button" class="primary" onclick="addProd()">Add Product</button>
+        </div>
+        <div class="tbl-wrap" style="margin-bottom:10px">
+          <table><thead><tr><th>Product</th><th class="num">Price (Rs.)</th><th>Action</th></tr></thead><tbody id="prodPricesBody"></tbody></table>
+        </div>
         <hr style="border:0;border-top:1px solid var(--border);margin:12px 0">
         <h3>Recipe per 1 Unit</h3>
         <div class="row">
@@ -174,7 +181,14 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
       <div class="card"><h2>Morning Lorry Loading</h2><div class="row"><label>Date <input type="date" id="lorryDate"></label><label>Lorry <select id="loadLorrySelect"></select></label><label>Product <select id="loadProdSelect"></select></label><label>Qty <input id="loadQty" type="number" step="any" style="width:85px"></label><button type="button" class="primary" onclick="loadLorry()">Load</button></div><table><thead><tr><th>Date</th><th>Lorry</th><th>Product</th><th class="num">Qty</th><th>Action</th></tr></thead><tbody id="loadLogBody"></tbody></table></div>
       <div class="card"><h2>Evening Returns</h2><div class="row"><label>Date <input type="date" id="returnDate"></label><label>Lorry <select id="returnLorrySelect"></select></label><label>Product <select id="returnProdSelect"></select></label><label>Qty <input id="returnQty" type="number" step="any" style="width:85px"></label><button type="button" class="success" onclick="recordReturn()">Return</button></div><table><thead><tr><th>Date</th><th>Lorry</th><th>Product</th><th class="num">Qty</th><th>Action</th></tr></thead><tbody id="returnLogBody"></tbody></table></div>
     </div>
-    <div class="card"><h2>Evening Lorry Summary</h2><div class="row"><label>Date <input type="date" id="lorrySummaryDate" onchange="renderSummary()"></label><label>Lorry <select id="lorrySummaryFilter" onchange="renderSummary()"></select></label></div><div class="tbl-wrap"><table><thead><tr><th>Lorry</th><th>Product</th><th class="num">Loaded</th><th class="num">Returned</th><th class="num">Billed</th><th class="num">Expired</th><th class="num">Sales</th></tr></thead><tbody id="lorrySummaryBody"></tbody></table></div></div>
+    <div class="card">
+      <h2>Evening Lorry Summary &amp; Return to Main Storage</h2>
+      <div class="row" style="justify-content:space-between">
+        <div class="row" style="margin:0"><label>Date <input type="date" id="lorrySummaryDate" onchange="renderSummary()"></label><label>Lorry <select id="lorrySummaryFilter" onchange="renderSummary()"></select></label></div>
+        <button type="button" class="success" onclick="moveRemainingToMainStorage()">Move Remaining to Main Storage</button>
+      </div>
+      <div class="tbl-wrap"><table><thead><tr><th>Lorry</th><th>Product</th><th class="num">Loaded</th><th class="num">Returned</th><th class="num">Billed</th><th class="num">Remaining</th><th class="num">Expired</th><th class="num">Sales</th></tr></thead><tbody id="lorrySummaryBody"></tbody></table></div>
+    </div>
   </section>
 
   <section id="mobile" class="tab-panel">
@@ -263,8 +277,10 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
         <div class="row" style="justify-content:space-between">
           <div class="row" style="margin:0">
             <button type="button" class="primary sm" onclick="drvOpenMenu()">Menu</button>
+            <button type="button" class="success sm" onclick="openDrvProducts()">Products</button>
+            <button type="button" class="primary sm" onclick="openDrvDaySummaries()">Day Summaries</button>
             <button type="button" class="sm" onclick="sendDriverGpsNow()">Share GPS</button>
-            <label style="flex-direction:row;align-items:center;gap:6px">Summary Date <input type="date" id="drvSummaryDate" onchange="renderDrvDash()"></label>
+            <label style="flex-direction:row;align-items:center;gap:6px">Date <input type="date" id="drvSummaryDate" onchange="renderDrvDash()"></label>
           </div>
           <button type="button" class="sm" onclick="drvBack()">← Back</button>
         </div>
@@ -283,6 +299,34 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
         <div class="card" style="margin-bottom:0">
           <h3>Selected Date Summary</h3>
           <div class="tbl-wrap"><table><thead><tr><th>Shop</th><th>Route</th><th>Type</th><th class="num">Disc+Exp</th><th class="num">Net</th><th>Receipt</th></tr></thead><tbody id="drvDateSummaryBody"></tbody></table></div>
+        </div>
+      </div>
+
+      <div id="drvScreenProducts" style="display:none">
+        <div class="row" style="justify-content:space-between">
+          <div><h3 style="margin:0">Lorry Products Stock</h3><div class="muted">Loaded qty minus billed qty on selected date</div></div>
+          <div class="row" style="margin:0">
+            <label style="flex-direction:row;align-items:center;gap:6px">Date <input type="date" id="drvProdStockDate" onchange="renderDrvProducts()"></label>
+            <button type="button" class="sm" onclick="drvBack()">← Back</button>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="margin-top:8px">
+          <table><thead><tr><th>Product</th><th class="num">Price</th><th class="num">Loaded</th><th class="num">Billed</th><th class="num">Remaining</th></tr></thead><tbody id="drvProductsBody"></tbody></table>
+        </div>
+      </div>
+
+      <div id="drvScreenDaySummaries" style="display:none">
+        <div class="row" style="justify-content:space-between">
+          <h3 style="margin:0">Day Summaries</h3>
+          <div class="row" style="margin:0">
+            <label style="flex-direction:row;align-items:center;gap:6px">Date <input type="date" id="drvDaySumDate" onchange="renderDrvDaySummarySheet()"></label>
+            <button type="button" class="sm" onclick="drvBack()">← Back</button>
+          </div>
+        </div>
+        <div id="drvDaySummarySheet" style="margin-top:10px"></div>
+        <div class="row" style="justify-content:center;margin-top:12px">
+          <button type="button" class="success" onclick="printDaySummary()">Print Day Summary</button>
+          <button type="button" class="primary" onclick="downloadDaySummary()">Download</button>
         </div>
       </div>
 
@@ -332,6 +376,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
         </div>
         <div class="row">
           <input id="catalogProdName" placeholder="Add product to catalog (saves for all routes/shops)">
+          <input id="catalogProdPrice" type="number" step="any" min="0" placeholder="Price" style="width:95px">
           <button type="button" class="primary sm" onclick="addCatalogProduct()">+ Add Product</button>
         </div>
         <div class="tbl-wrap">
@@ -393,7 +438,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 </div>
 
 <script>
-const KEY="kti_erp_full_v11",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pass_v1",DEFAULT_PASS="801264077v",DEFAULT_FB="https://kti-erp-default-rtdb.asia-southeast1.firebasedatabase.app";
+const KEY="kti_erp_full_v12",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pass_v1",DEFAULT_PASS="801264077v",DEFAULT_FB="https://kti-erp-default-rtdb.asia-southeast1.firebasedatabase.app";
 const qp=new URLSearchParams(location.search),IS_MOB=!qp.has("pc")&&(qp.get("mode")==="mobile"||matchMedia("(max-width:768px)").matches);
 const empty=()=>({firebaseUrl:DEFAULT_FB,updatedAt:0,resetAt:0,lorryResetAt:0,companyDiscounts:{},lorryLocations:{},ingredients:[],products:[],recipes:{},productionHistory:{},productionLogs:[],calendarRemarks:{},monthlyExpenses:{},lorries:[{name:"Lorry 1",password:"123"},{name:"Lorry 2",password:"123"}],lorryTargets:{},driverRoutes:[],driverShops:[],driverBills:[],loadLogs:[],returnLogs:[]});
 const normArr=v=>Array.isArray(v)?v:(v&&typeof v==="object"?Object.values(v):[]);
@@ -422,6 +467,7 @@ function normalizeState(){
   ["ingredients","products","productionLogs","driverRoutes","driverShops","driverBills","loadLogs","returnLogs","lorries"].forEach(k=>state[k]=normArr(state[k]));
   if(!state.lorries.length)state.lorries=empty().lorries;
   ["recipes","productionHistory","calendarRemarks","monthlyExpenses","lorryTargets","companyDiscounts","lorryLocations"].forEach(k=>{if(!state[k]||typeof state[k]!=="object")state[k]={}});
+  state.products.forEach(p=>{p.price=Number(p.price)||0;p.mainStorage=Number(p.mainStorage)||0});
   state.resetAt=Number(state.resetAt)||0;
   state.lorryResetAt=Number(state.lorryResetAt)||0;
   state.driverBills.forEach(b=>{
@@ -451,6 +497,18 @@ const escA=s=>String(s??"").replace(/['"\\]/g,"\\$&");
 const mergeId=(a=[],b=[])=>{const m=new Map();[...normArr(b),...normArr(a)].forEach(x=>x?.id&&m.set(x.id,x));return[...m.values()]};
 const mergeMap=(a={},b={})=>{const o={...(b||{})};for(const[k,v]of Object.entries(a||{}))o[k]={...(o[k]||{}),...(v||{})};return o};
 const mergeFlat=(a={},b={})=>({...(b||{}),...(a||{})});
+
+function billAchievedValue(b){
+  const items=normArr(b.items);
+  if(items.length){
+    return items.reduce((s,it)=>{
+      const prodPrice=Number(state.products.find(p=>p.id===it.pid)?.price)||0;
+      const price=Number(it.price)||prodPrice;
+      return s+(Number(it.qty)||0)*price;
+    },0);
+  }
+  return Number(b.netTotal)||0;
+}
 
 function showMsg(t,ok=true){statusMsg.textContent=t;statusMsg.className="msg "+(ok?"ok":"err");clearTimeout(showMsg._t);showMsg._t=setTimeout(()=>statusMsg.className="msg",3200)}
 function switchTab(id){document.querySelectorAll("#mainNavTabs .tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id===id));renderAll();if(id==="mobile")setTimeout(()=>{leafletMap?.invalidateSize();renderLorryMap()},120)}
@@ -593,7 +651,7 @@ async function pullCloud(manual=false){
   }catch{syncBadge.textContent="Offline"}
 }
 
-// GPS Tracking (Driver -> Firebase -> PC Map)
+// GPS Tracking
 async function pushDriverCoords(lat,lng,acc){
   if(!logged)return;
   const loc={lat:+lat.toFixed(6),lng:+lng.toFixed(6),acc:Math.round(acc||0),updatedAt:Date.now(),timeStr:new Date().toLocaleTimeString()};
@@ -643,8 +701,7 @@ function renderLorryMap(){
   const bounds=[];
   entries.forEach(([name,loc])=>{
     const m=L.marker([loc.lat,loc.lng]).addTo(leafletMap).bindPopup(`<strong>${esc(name)}</strong><br>Updated: ${esc(loc.timeStr||"")}<br><a href="https://maps.google.com/?q=${loc.lat},${loc.lng}" target="_blank">Open Google Maps</a>`);
-    leafletMarkers.push(m);
-    bounds.push([loc.lat,loc.lng]);
+    leafletMarkers.push(m);bounds.push([loc.lat,loc.lng]);
     if(entries.length===1)m.openPopup();
   });
   if(bounds.length===1)leafletMap.setView(bounds[0],15);
@@ -659,12 +716,14 @@ function toggleCustomUnit(){customUnitWrap.style.display=newIngUnitSelect.value=
 function getIngUnit(){if(newIngUnitSelect.value==="none")return"-";if(newIngUnitSelect.value==="custom")return(newIngUnit.value||"").trim()||"-";return newIngUnitSelect.value}
 function renderProdEntry(){prodEntryBody.innerHTML=state.products.map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${p.mainStorage}</td><td class="num"><input type="number" min="0" step="any" style="width:90px" data-pid="${p.id}" placeholder="0"></td></tr>`).join("")}
 function saveProduction(){const d=prodDate.value||today(),ent=[...prodEntryBody.querySelectorAll("input")].map(i=>({pid:i.dataset.pid,qty:+i.value||0})).filter(x=>x.qty>0);if(!ent.length)return showMsg("Enter qty",false);const need={};ent.forEach(({pid,qty})=>Object.entries(state.recipes[pid]||{}).forEach(([id,u])=>need[id]=(need[id]||0)+u*qty));for(const[id,req]of Object.entries(need)){const ing=state.ingredients.find(i=>i.id===id);if(!ing||ing.stock<req)return showMsg("Low stock: "+(ing?.name||id),false)}for(const[id,req]of Object.entries(need))state.ingredients.find(i=>i.id===id).stock-=req;state.productionHistory[d]||={};ent.forEach(({pid,qty})=>{const p=state.products.find(x=>x.id===pid),rec=state.recipes[pid]||{},cost=Object.entries(rec).reduce((s,[id,u])=>s+(state.ingredients.find(i=>i.id===id)?.unitPrice||0)*u*qty,0);p.mainStorage+=qty;state.productionHistory[d][pid]=(state.productionHistory[d][pid]||0)+qty;state.productionLogs.unshift({id:"pl_"+Date.now()+Math.random(),date:d,pid,qty,ingCost:+cost.toFixed(2),recipeSnapshot:{...rec}})});saveState();renderAll();showMsg("Saved")}
-function renderFullProds(){fullProductsBody.innerHTML=state.products.map(p=>{const t=Object.values(state.productionHistory).reduce((s,d)=>s+(d[p.id]||0),0);return`<tr><td>${esc(p.name)}</td><td class="num">${t}</td><td class="num"><strong>${p.mainStorage}</strong></td><td><button class="warn sm" onclick="reqPass('Edit ${escA(p.name)}',()=>{const v=prompt('Storage:',${p.mainStorage});if(v!==null){state.products.find(x=>x.id==='${p.id}').mainStorage=Math.max(0,+v||0);saveState();renderAll()}})">Edit</button> <button class="danger sm" onclick="reqPass('Delete ${escA(p.name)}',()=>{state.products=state.products.filter(x=>x.id!=='${p.id}');saveState();renderAll()})">Del</button></td></tr>`}).join("")||`<tr><td colspan="4" class="muted">None</td></tr>`}
+function renderFullProds(){fullProductsBody.innerHTML=state.products.map(p=>{const t=Object.values(state.productionHistory).reduce((s,d)=>s+(d[p.id]||0),0);return`<tr><td>${esc(p.name)}</td><td class="num">Rs.${Number(p.price||0).toFixed(2)}</td><td class="num">${t}</td><td class="num"><strong>${p.mainStorage}</strong></td><td><button class="warn sm" onclick="reqPass('Edit ${escA(p.name)}',()=>{const v=prompt('Storage:',${p.mainStorage});if(v!==null){state.products.find(x=>x.id==='${p.id}').mainStorage=Math.max(0,+v||0);saveState();renderAll()}})">Edit</button> <button class="danger sm" onclick="reqPass('Delete ${escA(p.name)}',()=>{state.products=state.products.filter(x=>x.id!=='${p.id}');saveState();renderAll()})">Del</button></td></tr>`}).join("")||`<tr><td colspan="5" class="muted">None</td></tr>`}
+function renderProdPrices(){if(!prodPricesBody)return;prodPricesBody.innerHTML=state.products.map(p=>`<tr><td>${esc(p.name)}</td><td class="num">Rs.${Number(p.price||0).toFixed(2)}</td><td><button class="primary sm" onclick="editProdPrice('${p.id}')">Set Price</button></td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`}
+function editProdPrice(pid){const p=state.products.find(x=>x.id===pid);if(!p)return;const v=prompt(`Enter price (Rs.) for ${p.name}:`,Number(p.price||0));if(v===null)return;p.price=Math.max(0,Number(v)||0);saveState();renderAll();showMsg(`Price updated for ${p.name}`)}
 function renderDateSearch(){const r=Object.entries(state.productionHistory[searchDate.value]||{}).filter(([,q])=>q>0);dateSearchBody.innerHTML=r.map(([pid,q])=>`<tr><td>${esc(state.products.find(p=>p.id===pid)?.name||pid)}</td><td class="num">${q}</td></tr>`).join("")||`<tr><td colspan="2" class="muted">None</td></tr>`}
 function renderProdLogs(){prodLogBody.innerHTML=state.productionLogs.slice(0,20).map(l=>`<tr><td>${l.date}</td><td>${esc(state.products.find(p=>p.id===l.pid)?.name||l.pid)}</td><td class="num">${l.qty}</td><td class="num">Rs.${(l.ingCost||0).toFixed(2)}</td><td><button class="danger sm" onclick="reqPass('Undo',()=>{const i=state.productionLogs.findIndex(x=>x.id==='${l.id}');if(i>-1){const x=state.productionLogs[i];const p=state.products.find(z=>z.id===x.pid);if(p)p.mainStorage=Math.max(0,p.mainStorage-x.qty);Object.entries(x.recipeSnapshot||{}).forEach(([id,u])=>{const ing=state.ingredients.find(g=>g.id===id);if(ing)ing.stock+=u*x.qty});state.productionLogs.splice(i,1);saveState();renderAll()}})">Undo</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">None</td></tr>`}
 function addOrTopUpIng(){const n=newIngName.value.trim();if(!n)return;const u=getIngUnit(),q=+newIngQty.value||0,p=+newIngPrice.value||0,ex=state.ingredients.find(i=>i.name.toLowerCase()===n.toLowerCase());if(ex){ex.stock+=q;ex.unit=u;if(p>0)ex.unitPrice=p}else state.ingredients.push({id:"i_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),name:n,unit:u,stock:q,unitPrice:p});newIngName.value=newIngUnit.value=newIngQty.value=newIngPrice.value="";newIngUnitSelect.value="kg";toggleCustomUnit();saveState();renderAll();showMsg("Ingredient saved")}
 function renderRawStock(){rawStockBody.innerHTML=state.ingredients.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.unit||"-")}</td><td class="num">${i.stock}</td><td class="num">Rs.${(i.unitPrice||0).toFixed(2)}</td><td><button class="danger sm" onclick="state.ingredients=state.ingredients.filter(x=>x.id!=='${i.id}');saveState();renderAll()">Del</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">None</td></tr>`}
-function addProd(){const n=newProdName.value.trim();if(!n)return;const id="p_"+Date.now()+"_"+Math.random().toString(36).slice(2,6);state.products.push({id,name:n,mainStorage:0});state.recipes[id]={};newProdName.value="";saveState();renderAll()}
+function addProd(){const n=newProdName.value.trim();if(!n)return;const pr=Math.max(0,Number(newProdPrice.value)||0);const id="p_"+Date.now()+"_"+Math.random().toString(36).slice(2,6);state.products.push({id,name:n,price:pr,mainStorage:0});state.recipes[id]={};newProdName.value=newProdPrice.value="";saveState();renderAll()}
 function renderRecipeSelects(){const pv=recipeProdSelect.value,iv=recipeIngSelect.value;recipeProdSelect.innerHTML=state.products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");recipeIngSelect.innerHTML=state.ingredients.map(i=>`<option value="${i.id}">${esc(i.name)} (${esc(i.unit||"-")})</option>`).join("");if(pv&&state.products.some(p=>p.id===pv))recipeProdSelect.value=pv;if(iv&&state.ingredients.some(i=>i.id===iv))recipeIngSelect.value=iv}
 function saveRecipeItem(){const pid=recipeProdSelect.value,id=recipeIngSelect.value,q=+recipeQtyInput.value;if(!pid||!id||!(q>0))return;state.recipes[pid]={...(state.recipes[pid]||{}),[id]:q};recipeQtyInput.value="";saveState();renderRecipeEditor()}
 function renderRecipeEditor(){const pid=recipeProdSelect.value;recipeBody.innerHTML=Object.entries(state.recipes[pid]||{}).map(([id,q])=>{const ing=state.ingredients.find(i=>i.id===id);return`<tr><td>${esc(ing?.name||id)}</td><td class="num">${q}</td><td class="num">Rs.${((ing?.unitPrice||0)*q).toFixed(2)}</td><td><button class="sm" onclick="delete state.recipes['${pid}']['${id}'];saveState();renderRecipeEditor()">X</button></td></tr>`}).join("")||`<tr><td colspan="4" class="muted">None</td></tr>`}
@@ -676,11 +735,46 @@ const mExp=ym=>(state.monthlyExpenses[ym]||={workers:[],electric:0,fuel:0,maint:
 function addWorker(){const ym=expenseMonth.value||month(),n=workerNameInput.value.trim(),s=+workerSalaryInput.value||0;if(!n)return;mExp(ym).workers.push({id:"w_"+Date.now(),name:n,salary:s});workerNameInput.value=workerSalaryInput.value="";saveState();renderExpenses()}
 function saveBills(){const e=mExp(expenseMonth.value||month());e.electric=+expElectric.value||0;e.fuel=+expFuel.value||0;e.maint=+expMaint.value||0;e.other=+expOther.value||0;saveState();showMsg("Bills saved")}
 function renderExpenses(){const e=mExp(expenseMonth.value||month());expElectric.value=e.electric;expFuel.value=e.fuel;expMaint.value=e.maint;expOther.value=e.other;workersBody.innerHTML=normArr(e.workers).map(w=>`<tr><td>${esc(w.name)}</td><td class="num">Rs.${Number(w.salary||0).toFixed(2)}</td><td><button class="danger sm" onclick="state.monthlyExpenses['${expenseMonth.value||month()}'].workers=state.monthlyExpenses['${expenseMonth.value||month()}'].workers.filter(x=>x.id!=='${w.id}');saveState();renderExpenses()">Del</button></td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`}
-function calcProfit(full){const ym=`${profitYear.value}-${profitMonth.value}`,ing=state.productionLogs.filter(l=>l.date.startsWith(ym)).reduce((s,l)=>s+(l.ingCost||0),0),e=mExp(ym),sal=normArr(e.workers).reduce((s,w)=>s+(w.salary||0),0),bills=(e.electric||0)+(e.fuel||0)+(e.maint||0)+(e.other||0),cost=ing+sal+bills;resTotalCost.textContent="Rs."+cost.toFixed(2);resCostBreakdown.textContent=`Ing:${ing.toFixed(0)} Sal:${sal.toFixed(0)} Bills:${bills.toFixed(0)}`;if(!full)return;const mb=state.driverBills.filter(b=>b.date.startsWith(ym)),sales=mb.reduce((s,b)=>s+b.netTotal,0);resTotalSales.textContent="Rs."+sales.toFixed(2);resNetProfit.textContent="Rs."+(sales-cost).toFixed(2)}
+function calcProfit(full){const ym=`${profitYear.value}-${profitMonth.value}`,ing=state.productionLogs.filter(l=>l.date.startsWith(ym)).reduce((s,l)=>s+(l.ingCost||0),0),e=mExp(ym),sal=normArr(e.workers).reduce((s,w)=>s+(w.salary||0),0),bills=(e.electric||0)+(e.fuel||0)+(e.maint||0)+(e.other||0),cost=ing+sal+bills;resTotalCost.textContent="Rs."+cost.toFixed(2);resCostBreakdown.textContent=`Ing:${ing.toFixed(0)} Sal:${sal.toFixed(0)} Bills:${bills.toFixed(0)}`;if(!full)return;const mb=state.driverBills.filter(b=>b.date.startsWith(ym)),sales=mb.reduce((s,b)=>s+billAchievedValue(b),0);resTotalSales.textContent="Rs."+sales.toFixed(2);resNetProfit.textContent="Rs."+(sales-cost).toFixed(2)}
+
 function loadLorry(){const p=state.products.find(x=>x.id===loadProdSelect.value),q=+loadQty.value;if(!p||!(q>0)||Number(p.mainStorage)<q)return showMsg("Invalid/low stock",false);p.mainStorage-=q;state.loadLogs.unshift({id:"ld_"+Date.now(),date:lorryDate.value||today(),lorry:loadLorrySelect.value,pid:p.id,qty:q});loadQty.value="";saveState();renderAll()}
-function recordReturn(){const p=state.products.find(x=>x.id===returnProdSelect.value),q=+returnQty.value;if(!p||!(q>0))return;p.mainStorage+=q;state.returnLogs.unshift({id:"rt_"+Date.now(),date:returnDate.value||today(),lorry:returnLorrySelect.value,pid:p.id,qty:q});returnQty.value="";saveState();renderAll()}
+function recordReturn(){const p=state.products.find(x=>x.id===returnProdSelect.value),q=+returnQty.value;if(!p||!(q>0))return;p.mainStorage+=q;state.returnLogs.unshift({id:"rt_"+Date.now(),date:returnDate.value||today(),lorry:returnLorrySelect.value,pid:p.id,qty:q,autoMoved:false});returnQty.value="";saveState();renderAll()}
 function renderLorryLogs(){const pn=id=>state.products.find(p=>p.id===id)?.name||id;loadLogBody.innerHTML=state.loadLogs.slice(0,15).map((r,i)=>`<tr><td>${r.date}</td><td>${esc(r.lorry)}</td><td>${esc(pn(r.pid))}</td><td class="num">${r.qty}</td><td><button class="danger sm" onclick="const x=state.loadLogs.splice(${i},1)[0];const p=state.products.find(z=>z.id===x.pid);if(p)p.mainStorage+=x.qty;saveState();renderAll()">Undo</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">None</td></tr>`;returnLogBody.innerHTML=state.returnLogs.slice(0,15).map((r,i)=>`<tr><td>${r.date}</td><td>${esc(r.lorry)}</td><td>${esc(pn(r.pid))}</td><td class="num">${r.qty}</td><td><button class="danger sm" onclick="const x=state.returnLogs.splice(${i},1)[0];const p=state.products.find(z=>z.id===x.pid);if(p)p.mainStorage=Math.max(0,p.mainStorage-x.qty);saveState();renderAll()">Undo</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">None</td></tr>`}
-function renderSummary(){const d=lorrySummaryDate.value,f=lorrySummaryFilter.value||"ALL",map=new Map(),ens=(l,p)=>map.get(l+"__"+p)||map.set(l+"__"+p,{l,p,ld:0,rt:0,bq:0,eq:0,sr:0}).get(l+"__"+p);state.loadLogs.forEach(r=>{if((!d||r.date===d)&&(f==="ALL"||r.lorry===f))ens(r.lorry,r.pid).ld+=r.qty});state.returnLogs.forEach(r=>{if((!d||r.date===d)&&(f==="ALL"||r.lorry===f))ens(r.lorry,r.pid).rt+=r.qty});state.driverBills.forEach(b=>{if((!d||b.date===d)&&(f==="ALL"||b.lorry===f))normArr(b.items).forEach(it=>{const x=ens(b.lorry,it.pid);x.bq+=it.qty;x.eq+=it.expQty||0;x.sr+=it.lineNet})});lorrySummaryBody.innerHTML=[...map.values()].map(x=>`<tr><td>${esc(x.l)}</td><td>${esc(state.products.find(p=>p.id===x.p)?.name||x.p)}</td><td class="num">${x.ld}</td><td class="num">${x.rt}</td><td class="num">${x.bq}</td><td class="num">${x.eq}</td><td class="num">Rs.${x.sr.toFixed(2)}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">None</td></tr>`}
+
+function computeLorrySummaryRows(d,f){
+  const map=new Map(),ens=(l,p)=>map.get(l+"__"+p)||map.set(l+"__"+p,{l,p,ld:0,rt:0,bq:0,eq:0,sr:0}).get(l+"__"+p);
+  state.loadLogs.forEach(r=>{if((!d||r.date===d)&&(f==="ALL"||r.lorry===f))ens(r.lorry,r.pid).ld+=Number(r.qty)||0});
+  state.returnLogs.forEach(r=>{if((!d||r.date===d)&&(f==="ALL"||r.lorry===f))ens(r.lorry,r.pid).rt+=Number(r.qty)||0});
+  state.driverBills.forEach(b=>{if((!d||b.date===d)&&(f==="ALL"||b.lorry===f))normArr(b.items).forEach(it=>{const x=ens(b.lorry,it.pid);x.bq+=(Number(it.qty)||0)+(Number(it.freeQty)||0);x.eq+=Number(it.expQty)||0;x.sr+=Number(it.lineNet)||0})});
+  return[...map.values()];
+}
+function renderSummary(){
+  const d=lorrySummaryDate.value,f=lorrySummaryFilter.value||"ALL",rows=computeLorrySummaryRows(d,f);
+  lorrySummaryBody.innerHTML=rows.map(x=>{
+    const rem=Math.max(0,x.ld-x.rt-x.bq);
+    return`<tr><td>${esc(x.l)}</td><td>${esc(state.products.find(p=>p.id===x.p)?.name||x.p)}</td><td class="num">${x.ld}</td><td class="num">${x.rt}</td><td class="num">${x.bq}</td><td class="num"><strong>${rem}</strong></td><td class="num">${x.eq}</td><td class="num">Rs.${x.sr.toFixed(2)}</td></tr>`;
+  }).join("")||`<tr><td colspan="8" class="muted">None</td></tr>`;
+}
+function moveRemainingToMainStorage(){
+  const d=lorrySummaryDate.value||today(),f=lorrySummaryFilter.value||"ALL";
+  const rows=computeLorrySummaryRows(d,f);
+  let movedCount=0,movedQtyTotal=0;
+  rows.forEach(x=>{
+    const rem=Math.max(0,x.ld-x.rt-x.bq);
+    if(rem>0){
+      const p=state.products.find(z=>z.id===x.p);
+      if(p){
+        p.mainStorage=Number(p.mainStorage||0)+rem;
+        state.returnLogs.unshift({id:"rt_auto_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),date:d,lorry:x.l,pid:x.p,qty:rem,autoMoved:true});
+        movedCount++;movedQtyTotal+=rem;
+      }
+    }
+  });
+  if(!movedCount)return showMsg("No remaining stock to move",false);
+  saveState();renderAll();
+  showMsg(`Moved ${movedQtyTotal} units (${movedCount} items) to Main Storage`);
+}
+
 function addLorry(){const n=newLorryName.value.trim(),p=newLorryPass.value.trim();if(!n||!p)return;state.lorries.push({name:n,password:p});newLorryName.value=newLorryPass.value="";saveState();renderAll()}
 function changeLorryPass(name){const l=state.lorries.find(x=>x.name===name);if(!l)return;const oldP=prompt(`Enter current password for ${name}:`);if(oldP===null)return;if(oldP.trim()!==String(l.password))return showMsg("Old lorry password is wrong",false);const newP=prompt(`Enter new password for ${name}:`);if(!newP||!newP.trim())return showMsg("New password cannot be empty",false);l.password=newP.trim();saveState();renderAll();showMsg(`${name} password updated`)}
 function renderLorries(){
@@ -696,12 +790,99 @@ function renderLorries(){
 }
 function saveTarget(){const k=`${pcTargetLorrySel.value}__${pcTargetMonth.value||month()}`,pid=pcTargetProdSel.value,q=+pcTargetQty.value,p=+pcTargetPrice.value;if(pid&&q>0){(state.lorryTargets[k]||={})[pid]={qty:q,price:p||0};pcTargetQty.value="";saveState();renderTargets()}}
 function renderTargets(){const k=`${pcTargetLorrySel.value}__${pcTargetMonth.value||month()}`,m=state.lorryTargets[k]||{};pcTargetBody.innerHTML=Object.entries(m).map(([pid,o])=>`<tr><td>${esc(state.products.find(p=>p.id===pid)?.name||pid)}</td><td class="num">${o.qty}</td><td class="num">${o.price}</td><td class="num">${(o.qty*o.price).toFixed(2)}</td><td><button class="danger sm" onclick="delete state.lorryTargets['${escA(k)}']['${pid}'];saveState();renderTargets()">Del</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">None</td></tr>`}
-function inspectLorry(){const l=state.lorries.find(x=>x.name===pcInspectLorrySel.value);if(!l||l.password!==pcInspectPass.value)return showMsg("Wrong pass",false);pcInspectResult.style.display="block";pcInspectShopsBody.innerHTML=state.driverShops.filter(s=>s.lorry===l.name).map(s=>`<tr><td>${esc(s.route)}</td><td>${esc(s.shop)}</td><td>${esc(s.phone)}</td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`;pcInspectBillsBody.innerHTML=state.driverBills.filter(b=>b.lorry===l.name&&(!pcInspectDate.value||b.date===pcInspectDate.value)).map(b=>`<tr><td>${b.date}</td><td>${esc(b.shop)}</td><td>${b.payType}</td><td class="num">Rs.${b.netTotal.toFixed(2)}</td></tr>`).join("")||`<tr><td colspan="4" class="muted">None</td></tr>`}
+function inspectLorry(){const l=state.lorries.find(x=>x.name===pcInspectLorrySel.value);if(!l||l.password!==pcInspectPass.value)return showMsg("Wrong pass",false);pcInspectResult.style.display="block";pcInspectShopsBody.innerHTML=state.driverShops.filter(s=>s.lorry===l.name).map(s=>`<tr><td>${esc(s.route)}</td><td>${esc(s.shop)}</td><td>${esc(s.phone)}</td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`;pcInspectBillsBody.innerHTML=state.driverBills.filter(b=>b.lorry===l.name&&(!pcInspectDate.value||b.date===pcInspectDate.value)).map(b=>`<tr><td>${b.date}</td><td>${esc(b.shop)}</td><td>${b.payType}</td><td class="num">Rs.${Number(b.netTotal||0).toFixed(2)}</td></tr>`).join("")||`<tr><td colspan="4" class="muted">None</td></tr>`}
 
-function showDrvScreen(id,push=true){const cur=["drvScreenLogin","drvScreenDash","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].find(x=>document.getElementById(x).style.display!=="none");if(push&&cur&&cur!==id)drvStack.push(cur);["drvScreenLogin","drvScreenDash","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].forEach(x=>document.getElementById(x).style.display=x===id?"block":"none")}
+function showDrvScreen(id,push=true){const cur=["drvScreenLogin","drvScreenDash","drvScreenProducts","drvScreenDaySummaries","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].find(x=>document.getElementById(x).style.display!=="none");if(push&&cur&&cur!==id)drvStack.push(cur);["drvScreenLogin","drvScreenDash","drvScreenProducts","drvScreenDaySummaries","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].forEach(x=>document.getElementById(x).style.display=x===id?"block":"none")}
 function drvBack(){const prev=drvStack.pop();if(prev)showDrvScreen(prev,false);else if(logged)drvLogout()}
-async function drvLogin(){const l=state.lorries.find(x=>x.name===loginLorryName.value&&x.password===loginLorryPass.value);if(!l)return showMsg("Invalid pass",false);logged=l.name;drvStack=[];driverSessionBar.style.display="flex";loggedLorryBadge.textContent=logged;drvSummaryDate.value=today();await pullCloud(false);startDriverGpsWatch();renderDrvDash();showDrvScreen("drvScreenDash",false)}
+async function drvLogin(){const l=state.lorries.find(x=>x.name===loginLorryName.value&&x.password===loginLorryPass.value);if(!l)return showMsg("Invalid pass",false);logged=l.name;drvStack=[];driverSessionBar.style.display="flex";loggedLorryBadge.textContent=logged;const t=today();drvSummaryDate.value=t;drvProdStockDate.value=t;drvDaySumDate.value=t;await pullCloud(false);startDriverGpsWatch();renderDrvDash();showDrvScreen("drvScreenDash",false)}
 function drvLogout(){stopDriverGpsWatch();logged=null;drvStack=[];driverSessionBar.style.display="none";driverPassForm.style.display="none";showDrvScreen("drvScreenLogin",false)}
+
+function getLorryRemainingMap(lorry,dateStr){
+  const loaded={},billed={};
+  state.loadLogs.filter(r=>r.lorry===lorry&&r.date===dateStr).forEach(r=>{loaded[r.pid]=(loaded[r.pid]||0)+(Number(r.qty)||0)});
+  state.driverBills.filter(b=>b.lorry===lorry&&b.date===dateStr).forEach(b=>{
+    normArr(b.items).forEach(it=>{billed[it.pid]=(billed[it.pid]||0)+(Number(it.qty)||0)+(Number(it.freeQty)||0)});
+  });
+  const ids=new Set([...Object.keys(loaded),...Object.keys(billed)]);
+  const out={};
+  ids.forEach(pid=>{
+    const ld=loaded[pid]||0,bl=billed[pid]||0;
+    out[pid]={pid,loaded:ld,billed:bl,remaining:ld-bl};
+  });
+  return out;
+}
+
+function openDrvProducts(){
+  if(!logged)return;
+  drvProdStockDate.value=drvSummaryDate.value||today();
+  renderDrvProducts();
+  showDrvScreen("drvScreenProducts");
+}
+function renderDrvProducts(){
+  if(!logged)return;
+  const d=drvProdStockDate.value||today();
+  const map=getLorryRemainingMap(logged,d);
+  const rows=Object.values(map);
+  drvProductsBody.innerHTML=rows.map(r=>{
+    const p=state.products.find(x=>x.id===r.pid);
+    const remStyle=r.remaining<=0?'style="color:#fca5a5"':'style="color:#86efac"';
+    return`<tr><td><strong>${esc(p?.name||r.pid)}</strong></td><td class="num">Rs.${Number(p?.price||0).toFixed(2)}</td><td class="num">${r.loaded}</td><td class="num">${r.billed}</td><td class="num" ${remStyle}><strong>${r.remaining}</strong></td></tr>`;
+  }).join("")||`<tr><td colspan="5" class="muted">No products loaded for ${d}</td></tr>`;
+}
+
+function openDrvDaySummaries(){
+  if(!logged)return;
+  drvDaySumDate.value=drvSummaryDate.value||today();
+  renderDrvDaySummarySheet();
+  showDrvScreen("drvScreenDaySummaries");
+}
+function buildDaySummaryData(lorry,d){
+  const bills=state.driverBills.filter(b=>b.lorry===lorry&&b.date===d);
+  const prodMap=new Map();
+  let achieved=0,cash=0,credit=0,cheque=0,expVal=0,discVal=0;
+  bills.forEach(b=>{
+    achieved+=billAchievedValue(b);
+    cash+=Number(b.cashPaid||0);
+    credit+=Number(b.creditBalance||0);
+    if(b.payType==="CHEQUE")cheque+=Number(b.netTotal||0);
+    expVal+=Number(b.expiredTotal||0);
+    discVal+=Number(b.discountTotal||0);
+    normArr(b.items).forEach(it=>{
+      const prodPrice=Number(state.products.find(p=>p.id===it.pid)?.price)||0;
+      const price=Number(it.price)||prodPrice;
+      const qty=Number(it.qty)||0;
+      const cur=prodMap.get(it.pid)||{name:it.name||it.pid,qty:0,price,total:0};
+      cur.qty+=qty;cur.price=price;cur.total+=qty*price;
+      prodMap.set(it.pid,cur);
+    });
+  });
+  const recovery=state.driverBills.filter(b=>b.lorry===lorry).reduce((s,b)=>s+normArr(b.recoveries).filter(r=>r.date===d).reduce((a,r)=>a+Number(r.amount||0),0),0);
+  const totalCash=cash+credit+cheque+recovery;
+  return{billsCount:bills.length,products:[...prodMap.values()],achieved,cash,credit,cheque,recovery,totalCash,expVal,discVal};
+}
+function renderDrvDaySummarySheet(){
+  if(!logged)return;
+  const d=drvDaySumDate.value||today();
+  const s=buildDaySummaryData(logged,d);
+  const prodRows=s.products.map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${p.qty}</td><td class="num">${p.price.toFixed(2)}</td><td class="num">${p.total.toFixed(2)}</td></tr>`).join("")||`<tr><td colspan="4" style="color:#64748b">No products sold</td></tr>`;
+  drvDaySummarySheet.innerHTML=`<div id="daySummaryPrintArea"><div class="receipt-box"><div class="receipt-head"><div class="receipt-logo" id="daySumLogoBox"><img src="logo.png" alt="KTi FOODS" onload="this.style.display='block'" onerror="this.remove()"></div><div><strong style="font-size:15px">KTi FOODS</strong><div style="font-size:11px;color:#475569">Day Summary · ${d} · ${esc(logged)}</div></div></div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><span><strong>Bills Count:</strong> ${s.billsCount}</span><span><strong>Achieved:</strong> Rs. ${s.achieved.toFixed(2)}</span></div><table style="width:100%;font-size:12px;color:#0f172a;border-collapse:collapse"><thead><tr><th style="color:#334155">Product</th><th class="num" style="color:#334155">Sold</th><th class="num" style="color:#334155">Price</th><th class="num" style="color:#334155">Amount</th></tr></thead><tbody>${prodRows}</tbody></table><hr style="border:0;border-top:1px dashed #94a3b8;margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>Cash</span><span>Rs. ${s.cash.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit</span><span>Rs. ${s.credit.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Cheque</span><span>Rs. ${s.cheque.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit Recovery</span><span>Rs. ${s.recovery.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-top:6px"><span>TOTAL CASH</span><span>Rs. ${s.totalCash.toFixed(2)}</span></div></div></div>`;
+  mountKtiLogo(document.getElementById("daySumLogoBox"));
+}
+function printDaySummary(){
+  const el=document.getElementById("daySummaryPrintArea");
+  if(!el)return;
+  const pa=document.getElementById("printArea");
+  const prev=pa.innerHTML;
+  pa.innerHTML=el.innerHTML;
+  window.print();
+  pa.innerHTML=prev;
+}
+function downloadDaySummary(){
+  if(!logged)return;
+  const d=drvDaySumDate.value||today(),s=buildDaySummaryData(logged,d);
+  const txt=["KTi FOODS - DAY SUMMARY",`Date: ${d} | Lorry: ${logged}`,`Bills Count: ${s.billsCount}`,...s.products.map(p=>`${p.name}: ${p.qty} x ${p.price.toFixed(2)} = ${p.total.toFixed(2)}`),`Achieved: Rs.${s.achieved.toFixed(2)}`,`Cash: Rs.${s.cash.toFixed(2)}`,`Credit: Rs.${s.credit.toFixed(2)}`,`Cheque: Rs.${s.cheque.toFixed(2)}`,`Credit Recovery: Rs.${s.recovery.toFixed(2)}`,`TOTAL CASH: Rs.${s.totalCash.toFixed(2)}`].join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_DaySummary_${logged}_${d}.txt`;a.click();
+}
 
 function renderDrvDash(){
   if(!logged)return;
@@ -710,7 +891,7 @@ function renderDrvDash(){
   const mb=allLorryBills.filter(b=>b.date.startsWith(ym));
   const tm=state.lorryTargets?.[`${logged}__${ym}`]||{};
   const targetRs=Object.values(tm).reduce((s,o)=>(s+(+o.qty||0)*(+o.price||0)),0);
-  const achRs=mb.reduce((s,b)=>s+Number(b.netTotal||0),0);
+  const achRs=mb.reduce((s,b)=>s+billAchievedValue(b),0);
 
   const rawDisc=state.companyDiscounts?.[`${logged}__${ym}`];
   const compPct=Number(typeof rawDisc==="object"&&rawDisc!==null?rawDisc.pct:rawDisc)||0;
@@ -774,9 +955,9 @@ function recoverCreditBill(bid){
 }
 
 function openBilling(){const s=state.driverShops.find(x=>x.id===activeShopId);if(!s)return;billingTitle.textContent="Billing — "+s.shop;billingBillNo.textContent="Bill #"+(Date.now().toString().slice(-6));renderBillingGrid();showDrvScreen("drvScreenBilling")}
-function addCatalogProduct(){const n=catalogProdName.value.trim();if(!n)return;const id="p_"+Date.now()+"_"+Math.random().toString(36).slice(2,5);state.products.push({id,name:n,mainStorage:0});state.recipes[id]={};catalogProdName.value="";saveState();renderBillingGrid();renderAll()}
-function renderBillingGrid(){billingGridBody.innerHTML=state.products.map(p=>`<tr data-pid="${p.id}"><td><strong>${esc(p.name)}</strong></td><td><input type="number" step="any" class="b-price" style="width:85px" placeholder="0"></td><td><input type="number" step="any" class="b-qty" style="width:70px" placeholder="0"></td><td><input type="number" step="any" class="b-free" style="width:70px" placeholder="0"></td><td><input type="number" step="any" class="b-disc" style="width:75px" placeholder="0"></td><td><input type="number" step="any" class="b-exp" style="width:70px" placeholder="0"></td></tr>`).join("")||`<tr><td colspan="6" class="muted">Add products first</td></tr>`}
-function clearBillingInputs(){billingGridBody.querySelectorAll("input").forEach(i=>i.value="");showMsg("Bill inputs cleared")}
+function addCatalogProduct(){const n=catalogProdName.value.trim();if(!n)return;const pr=Math.max(0,Number(catalogProdPrice.value)||0);const id="p_"+Date.now()+"_"+Math.random().toString(36).slice(2,5);state.products.push({id,name:n,price:pr,mainStorage:0});state.recipes[id]={};catalogProdName.value=catalogProdPrice.value="";saveState();renderBillingGrid();renderAll()}
+function renderBillingGrid(){billingGridBody.innerHTML=state.products.map(p=>`<tr data-pid="${p.id}"><td><strong>${esc(p.name)}</strong></td><td><input type="number" step="any" class="b-price" style="width:85px" value="${Number(p.price||0)}" placeholder="0"></td><td><input type="number" step="any" class="b-qty" style="width:70px" placeholder="0"></td><td><input type="number" step="any" class="b-free" style="width:70px" placeholder="0"></td><td><input type="number" step="any" class="b-disc" style="width:75px" placeholder="0"></td><td><input type="number" step="any" class="b-exp" style="width:70px" placeholder="0"></td></tr>`).join("")||`<tr><td colspan="6" class="muted">Add products first</td></tr>`}
+function clearBillingInputs(){billingGridBody.querySelectorAll("input").forEach(i=>{if(!i.classList.contains("b-price"))i.value=""});showMsg("Bill inputs cleared")}
 function collectBillItems(){
   const rows=[...billingGridBody.querySelectorAll("tr[data-pid]")],items=[];
   rows.forEach(tr=>{
@@ -849,17 +1030,35 @@ function renderReceipt(b){
 }
 
 function viewPastReceipt(bid){const b=state.driverBills.find(x=>x.id===bid);if(!b)return;lastReceipt=b;partialCreditBox.style.display="none";renderReceipt(b);receiptPreviewWrap.style.display="block";showDrvScreen("drvScreenPayment")}
-async function finalizeAndPrintBill(){if(!lastReceipt)return;if(lastReceipt.payType==="CHEQUE")lastReceipt.chequeNo=chequeNoInput.value.trim()||lastReceipt.chequeNo||"N/A";renderReceipt(lastReceipt);if(!state.driverBills.some(x=>x.id===lastReceipt.id))state.driverBills.unshift(lastReceipt);await saveState();renderDrvDash();renderSummary();window.print()}
+async function finalizeAndPrintBill(){
+  if(!lastReceipt)return;
+  if(lastReceipt.payType==="CHEQUE")lastReceipt.chequeNo=chequeNoInput.value.trim()||lastReceipt.chequeNo||"N/A";
+  renderReceipt(lastReceipt);
+  const exists=state.driverBills.some(x=>x.id===lastReceipt.id);
+  if(!exists){
+    const remMap=getLorryRemainingMap(lastReceipt.lorry,lastReceipt.date);
+    for(const it of normArr(lastReceipt.items)){
+      const need=(Number(it.qty)||0)+(Number(it.freeQty)||0);
+      const curRem=remMap[it.pid]?.remaining??0;
+      if(need>0&&curRem<need){
+        const pName=state.products.find(p=>p.id===it.pid)?.name||it.name||it.pid;
+        return showMsg(`Low lorry stock for ${pName}: Remaining ${curRem}, Need ${need}`,false);
+      }
+    }
+    state.driverBills.unshift(lastReceipt);
+  }
+  await saveState();renderDrvDash();renderSummary();renderDrvProducts();window.print();
+}
 function downloadReceiptFile(){if(!lastReceipt)return;const b=lastReceipt,txt=[`KTi FOODS`,`Bill #${b.billNo} | ${b.date} | ${b.lorry}`,`Shop: ${b.shop} (${b.route})`,`Payment: ${b.payType}${b.chequeNo?" #"+b.chequeNo:""}`,...normArr(b.items).map(i=>`${i.name} x${i.qty} @ ${i.price} = ${i.lineNet.toFixed(2)}`),`Discount: Rs.${Number(b.discountTotal||0).toFixed(2)}`,...(Number(b.expiredTotal||0)>0?[`Expired Value: Rs.${Number(b.expiredTotal||0).toFixed(2)}`]:[]),...(b.payType==="CREDIT"?[`Cash Paid: Rs.${Number(b.cashPaid||0).toFixed(2)}`,`Credit Balance: Rs.${Number(b.creditBalance||0).toFixed(2)}`]:[]),`TOTAL: Rs.${Number(b.netTotal||0).toFixed(2)}`].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_Bill_${b.billNo}.txt`;a.click()}
 
 function exportCSV(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([["Date,Lorry,Shop,Type,Cash,CreditBal,Net,Disc,ExpVal",...state.driverBills.map(b=>`${b.date},"${b.lorry}","${b.shop}",${b.payType},${b.cashPaid||0},${b.creditBalance||0},${b.netTotal},${b.discountTotal},${b.expiredTotal||0}`)].join("\n")],{type:"text/csv"}));a.download=`kti_erp_${today()}.csv`;a.click()}
 function backupJSON(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));a.download=`kti_backup_${today()}.json`;a.click()}
 function restoreJSON(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{state={...empty(),...JSON.parse(r.result)};normalizeState();saveState();renderAll();showMsg("Restored")}catch{showMsg("Invalid file",false)}};r.readAsText(f);e.target.value=""}
 
-function renderAll(){try{normalizeState();renderProdEntry();renderFullProds();renderDateSearch();renderProdLogs();renderRawStock();renderRecipeSelects();renderRecipeEditor();renderRemarks();renderDailyCost();renderExpenses();renderLorryLogs();renderSummary();renderLorries();renderTargets();renderLorryMap();updateQr();if(logged)renderDrvDash()}catch(err){showMsg("Render error: "+(err?.message||err),false)}}
+function renderAll(){try{normalizeState();renderProdEntry();renderFullProds();renderProdPrices();renderDateSearch();renderProdLogs();renderRawStock();renderRecipeSelects();renderRecipeEditor();renderRemarks();renderDailyCost();renderExpenses();renderLorryLogs();renderSummary();renderLorries();renderTargets();renderLorryMap();updateQr();if(logged){renderDrvDash();renderDrvProducts()}}catch(err){showMsg("Render error: "+(err?.message||err),false)}}
 
 const t=today(),m=month();
-["prodDate","searchDate","calRemarkDate","costSearchDate","lorryDate","returnDate","lorrySummaryDate","drvSummaryDate","pcInspectDate"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=t});
+["prodDate","searchDate","calRemarkDate","costSearchDate","lorryDate","returnDate","lorrySummaryDate","drvSummaryDate","drvProdStockDate","drvDaySumDate","pcInspectDate"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=t});
 ["expenseMonth","pcTargetMonth","pcDiscMonth"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=m});
 profitYear.value=t.slice(0,4);profitMonth.value=t.slice(5,7);
 state.firebaseUrl=cleanFb(state.firebaseUrl)||DEFAULT_FB;firebaseUrlInput.value=state.firebaseUrl;mobileUrlInput.value=localStorage.getItem(URL_KEY)||location.href.split("?")[0];
