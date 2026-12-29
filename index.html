@@ -20,7 +20,7 @@ button,input,select,textarea{background:var(--card);color:var(--text);border:1px
 button{cursor:pointer;font-weight:600}
 button:hover{border-color:var(--accent);transform:translateY(-1px)}
 .primary{background:linear-gradient(135deg,#0284c7,#0ea5e9);border-color:#0ea5e9}
-.success{background:linear-gradient(135deg,#15803d,#22c55e);border-color:#22c55e;color:#052e16}
+.success{background:linear-gradient(135deg,#15803d,#22c55e);border-color:#22c5e9;color:#052e16}
 .warn{background:#b45309;border-color:#d97706}
 .danger{background:#991b1b;border-color:#ef4444}
 .sm{padding:5px 9px;font-size:12px}
@@ -257,13 +257,13 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
         <div class="grid-4" style="margin-bottom:10px">
           <div class="stat-box"><div class="lbl">Target</div><div class="val" id="dStatTarget">Rs. 0.00</div></div>
           <div class="stat-box"><div class="lbl">Achieved</div><div class="val" id="dStatAchieved">Rs. 0.00</div></div>
-          <div class="stat-box" style="border-color:var(--accent)"><div class="lbl">Company Discount</div><div class="val" id="dStatCompanyDisc" style="color:#7dd3fc">0% · Rs. 0.00</div></div>
+          <div class="stat-box" style="border-color:var(--accent)"><div class="lbl">Company Discount</div><div class="val" id="dStatCompanyDisc" style="color:#7dd3fc">0% - Rs. 0.00</div></div>
           <div class="stat-box"><div class="lbl">Discount (Monthly)</div><div class="val" id="dStatDisc">Rs. 0.00</div></div>
           <div class="stat-box"><div class="lbl">Cash</div><div class="val" id="dStatCash">Rs. 0.00</div></div>
           <div class="stat-box"><div class="lbl">Credit</div><div class="val" id="dStatCredit">Rs. 0.00</div></div>
           <div class="stat-box"><div class="lbl">Cheque</div><div class="val" id="dStatCheque">Rs. 0.00</div></div>
           <div class="stat-box"><div class="lbl">Credit Recovery</div><div class="val" id="dStatRecovery">Rs. 0.00</div></div>
-          <div class="stat-box" style="border-color:var(--ok)"><div class="lbl">Total Cash (C+Cr+Ch)</div><div class="val" id="dStatTotalCash" style="color:#86efac">Rs. 0.00</div></div>
+          <div class="stat-box" style="border-color:var(--ok)"><div class="lbl">Total Cash</div><div class="val" id="dStatTotalCash" style="color:#86efac">Rs. 0.00</div></div>
         </div>
         <div class="card" style="margin-bottom:0">
           <h3>Selected Date Summary</h3>
@@ -378,7 +378,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 </div>
 
 <script>
-const KEY="kti_erp_full_v9",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pass_v1",DEFAULT_PASS="801264077v",DEFAULT_FB="https://kti-erp-default-rtdb.asia-southeast1.firebasedatabase.app";
+const KEY="kti_erp_full_v10",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pass_v1",DEFAULT_PASS="801264077v",DEFAULT_FB="https://kti-erp-default-rtdb.asia-southeast1.firebasedatabase.app";
 const qp=new URLSearchParams(location.search),IS_MOB=!qp.has("pc")&&(qp.get("mode")==="mobile"||matchMedia("(max-width:768px)").matches);
 const empty=()=>({firebaseUrl:DEFAULT_FB,updatedAt:0,resetAt:0,lorryResetAt:0,companyDiscounts:{},ingredients:[],products:[],recipes:{},productionHistory:{},productionLogs:[],calendarRemarks:{},monthlyExpenses:{},lorries:[{name:"Lorry 1",password:"123"},{name:"Lorry 2",password:"123"}],lorryTargets:{},driverRoutes:[],driverShops:[],driverBills:[],loadLogs:[],returnLogs:[]});
 const normArr=v=>Array.isArray(v)?v:(v&&typeof v==="object"?Object.values(v):[]);
@@ -416,7 +416,11 @@ function normalizeState(){
     if(b.cashPaid===undefined||b.cashPaid===null){
       b.cashPaid=b.payType==="CASH"?Number(b.netTotal||0):0;
     }
-    b.recoveredToday=Number(b.recoveredToday||0);
+    b.recoveries=normArr(b.recoveries);
+    if(!b.recoveries.length&&Number(b.recoveredToday||0)>0){
+      b.recoveries=[{date:b.date||today(),amount:Number(b.recoveredToday||0)}];
+    }
+    b.recoveredToday=b.recoveries.reduce((s,r)=>s+Number(r.amount||0),0);
   });
   cleanOrphanRecipes();
 }
@@ -428,6 +432,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const escA=s=>String(s??"").replace(/['"\\]/g,"\\$&");
 const mergeId=(a=[],b=[])=>{const m=new Map();[...normArr(b),...normArr(a)].forEach(x=>x?.id&&m.set(x.id,x));return[...m.values()]};
 const mergeMap=(a={},b={})=>{const o={...(b||{})};for(const[k,v]of Object.entries(a||{}))o[k]={...(o[k]||{}),...(v||{})};return o};
+const mergeFlat=(a={},b={})=>({...(b||{}),...(a||{})});
 
 function showMsg(t,ok=true){statusMsg.textContent=t;statusMsg.className="msg "+(ok?"ok":"err");clearTimeout(showMsg._t);showMsg._t=setTimeout(()=>statusMsg.className="msg",3200)}
 function switchTab(id){document.querySelectorAll("#mainNavTabs .tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id===id));renderAll()}
@@ -448,11 +453,13 @@ function changeMasterPass(){
 function loadCompanyDiscInput(){
   const l=pcDiscLorrySel?.value,m=pcDiscMonth?.value||month();
   if(!l||!pcCompanyDiscPct)return;
-  const v=state.companyDiscounts?.[`${l}__${m}`];
-  pcCompanyDiscPct.value=v!==undefined?v:"";
+  const raw=state.companyDiscounts?.[`${l}__${m}`];
+  const val=typeof raw==="object"&&raw!==null?raw.pct:raw;
+  pcCompanyDiscPct.value=val!==undefined&&val!==null&&!isNaN(Number(val))?Number(val):"";
 }
 function saveCompanyDiscPct(){
-  const l=pcDiscLorrySel.value,m=pcDiscMonth.value||month(),pct=Math.max(0,Math.min(100,+pcCompanyDiscPct.value||0));
+  const l=pcDiscLorrySel.value,m=pcDiscMonth.value||month();
+  const pct=Math.max(0,Math.min(100,Number(pcCompanyDiscPct.value)||0));
   if(!l)return;
   reqPass(`Enter password to set Company Discount ${pct}% for ${l} (${m})`,()=>{
     state.companyDiscounts[`${l}__${m}`]=pct;
@@ -545,7 +552,7 @@ async function pullCloud(manual=false){
       resetAt:Math.max(lReset,cReset),lorryResetAt:Math.max(lLorryReset,cLorryReset),
       updatedAt:Math.max(state.updatedAt||0,c.updatedAt||0),
       lorries:cLorries.length?cLorries:state.lorries,
-      companyDiscounts:localNewer?mergeMap(state.companyDiscounts,c.companyDiscounts):mergeMap(c.companyDiscounts,state.companyDiscounts),
+      companyDiscounts:localNewer?mergeFlat(state.companyDiscounts,c.companyDiscounts):mergeFlat(c.companyDiscounts,state.companyDiscounts),
       lorryTargets:localNewer?mergeMap(state.lorryTargets,c.lorryTargets):mergeMap(c.lorryTargets,state.lorryTargets),
       driverRoutes:mergeId(state.driverRoutes,c.driverRoutes),
       driverBills:mergeId(state.driverBills,c.driverBills),
@@ -603,19 +610,22 @@ function drvLogout(){logged=null;drvStack=[];driverSessionBar.style.display="non
 function renderDrvDash(){
   if(!logged)return;
   const d=drvSummaryDate.value||today(),ym=d.slice(0,7);
-  const mb=state.driverBills.filter(b=>b.lorry===logged&&b.date.startsWith(ym));
+  const allLorryBills=state.driverBills.filter(b=>b.lorry===logged);
+  const mb=allLorryBills.filter(b=>b.date.startsWith(ym));
   const tm=state.lorryTargets?.[`${logged}__${ym}`]||{};
   const targetRs=Object.values(tm).reduce((s,o)=>(s+(+o.qty||0)*(+o.price||0)),0);
   const achRs=mb.reduce((s,b)=>s+Number(b.netTotal||0),0);
-  const compPct=Number(state.companyDiscounts?.[`${logged}__${ym}`]||0);
+
+  const rawDisc=state.companyDiscounts?.[`${logged}__${ym}`];
+  const compPct=Number(typeof rawDisc==="object"&&rawDisc!==null?rawDisc.pct:rawDisc)||0;
   const compDiscRs=(achRs*compPct)/100;
   const monthlyDisc=mb.reduce((s,b)=>s+Number(b.discountTotal||0),0);
 
-  const db=state.driverBills.filter(b=>b.lorry===logged&&b.date===d);
+  const db=allLorryBills.filter(b=>b.date===d);
   const cash=db.reduce((s,b)=>s+Number(b.cashPaid||0),0);
   const credit=db.reduce((s,b)=>s+Number(b.creditBalance||0),0);
   const cheque=db.filter(b=>b.payType==="CHEQUE").reduce((s,b)=>s+Number(b.netTotal||0),0);
-  const rec=db.reduce((s,b)=>s+Number(b.recoveredToday||0),0);
+  const rec=allLorryBills.reduce((s,b)=>s+normArr(b.recoveries).filter(r=>r.date===d).reduce((a,r)=>a+Number(r.amount||0),0),0);
 
   dStatTarget.textContent="Rs."+targetRs.toFixed(2);
   dStatAchieved.textContent="Rs."+achRs.toFixed(2);
@@ -625,7 +635,7 @@ function renderDrvDash(){
   dStatCredit.textContent="Rs."+credit.toFixed(2);
   dStatCheque.textContent="Rs."+cheque.toFixed(2);
   dStatRecovery.textContent="Rs."+rec.toFixed(2);
-  dStatTotalCash.textContent="Rs."+(cash+credit+cheque).toFixed(2);
+  dStatTotalCash.textContent="Rs."+(cash+credit+cheque+rec).toFixed(2);
 
   drvDateSummaryBody.innerHTML=db.map(b=>{
     const info=b.payType==="CREDIT"?`CREDIT (Bal ${Number(b.creditBalance||0).toFixed(2)})`:(b.payType+(b.chequeNo?" #"+esc(b.chequeNo):""));
@@ -656,8 +666,11 @@ function recoverCreditBill(bid){
   if(!(amt>0))return showMsg("Enter recovery amount",false);
   const pay=Math.min(bal,amt);
   const rem=+(bal-pay).toFixed(2);
+  const recDate=drvSummaryDate?.value||today();
   b.creditBalance=rem;
-  b.recoveredToday=+(Number(b.recoveredToday||0)+pay).toFixed(2);
+  b.recoveries=normArr(b.recoveries);
+  b.recoveries.push({date:recDate,amount:+pay.toFixed(2)});
+  b.recoveredToday=b.recoveries.reduce((s,r)=>s+Number(r.amount||0),0);
   if(rem<=0){b.creditPaid=true;b.creditBalance=0}
   saveState();openShopDetail(activeShopId);renderDrvDash();
   showMsg(rem>0?`Recovered Rs.${pay.toFixed(2)} (Left: Rs.${rem.toFixed(2)})`:`Credit bill settled!`);
@@ -676,7 +689,7 @@ function buildDraftBill(type,cashPaid,creditBalance){
   const disc=+items.reduce((a,b)=>a+b.lineDisc,0).toFixed(2);
   const billNo=billingBillNo.textContent.replace("Bill #","")||Date.now().toString().slice(-6);
   const chNo=type==="CHEQUE"?(chequeNoInput.value.trim()||"N/A"):"";
-  return{id:"b_"+Date.now(),billNo,date:today(),lorry:logged,route:activeRoute,shopId:activeShopId,shop:s?.shop||"Shop",phone:s?.phone||"",address:s?.address||"",payType:type,chequeNo:chNo,cashPaid:+Number(cashPaid||0).toFixed(2),creditBalance:+Number(creditBalance||0).toFixed(2),creditPaid:type==="CREDIT"?Number(creditBalance||0)<=0:true,recoveredToday:0,items,netTotal:net,discountTotal:disc};
+  return{id:"b_"+Date.now(),billNo,date:today(),lorry:logged,route:activeRoute,shopId:activeShopId,shop:s?.shop||"Shop",phone:s?.phone||"",address:s?.address||"",payType:type,chequeNo:chNo,cashPaid:+Number(cashPaid||0).toFixed(2),creditBalance:+Number(creditBalance||0).toFixed(2),creditPaid:type==="CREDIT"?Number(creditBalance||0)<=0:true,recoveries:[],recoveredToday:0,items,netTotal:net,discountTotal:disc};
 }
 
 function handleCreditPayClick(){
