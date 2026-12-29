@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KTI FOODS — ERP & Mobile Lorry System</title>
+<title>KTI FOOD PRODUCT — ERP & Mobile Lorry System</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
@@ -71,7 +71,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 </head>
 <body>
 <template id="ktiLogoSvgTpl">
-  <svg viewBox="0 0 220 110" aria-label="KTi FOODS">
+  <svg viewBox="0 0 220 110" aria-label="KTI FOOD PRODUCT">
     <polygon points="0,55 48,26 48,84" fill="#facc15"/>
     <polygon points="220,55 172,26 172,84" fill="#facc15"/>
     <polygon points="110,6 186,55 110,104 34,55" fill="#dc2626"/>
@@ -81,12 +81,12 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 </template>
 <header>
   <div class="brand">
-    <div class="brand-logo" id="headerLogoBox" title="KTi FOODS">
-      <img id="customLogoImg" src="logo.png" alt="KTi FOODS Logo" onload="this.style.display='block'" onerror="this.remove()">
+    <div class="brand-logo" id="headerLogoBox" title="KTI FOOD PRODUCT">
+      <img id="customLogoImg" src="logo.png" alt="KTI FOOD PRODUCT Logo" onload="this.style.display='block'" onerror="this.remove()">
     </div>
     <div class="brand-text">
-      <h1 id="appHeaderTitle">KTi FOODS ERP</h1>
-      <div class="brand-sub">Production, Lorry & Cloud Sync</div>
+      <h1 id="appHeaderTitle">KTI FOOD PRODUCT ERP</h1>
+      <div class="brand-sub">Production, Lorry &amp; Cloud Sync</div>
     </div>
   </div>
   <div class="toolbar">
@@ -98,11 +98,11 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
   </div>
 </header>
 <nav class="tabs" id="mainNavTabs">
-  <button type="button" class="tab-btn active" data-tab="production">1. Production & Storage</button>
-  <button type="button" class="tab-btn" data-tab="recipes">2. Ingredients & Recipes</button>
-  <button type="button" class="tab-btn" data-tab="costs">3. Costs, Calendar & Profit</button>
-  <button type="button" class="tab-btn" data-tab="lorry">4. Lorry Loading & Returns</button>
-  <button type="button" class="tab-btn" data-tab="mobile">5. Mobile & Security</button>
+  <button type="button" class="tab-btn active" data-tab="production">1. Production &amp; Storage</button>
+  <button type="button" class="tab-btn" data-tab="recipes">2. Ingredients &amp; Recipes</button>
+  <button type="button" class="tab-btn" data-tab="costs">3. Costs, Calendar &amp; Profit</button>
+  <button type="button" class="tab-btn" data-tab="lorry">4. Lorry Loading &amp; Returns</button>
+  <button type="button" class="tab-btn" data-tab="mobile">5. Mobile &amp; Security</button>
 </nav>
 <main>
   <div id="statusMsg" class="msg"></div>
@@ -110,16 +110,16 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
   <section id="production" class="tab-panel active">
     <div class="card">
       <h2>Record Today's Production</h2>
-      <div class="row"><label>Date <input type="date" id="prodDate"></label><span class="muted">Deducts ingredients, records cost, adds to Main Storage.</span></div>
+      <div class="row"><label>Date <input type="date" id="prodDate" data-auto-date="1"></label><span class="muted">Deducts ingredients, records cost, adds to Main Storage.</span></div>
       <div class="tbl-wrap"><table><thead><tr><th>Product</th><th class="num">Main Storage</th><th class="num">Produced Qty</th></tr></thead><tbody id="prodEntryBody"></tbody></table></div>
       <div class="row" style="margin-top:10px"><button type="button" class="primary" onclick="saveProduction()">Save Production</button></div>
     </div>
     <div class="card">
-      <h2>Full Products & Main Storage (Password Protected)</h2>
+      <h2>Full Products &amp; Main Storage (Password Protected)</h2>
       <div class="tbl-wrap"><table><thead><tr><th>Product</th><th class="num">Price (Rs.)</th><th class="num">Total Produced</th><th class="num">Main Storage</th><th>Action</th></tr></thead><tbody id="fullProductsBody"></tbody></table></div>
     </div>
     <div class="grid-2">
-      <div class="card"><h2>Search Produced by Date</h2><div class="row"><label>Date <input type="date" id="searchDate" onchange="renderDateSearch()"></label></div><table><thead><tr><th>Product</th><th class="num">Qty</th></tr></thead><tbody id="dateSearchBody"></tbody></table></div>
+      <div class="card"><h2>Search Produced by Date</h2><div class="row"><label>Date <input type="date" id="searchDate" data-auto-date="1" onchange="renderDateSearch()"></label></div><table><thead><tr><th>Product</th><th class="num">Qty</th></tr></thead><tbody id="dateSearchBody"></tbody></table></div>
       <div class="card"><h2>Recent Production Logs</h2><table><thead><tr><th>Date</th><th>Product</th><th class="num">Qty</th><th class="num">Cost</th><th>Action</th></tr></thead><tbody id="prodLogBody"></tbody></table></div>
     </div>
   </section>
@@ -127,7 +127,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
   <section id="recipes" class="tab-panel">
     <div class="grid-2">
       <div class="card">
-        <h2>Raw Ingredients Stock & Price</h2>
+        <h2>Raw Ingredients Stock &amp; Price</h2>
         <div class="row">
           <label>Name <input id="newIngName" placeholder="Sugar / Cups"></label>
           <label>Unit Type
@@ -145,7 +145,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
         <table><thead><tr><th>Ingredient</th><th>Unit</th><th class="num">Stock</th><th class="num">Price</th><th>Action</th></tr></thead><tbody id="rawStockBody"></tbody></table>
       </div>
       <div class="card">
-        <h2>Products & Prices</h2>
+        <h2>Products &amp; Prices</h2>
         <div class="row">
           <input id="newProdName" placeholder="New product (e.g. Yoghurt)">
           <input id="newProdPrice" type="number" step="any" min="0" placeholder="Price (Rs.)" style="width:110px">
@@ -169,25 +169,25 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 
   <section id="costs" class="tab-panel">
     <div class="grid-2">
-      <div class="card"><h2>Calendar & Daily Remarks</h2><div class="row"><label>Date <input type="date" id="calRemarkDate" onchange="loadRemark()"></label></div><div class="row"><textarea id="calRemarkText" rows="2" style="width:100%"></textarea></div><button type="button" class="primary" onclick="saveRemark()">Save Remark</button><table style="margin-top:10px"><thead><tr><th>Date</th><th>Remark</th><th>Action</th></tr></thead><tbody id="calRemarksListBody"></tbody></table></div>
-      <div class="card"><h2>Daily Ingredient Cost</h2><div class="row"><label>Date <input type="date" id="costSearchDate" onchange="renderDailyCost()"></label></div><div class="stat-box" style="margin-bottom:10px"><div class="lbl">Total Ingredient Cost</div><div class="val" id="dailyIngCostVal">Rs. 0.00</div></div><table><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Cost</th></tr></thead><tbody id="dailyIngCostBody"></tbody></table></div>
+      <div class="card"><h2>Calendar &amp; Daily Remarks</h2><div class="row"><label>Date <input type="date" id="calRemarkDate" data-auto-date="1" onchange="loadRemark()"></label></div><div class="row"><textarea id="calRemarkText" rows="2" style="width:100%"></textarea></div><button type="button" class="primary" onclick="saveRemark()">Save Remark</button><table style="margin-top:10px"><thead><tr><th>Date</th><th>Remark</th><th>Action</th></tr></thead><tbody id="calRemarksListBody"></tbody></table></div>
+      <div class="card"><h2>Daily Ingredient Cost</h2><div class="row"><label>Date <input type="date" id="costSearchDate" data-auto-date="1" onchange="renderDailyCost()"></label></div><div class="stat-box" style="margin-bottom:10px"><div class="lbl">Total Ingredient Cost</div><div class="val" id="dailyIngCostVal">Rs. 0.00</div></div><table><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Cost</th></tr></thead><tbody id="dailyIngCostBody"></tbody></table></div>
     </div>
-    <div class="card"><h2>Monthly Expenses & Workers Salaries</h2><div class="row"><label>Month <input type="month" id="expenseMonth" onchange="renderExpenses()"></label></div><div class="grid-2"><div><h3>Workers</h3><div class="row"><input id="workerNameInput" placeholder="Name"><input id="workerSalaryInput" type="number" step="any" placeholder="Salary"><button type="button" class="primary" onclick="addWorker()">Add</button></div><table><thead><tr><th>Name</th><th class="num">Salary</th><th>Action</th></tr></thead><tbody id="workersBody"></tbody></table></div><div><h3>Bills</h3><div class="row"><label>Electric <input id="expElectric" type="number" step="any"></label><label>Fuel <input id="expFuel" type="number" step="any"></label><label>Maint <input id="expMaint" type="number" step="any"></label><label>Other <input id="expOther" type="number" step="any"></label></div><button type="button" class="success" onclick="saveBills()">Save Bills</button></div></div></div>
-    <div class="card"><h2>Month-End Cost & Profit</h2><div class="row"><label>Year <input id="profitYear" type="number" style="width:90px"></label><label>Month <select id="profitMonth"><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option></select></label><button type="button" class="primary" onclick="calcProfit(false)">Show Cost</button><button type="button" class="success" onclick="calcProfit(true)">Profit</button></div><div class="grid-3"><div class="stat-box"><div class="lbl">Total Cost</div><div class="val" id="resTotalCost">Rs. 0.00</div><div class="muted" id="resCostBreakdown"></div></div><div class="stat-box"><div class="lbl">Total Sales</div><div class="val" id="resTotalSales">Rs. 0.00</div><div class="muted" id="resSalesBreakdown"></div></div><div class="stat-box"><div class="lbl">Net Profit</div><div class="val" id="resNetProfit">Rs. 0.00</div></div></div></div>
+    <div class="card"><h2>Monthly Expenses &amp; Workers Salaries</h2><div class="row"><label>Month <input type="month" id="expenseMonth" data-auto-month="1" onchange="renderExpenses()"></label></div><div class="grid-2"><div><h3>Workers</h3><div class="row"><input id="workerNameInput" placeholder="Name"><input id="workerSalaryInput" type="number" step="any" placeholder="Salary"><button type="button" class="primary" onclick="addWorker()">Add</button></div><table><thead><tr><th>Name</th><th class="num">Salary</th><th>Action</th></tr></thead><tbody id="workersBody"></tbody></table></div><div><h3>Bills</h3><div class="row"><label>Electric <input id="expElectric" type="number" step="any"></label><label>Fuel <input id="expFuel" type="number" step="any"></label><label>Maint <input id="expMaint" type="number" step="any"></label><label>Other <input id="expOther" type="number" step="any"></label></div><button type="button" class="success" onclick="saveBills()">Save Bills</button></div></div></div>
+    <div class="card"><h2>Month-End Cost &amp; Profit</h2><div class="row"><label>Year <input id="profitYear" type="number" style="width:90px"></label><label>Month <select id="profitMonth"><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option></select></label><button type="button" class="primary" onclick="calcProfit(false)">Show Cost</button><button type="button" class="success" onclick="calcProfit(true)">Profit</button></div><div class="grid-3"><div class="stat-box"><div class="lbl">Total Cost</div><div class="val" id="resTotalCost">Rs. 0.00</div><div class="muted" id="resCostBreakdown"></div></div><div class="stat-box"><div class="lbl">Total Sales</div><div class="val" id="resTotalSales">Rs. 0.00</div><div class="muted" id="resSalesBreakdown"></div></div><div class="stat-box"><div class="lbl">Net Profit</div><div class="val" id="resNetProfit">Rs. 0.00</div></div></div></div>
   </section>
 
   <section id="lorry" class="tab-panel">
     <div class="grid-2">
-      <div class="card"><h2>Morning Lorry Loading</h2><div class="row"><label>Date <input type="date" id="lorryDate"></label><label>Lorry <select id="loadLorrySelect"></select></label><label>Product <select id="loadProdSelect"></select></label><label>Qty <input id="loadQty" type="number" step="any" style="width:85px"></label><button type="button" class="primary" onclick="loadLorry()">Load</button></div><table><thead><tr><th>Date</th><th>Lorry</th><th>Product</th><th class="num">Qty</th><th>Action</th></tr></thead><tbody id="loadLogBody"></tbody></table></div>
-      <div class="card"><h2>Evening Returns</h2><div class="row"><label>Date <input type="date" id="returnDate"></label><label>Lorry <select id="returnLorrySelect"></select></label><label>Product <select id="returnProdSelect"></select></label><label>Qty <input id="returnQty" type="number" step="any" style="width:85px"></label><button type="button" class="success" onclick="recordReturn()">Return</button></div><table><thead><tr><th>Date</th><th>Lorry</th><th>Product</th><th class="num">Qty</th><th>Action</th></tr></thead><tbody id="returnLogBody"></tbody></table></div>
+      <div class="card"><h2>Morning Lorry Loading</h2><div class="row"><label>Date <input type="date" id="lorryDate" data-auto-date="1"></label><label>Lorry <select id="loadLorrySelect"></select></label><label>Product <select id="loadProdSelect"></select></label><label>Qty <input id="loadQty" type="number" step="any" style="width:85px"></label><button type="button" class="primary" onclick="loadLorry()">Load</button></div><table><thead><tr><th>Date</th><th>Lorry</th><th>Product</th><th class="num">Qty</th><th>Action</th></tr></thead><tbody id="loadLogBody"></tbody></table></div>
+      <div class="card"><h2>Evening Returns</h2><div class="row"><label>Date <input type="date" id="returnDate" data-auto-date="1"></label><label>Lorry <select id="returnLorrySelect"></select></label><label>Product <select id="returnProdSelect"></select></label><label>Qty <input id="returnQty" type="number" step="any" style="width:85px"></label><button type="button" class="success" onclick="recordReturn()">Return</button></div><table><thead><tr><th>Date</th><th>Lorry</th><th>Product</th><th class="num">Qty</th><th>Action</th></tr></thead><tbody id="returnLogBody"></tbody></table></div>
     </div>
     <div class="card">
       <h2>Evening Lorry Summary &amp; Return to Main Storage</h2>
       <div class="row" style="justify-content:space-between">
-        <div class="row" style="margin:0"><label>Date <input type="date" id="lorrySummaryDate" onchange="renderSummary()"></label><label>Lorry <select id="lorrySummaryFilter" onchange="renderSummary()"></select></label></div>
+        <div class="row" style="margin:0"><label>Date <input type="date" id="lorrySummaryDate" data-auto-date="1" onchange="renderSummary()"></label><label>Lorry <select id="lorrySummaryFilter" onchange="renderSummary()"></select></label></div>
         <button type="button" class="success" onclick="moveRemainingToMainStorage()">Move Remaining to Main Storage</button>
       </div>
-      <div class="tbl-wrap"><table><thead><tr><th>Lorry</th><th>Product</th><th class="num">Loaded</th><th class="num">Returned</th><th class="num">Billed</th><th class="num">Remaining</th><th class="num">Expired</th><th class="num">Sales</th></tr></thead><tbody id="lorrySummaryBody"></tbody></table></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Lorry</th><th>Product</th><th class="num">Loaded</th><th class="num">Returned</th><th class="num">Billed+Exp</th><th class="num">Remaining</th><th class="num">Expired</th><th class="num">Sales</th></tr></thead><tbody id="lorrySummaryBody"></tbody></table></div>
     </div>
   </section>
 
@@ -195,7 +195,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
     <div id="pcMobileAdminArea">
       <div class="grid-2">
         <div class="card">
-          <h2>QR Code & Firebase Sync</h2>
+          <h2>QR Code &amp; Firebase Sync</h2>
           <div class="row">
             <img id="mobileQrImg" alt="QR" style="width:120px;height:120px;background:#fff;padding:5px;border-radius:8px" onerror="this.src='https://quickchart.io/qr?size=150&text='+encodeURIComponent(getMobileUrl())">
             <div style="flex:1;min-width:200px">
@@ -212,7 +212,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
           </div>
         </div>
         <div class="card">
-          <h2>Security, Password & Data Reset</h2>
+          <h2>Security, Password &amp; Data Reset</h2>
           <div class="row">
             <label>Current Pass <input id="oldMasterPass" type="password" style="width:125px"></label>
             <label>New Pass <input id="newMasterPass" type="password" style="width:125px"></label>
@@ -239,7 +239,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
         <h2>Company Discount % (Password Protected)</h2>
         <div class="row">
           <label>Lorry <select id="pcDiscLorrySel" onchange="loadCompanyDiscInput()"></select></label>
-          <label>Month <input type="month" id="pcDiscMonth" onchange="loadCompanyDiscInput()"></label>
+          <label>Month <input type="month" id="pcDiscMonth" data-auto-month="1" onchange="loadCompanyDiscInput()"></label>
           <label>Discount % <input id="pcCompanyDiscPct" type="number" min="0" max="100" step="any" style="width:100px" placeholder="4"></label>
           <button type="button" class="success" onclick="saveCompanyDiscPct()">Save % (Password)</button>
         </div>
@@ -247,13 +247,13 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
       </div>
 
       <div class="grid-2">
-        <div class="card"><h2>Lorries & Passwords</h2><div class="row"><input id="newLorryName" placeholder="Lorry 3"><input id="newLorryPass" placeholder="Pass"><button type="button" class="primary" onclick="addLorry()">Add</button></div><table><thead><tr><th>Lorry</th><th>Pass</th><th>Action</th></tr></thead><tbody id="lorryAdminBody"></tbody></table></div>
-        <div class="card"><h2>Monthly Item-Wise Target</h2><div class="row"><label>Lorry <select id="pcTargetLorrySel" onchange="renderTargets()"></select></label><label>Month <input type="month" id="pcTargetMonth" onchange="renderTargets()"></label><label>Product <select id="pcTargetProdSel"></select></label><label>Qty <input id="pcTargetQty" type="number" step="any" style="width:75px"></label><label>Price <input id="pcTargetPrice" type="number" step="any" style="width:90px"></label><button type="button" class="success" onclick="saveTarget()">Save</button></div><table><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th><th>Action</th></tr></thead><tbody id="pcTargetBody"></tbody></table></div>
+        <div class="card"><h2>Lorries &amp; Passwords</h2><div class="row"><input id="newLorryName" placeholder="Lorry 3"><input id="newLorryPass" placeholder="Pass"><button type="button" class="primary" onclick="addLorry()">Add</button></div><table><thead><tr><th>Lorry</th><th>Pass</th><th>Action</th></tr></thead><tbody id="lorryAdminBody"></tbody></table></div>
+        <div class="card"><h2>Monthly Item-Wise Target</h2><div class="row"><label>Lorry <select id="pcTargetLorrySel" onchange="renderTargets()"></select></label><label>Month <input type="month" id="pcTargetMonth" data-auto-month="1" onchange="renderTargets()"></label><label>Product <select id="pcTargetProdSel"></select></label><label>Qty <input id="pcTargetQty" type="number" step="any" style="width:75px"></label><label>Price <input id="pcTargetPrice" type="number" step="any" style="width:90px"></label><button type="button" class="success" onclick="saveTarget()">Save</button></div><table><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th><th>Action</th></tr></thead><tbody id="pcTargetBody"></tbody></table></div>
       </div>
 
       <div class="card">
         <h2>Inspect Lorry Data</h2>
-        <div class="row"><label>Lorry <select id="pcInspectLorrySel"></select></label><label>Pass <input id="pcInspectPass" type="password"></label><label>Date <input id="pcInspectDate" type="date"></label><button type="button" class="primary" onclick="inspectLorry()">Unlock</button></div>
+        <div class="row"><label>Lorry <select id="pcInspectLorrySel"></select></label><label>Pass <input id="pcInspectPass" type="password"></label><label>Date <input type="date" id="pcInspectDate" data-auto-date="1"></label><button type="button" class="primary" onclick="inspectLorry()">Unlock</button></div>
         <div id="pcInspectResult" style="display:none"><div class="grid-2"><div><h3>Shops</h3><table><thead><tr><th>Route</th><th>Shop</th><th>Phone</th></tr></thead><tbody id="pcInspectShopsBody"></tbody></table></div><div><h3>Bills</h3><table><thead><tr><th>Date</th><th>Shop</th><th>Type</th><th class="num">Total</th></tr></thead><tbody id="pcInspectBillsBody"></tbody></table></div></div></div>
       </div>
     </div>
@@ -281,7 +281,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
             <button type="button" class="primary sm" onclick="openDrvDaySummaries()">Day Summaries</button>
             <button type="button" class="primary sm" onclick="openDrvMonthlySummary()">Monthly Summary</button>
             <button type="button" class="sm" onclick="sendDriverGpsNow()">Share GPS</button>
-            <label style="flex-direction:row;align-items:center;gap:6px">Date <input type="date" id="drvSummaryDate" onchange="renderDrvDash()"></label>
+            <label style="flex-direction:row;align-items:center;gap:6px">Date <input type="date" id="drvSummaryDate" data-auto-date="1" onchange="renderDrvDash()"></label>
           </div>
           <button type="button" class="sm" onclick="drvBack()">← Back</button>
         </div>
@@ -295,7 +295,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
           <div class="stat-box"><div class="lbl">Credit</div><div class="val" id="dStatCredit">Rs. 0.00</div></div>
           <div class="stat-box"><div class="lbl">Cheque</div><div class="val" id="dStatCheque">Rs. 0.00</div></div>
           <div class="stat-box"><div class="lbl">Credit Recovery</div><div class="val" id="dStatRecovery">Rs. 0.00</div></div>
-          <div class="stat-box" style="border-color:var(--ok)"><div class="lbl">Total Cash</div><div class="val" id="dStatTotalCash" style="color:#86efac">Rs. 0.00</div></div>
+          <div class="stat-box" style="border-color:var(--ok)"><div class="lbl">Total Cash (Cash+Rec)</div><div class="val" id="dStatTotalCash" style="color:#86efac">Rs. 0.00</div></div>
         </div>
         <div class="card" style="margin-bottom:0">
           <h3>Selected Date Summary</h3>
@@ -305,14 +305,14 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 
       <div id="drvScreenProducts" style="display:none">
         <div class="row" style="justify-content:space-between">
-          <div><h3 style="margin:0">Lorry Products Stock</h3><div class="muted">Loaded qty minus billed qty on selected date</div></div>
+          <div><h3 style="margin:0">Lorry Products Stock</h3><div class="muted">Loaded qty minus (billed + free + expired) on selected date</div></div>
           <div class="row" style="margin:0">
-            <label style="flex-direction:row;align-items:center;gap:6px">Date <input type="date" id="drvProdStockDate" onchange="renderDrvProducts()"></label>
+            <label style="flex-direction:row;align-items:center;gap:6px">Date <input type="date" id="drvProdStockDate" data-auto-date="1" onchange="renderDrvProducts()"></label>
             <button type="button" class="sm" onclick="drvBack()">← Back</button>
           </div>
         </div>
         <div class="tbl-wrap" style="margin-top:8px">
-          <table><thead><tr><th>Product</th><th class="num">Price</th><th class="num">Loaded</th><th class="num">Billed</th><th class="num">Remaining</th></tr></thead><tbody id="drvProductsBody"></tbody></table>
+          <table><thead><tr><th>Product</th><th class="num">Price</th><th class="num">Loaded</th><th class="num">Deducted</th><th class="num">Remaining</th></tr></thead><tbody id="drvProductsBody"></tbody></table>
         </div>
       </div>
 
@@ -320,7 +320,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
         <div class="row" style="justify-content:space-between">
           <h3 style="margin:0">Day Summaries</h3>
           <div class="row" style="margin:0">
-            <label style="flex-direction:row;align-items:center;gap:6px">Date <input type="date" id="drvDaySumDate" onchange="renderDrvDaySummarySheet()"></label>
+            <label style="flex-direction:row;align-items:center;gap:6px">Date <input type="date" id="drvDaySumDate" data-auto-date="1" onchange="renderDrvDaySummarySheet()"></label>
             <button type="button" class="sm" onclick="drvBack()">← Back</button>
           </div>
         </div>
@@ -335,7 +335,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
         <div class="row" style="justify-content:space-between">
           <h3 style="margin:0">Monthly Summary</h3>
           <div class="row" style="margin:0">
-            <label style="flex-direction:row;align-items:center;gap:6px">Month <input type="month" id="drvMonthSumInput" onchange="renderDrvMonthlySummarySheet()"></label>
+            <label style="flex-direction:row;align-items:center;gap:6px">Month <input type="month" id="drvMonthSumInput" data-auto-month="1" onchange="renderDrvMonthlySummarySheet()"></label>
             <button type="button" class="sm" onclick="drvBack()">← Back</button>
           </div>
         </div>
@@ -454,7 +454,13 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 </div>
 
 <script>
-const KEY="kti_erp_full_v13",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pass_v1",DEFAULT_PASS="801264077v",DEFAULT_FB="https://kti-erp-default-rtdb.asia-southeast1.firebasedatabase.app";
+const COMPANY_INFO={
+  name:"KTI FOOD PRODUCT",
+  address:"1638, bendiwewa, jayanthipura",
+  phone:"0750693334/0755860999",
+  reg:"Reg: POL/TKD/ESD/02/025097"
+};
+const KEY="kti_erp_full_v14",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pass_v1",DEFAULT_PASS="801264077v",DEFAULT_FB="https://kti-erp-default-rtdb.asia-southeast1.firebasedatabase.app";
 const qp=new URLSearchParams(location.search),IS_MOB=!qp.has("pc")&&(qp.get("mode")==="mobile"||matchMedia("(max-width:768px)").matches);
 const empty=()=>({firebaseUrl:DEFAULT_FB,updatedAt:0,resetAt:0,lorryResetAt:0,companyDiscounts:{},lorryLocations:{},ingredients:[],products:[],recipes:{},productionHistory:{},productionLogs:[],calendarRemarks:{},monthlyExpenses:{},lorries:[{name:"Lorry 1",password:"123"},{name:"Lorry 2",password:"123"}],lorryTargets:{},driverRoutes:[],driverShops:[],driverBills:[],loadLogs:[],returnLogs:[]});
 const normArr=v=>Array.isArray(v)?v:(v&&typeof v==="object"?Object.values(v):[]);
@@ -507,12 +513,38 @@ function normalizeState(){
 normalizeState();
 
 const cleanFb=u=>String(u||"").trim().replace(/\/+$/,"");
-const today=()=>new Date().toISOString().slice(0,10),month=()=>new Date().toISOString().slice(0,7);
+function today(){
+  const n=new Date();
+  const y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,"0"),d=String(n.getDate()).padStart(2,"0");
+  return`${y}-${m}-${d}`;
+}
+const month=()=>today().slice(0,7);
+let lastRealDate=today(),lastRealMonth=month();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const escA=s=>String(s??"").replace(/['"\\]/g,"\\$&");
 const mergeId=(a=[],b=[])=>{const m=new Map();[...normArr(b),...normArr(a)].forEach(x=>x?.id&&m.set(x.id,x));return[...m.values()]};
 const mergeMap=(a={},b={})=>{const o={...(b||{})};for(const[k,v]of Object.entries(a||{}))o[k]={...(o[k]||{}),...(v||{})};return o};
 const mergeFlat=(a={},b={})=>({...(b||{}),...(a||{})});
+
+function companyHeaderHtml(logoId,metaLine){
+  return`<div class="receipt-head"><div class="receipt-logo" id="${logoId}"><img src="logo.png" alt="KTI FOOD PRODUCT" onload="this.style.display='block'" onerror="this.remove()"></div><div><strong style="font-size:15px">${esc(COMPANY_INFO.name)}</strong><div style="font-size:11px;color:#334155">${esc(COMPANY_INFO.address)}</div><div style="font-size:11px;color:#334155">Tel: ${esc(COMPANY_INFO.phone)} · ${esc(COMPANY_INFO.reg)}</div><div style="font-size:11px;color:#475569">${esc(metaLine)}</div></div></div>`;
+}
+
+function syncRealLifeDates(force=false){
+  const curD=today(),curM=month();
+  const dateChanged=curD!==lastRealDate,monthChanged=curM!==lastRealMonth;
+  if(!force&&!dateChanged&&!monthChanged)return false;
+  document.querySelectorAll('input[type="date"][data-auto-date="1"]').forEach(el=>{
+    if(force||!el.value||el.value===lastRealDate)el.value=curD;
+  });
+  document.querySelectorAll('input[type="month"][data-auto-month="1"]').forEach(el=>{
+    if(force||!el.value||el.value===lastRealMonth)el.value=curM;
+  });
+  if(force||profitYear.value===lastRealDate.slice(0,4))profitYear.value=curD.slice(0,4);
+  if(force||profitMonth.value===lastRealDate.slice(5,7))profitMonth.value=curD.slice(5,7);
+  lastRealDate=curD;lastRealMonth=curM;
+  return true;
+}
 
 function billAchievedValue(b){
   const items=normArr(b.items);
@@ -761,7 +793,7 @@ function computeLorrySummaryRows(d,f){
   const map=new Map(),ens=(l,p)=>map.get(l+"__"+p)||map.set(l+"__"+p,{l,p,ld:0,rt:0,bq:0,eq:0,sr:0}).get(l+"__"+p);
   state.loadLogs.forEach(r=>{if((!d||r.date===d)&&(f==="ALL"||r.lorry===f))ens(r.lorry,r.pid).ld+=Number(r.qty)||0});
   state.returnLogs.forEach(r=>{if((!d||r.date===d)&&(f==="ALL"||r.lorry===f))ens(r.lorry,r.pid).rt+=Number(r.qty)||0});
-  state.driverBills.forEach(b=>{if((!d||b.date===d)&&(f==="ALL"||b.lorry===f))normArr(b.items).forEach(it=>{const x=ens(b.lorry,it.pid);x.bq+=(Number(it.qty)||0)+(Number(it.freeQty)||0);x.eq+=Number(it.expQty)||0;x.sr+=Number(it.lineNet)||0})});
+  state.driverBills.forEach(b=>{if((!d||b.date===d)&&(f==="ALL"||b.lorry===f))normArr(b.items).forEach(it=>{const x=ens(b.lorry,it.pid);const exp=Number(it.expQty)||0;x.bq+=(Number(it.qty)||0)+(Number(it.freeQty)||0)+exp;x.eq+=exp;x.sr+=Number(it.lineNet)||0})});
   return[...map.values()];
 }
 function renderSummary(){
@@ -810,14 +842,14 @@ function inspectLorry(){const l=state.lorries.find(x=>x.name===pcInspectLorrySel
 
 function showDrvScreen(id,push=true){const cur=["drvScreenLogin","drvScreenDash","drvScreenProducts","drvScreenDaySummaries","drvScreenMonthlySummary","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].find(x=>document.getElementById(x).style.display!=="none");if(push&&cur&&cur!==id)drvStack.push(cur);["drvScreenLogin","drvScreenDash","drvScreenProducts","drvScreenDaySummaries","drvScreenMonthlySummary","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].forEach(x=>document.getElementById(x).style.display=x===id?"block":"none")}
 function drvBack(){const prev=drvStack.pop();if(prev)showDrvScreen(prev,false);else if(logged)drvLogout()}
-async function drvLogin(){const l=state.lorries.find(x=>x.name===loginLorryName.value&&x.password===loginLorryPass.value);if(!l)return showMsg("Invalid pass",false);logged=l.name;drvStack=[];driverSessionBar.style.display="flex";loggedLorryBadge.textContent=logged;const t=today(),m=month();drvSummaryDate.value=t;drvProdStockDate.value=t;drvDaySumDate.value=t;drvMonthSumInput.value=m;await pullCloud(false);startDriverGpsWatch();renderDrvDash();showDrvScreen("drvScreenDash",false)}
+async function drvLogin(){const l=state.lorries.find(x=>x.name===loginLorryName.value&&x.password===loginLorryPass.value);if(!l)return showMsg("Invalid pass",false);logged=l.name;drvStack=[];driverSessionBar.style.display="flex";loggedLorryBadge.textContent=logged;syncRealLifeDates(true);await pullCloud(false);startDriverGpsWatch();renderDrvDash();showDrvScreen("drvScreenDash",false)}
 function drvLogout(){stopDriverGpsWatch();logged=null;drvStack=[];driverSessionBar.style.display="none";driverPassForm.style.display="none";showDrvScreen("drvScreenLogin",false)}
 
 function getLorryRemainingMap(lorry,dateStr){
   const loaded={},billed={};
   state.loadLogs.filter(r=>r.lorry===lorry&&r.date===dateStr).forEach(r=>{loaded[r.pid]=(loaded[r.pid]||0)+(Number(r.qty)||0)});
   state.driverBills.filter(b=>b.lorry===lorry&&b.date===dateStr).forEach(b=>{
-    normArr(b.items).forEach(it=>{billed[it.pid]=(billed[it.pid]||0)+(Number(it.qty)||0)+(Number(it.freeQty)||0)});
+    normArr(b.items).forEach(it=>{billed[it.pid]=(billed[it.pid]||0)+(Number(it.qty)||0)+(Number(it.freeQty)||0)+(Number(it.expQty)||0)});
   });
   const ids=new Set([...Object.keys(loaded),...Object.keys(billed)]);
   const out={};
@@ -867,7 +899,7 @@ function buildPeriodSummaryData(lorry,prefix,isMonth){
     });
   });
   const recovery=state.driverBills.filter(b=>b.lorry===lorry).reduce((s,b)=>s+normArr(b.recoveries).filter(r=>isMonth?String(r.date||"").startsWith(prefix):r.date===prefix).reduce((a,r)=>a+Number(r.amount||0),0),0);
-  const totalCash=cash+credit+cheque+recovery;
+  const totalCash=cash+recovery;
   const rawDisc=state.companyDiscounts?.[`${lorry}__${prefix}`];
   const compPct=Number(typeof rawDisc==="object"&&rawDisc!==null?rawDisc.pct:rawDisc)||0;
   const compDiscRs=(achieved*compPct)/100;
@@ -880,7 +912,7 @@ function renderSummarySheetHtml(titleLabel,periodLabel,lorry,s,logoId,includeCom
     ?`<div style="display:flex;justify-content:space-between;font-size:12px"><span>Company Discount (${s.compPct}%)</span><span>Rs. ${s.compDiscRs.toFixed(2)}</span></div>
        <div style="display:flex;justify-content:space-between;font-size:12px"><span>Discount + Exp</span><span>Rs. ${(s.discVal+s.expVal).toFixed(2)}</span></div>`
     :"";
-  return`<div class="receipt-box"><div class="receipt-head"><div class="receipt-logo" id="${logoId}"><img src="logo.png" alt="KTi FOODS" onload="this.style.display='block'" onerror="this.remove()"></div><div><strong style="font-size:15px">KTi FOODS</strong><div style="font-size:11px;color:#475569">${esc(titleLabel)} · ${esc(periodLabel)} · ${esc(lorry)}</div></div></div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><span><strong>Bills Count:</strong> ${s.billsCount}</span><span><strong>Achieved:</strong> Rs. ${s.achieved.toFixed(2)}</span></div><table style="width:100%;font-size:12px;color:#0f172a;border-collapse:collapse"><thead><tr><th style="color:#334155">Product</th><th class="num" style="color:#334155">Sold</th><th class="num" style="color:#334155">Price</th><th class="num" style="color:#334155">Amount</th></tr></thead><tbody>${prodRows}</tbody></table><hr style="border:0;border-top:1px dashed #94a3b8;margin:8px 0">${compRow}<div style="display:flex;justify-content:space-between;font-size:12px"><span>Cash</span><span>Rs. ${s.cash.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit</span><span>Rs. ${s.credit.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Cheque</span><span>Rs. ${s.cheque.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit Recovery</span><span>Rs. ${s.recovery.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-top:6px"><span>TOTAL CASH</span><span>Rs. ${s.totalCash.toFixed(2)}</span></div></div>`;
+  return`<div class="receipt-box">${companyHeaderHtml(logoId,`${titleLabel} · ${periodLabel} · ${lorry}`)}<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><span><strong>Bills Count:</strong> ${s.billsCount}</span><span><strong>Achieved:</strong> Rs. ${s.achieved.toFixed(2)}</span></div><table style="width:100%;font-size:12px;color:#0f172a;border-collapse:collapse"><thead><tr><th style="color:#334155">Product</th><th class="num" style="color:#334155">Sold</th><th class="num" style="color:#334155">Price</th><th class="num" style="color:#334155">Amount</th></tr></thead><tbody>${prodRows}</tbody></table><hr style="border:0;border-top:1px dashed #94a3b8;margin:8px 0">${compRow}<div style="display:flex;justify-content:space-between;font-size:12px"><span>Cash</span><span>Rs. ${s.cash.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit</span><span>Rs. ${s.credit.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Cheque</span><span>Rs. ${s.cheque.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit Recovery</span><span>Rs. ${s.recovery.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-top:6px"><span>TOTAL CASH</span><span>Rs. ${s.totalCash.toFixed(2)}</span></div></div>`;
 }
 
 function openDrvDaySummaries(){
@@ -923,13 +955,13 @@ function printSheetArea(containerId){
 function downloadDaySummary(){
   if(!logged)return;
   const d=drvDaySumDate.value||today(),s=buildPeriodSummaryData(logged,d,false);
-  const txt=["KTi FOODS - DAY SUMMARY",`Date: ${d} | Lorry: ${logged}`,`Bills Count: ${s.billsCount}`,...s.products.map(p=>`${p.name}: ${p.qty} x ${p.price.toFixed(2)} = ${p.total.toFixed(2)}`),`Achieved: Rs.${s.achieved.toFixed(2)}`,`Cash: Rs.${s.cash.toFixed(2)}`,`Credit: Rs.${s.credit.toFixed(2)}`,`Cheque: Rs.${s.cheque.toFixed(2)}`,`Credit Recovery: Rs.${s.recovery.toFixed(2)}`,`TOTAL CASH: Rs.${s.totalCash.toFixed(2)}`].join("\n");
+  const txt=[COMPANY_INFO.name,COMPANY_INFO.address,`Tel: ${COMPANY_INFO.phone} | ${COMPANY_INFO.reg}`,"DAY SUMMARY",`Date: ${d} | Lorry: ${logged}`,`Bills Count: ${s.billsCount}`,...s.products.map(p=>`${p.name}: ${p.qty} x ${p.price.toFixed(2)} = ${p.total.toFixed(2)}`),`Achieved: Rs.${s.achieved.toFixed(2)}`,`Cash: Rs.${s.cash.toFixed(2)}`,`Credit: Rs.${s.credit.toFixed(2)}`,`Cheque: Rs.${s.cheque.toFixed(2)}`,`Credit Recovery: Rs.${s.recovery.toFixed(2)}`,`TOTAL CASH: Rs.${s.totalCash.toFixed(2)}`].join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_DaySummary_${logged}_${d}.txt`;a.click();
 }
 function downloadMonthlySummary(){
   if(!logged)return;
   const ym=drvMonthSumInput.value||month(),s=buildPeriodSummaryData(logged,ym,true);
-  const txt=["KTi FOODS - MONTHLY SUMMARY",`Month: ${ym} | Lorry: ${logged}`,`Bills Count: ${s.billsCount}`,...s.products.map(p=>`${p.name}: ${p.qty} x ${p.price.toFixed(2)} = ${p.total.toFixed(2)}`),`Achieved: Rs.${s.achieved.toFixed(2)}`,`Company Discount (${s.compPct}%): Rs.${s.compDiscRs.toFixed(2)}`,`Discount + Exp: Rs.${(s.discVal+s.expVal).toFixed(2)}`,`Cash: Rs.${s.cash.toFixed(2)}`,`Credit: Rs.${s.credit.toFixed(2)}`,`Cheque: Rs.${s.cheque.toFixed(2)}`,`Credit Recovery: Rs.${s.recovery.toFixed(2)}`,`TOTAL CASH: Rs.${s.totalCash.toFixed(2)}`].join("\n");
+  const txt=[COMPANY_INFO.name,COMPANY_INFO.address,`Tel: ${COMPANY_INFO.phone} | ${COMPANY_INFO.reg}`,"MONTHLY SUMMARY",`Month: ${ym} | Lorry: ${logged}`,`Bills Count: ${s.billsCount}`,...s.products.map(p=>`${p.name}: ${p.qty} x ${p.price.toFixed(2)} = ${p.total.toFixed(2)}`),`Achieved: Rs.${s.achieved.toFixed(2)}`,`Company Discount (${s.compPct}%): Rs.${s.compDiscRs.toFixed(2)}`,`Discount + Exp: Rs.${(s.discVal+s.expVal).toFixed(2)}`,`Cash: Rs.${s.cash.toFixed(2)}`,`Credit: Rs.${s.credit.toFixed(2)}`,`Cheque: Rs.${s.cheque.toFixed(2)}`,`Credit Recovery: Rs.${s.recovery.toFixed(2)}`,`TOTAL CASH: Rs.${s.totalCash.toFixed(2)}`].join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_MonthlySummary_${logged}_${ym}.txt`;a.click();
 }
 
@@ -961,7 +993,7 @@ function renderDrvDash(){
   dStatCredit.textContent="Rs."+credit.toFixed(2);
   dStatCheque.textContent="Rs."+cheque.toFixed(2);
   dStatRecovery.textContent="Rs."+rec.toFixed(2);
-  dStatTotalCash.textContent="Rs."+(cash+credit+cheque+rec).toFixed(2);
+  dStatTotalCash.textContent="Rs."+(cash+rec).toFixed(2);
 
   drvDateSummaryBody.innerHTML=db.map(b=>{
     const info=b.payType==="CREDIT"?`CREDIT (Bal ${Number(b.creditBalance||0).toFixed(2)})`:(b.payType+(b.chequeNo?" #"+esc(b.chequeNo):""));
@@ -1074,7 +1106,7 @@ function renderReceipt(b){
     ?`<div style="display:flex;justify-content:space-between;font-size:12px"><span>Cash Paid</span><span>Rs. ${Number(b.cashPaid||0).toFixed(2)}</span></div>
        <div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit Balance</span><span>Rs. ${Number(b.creditBalance||0).toFixed(2)}</span></div>`
     :"";
-  receiptBox.innerHTML=`<div class="receipt-head"><div class="receipt-logo" id="receiptLogoBox"><img src="logo.png" alt="KTi FOODS" onload="this.style.display='block'" onerror="this.remove()"></div><div><strong style="font-size:15px">KTi FOODS</strong><div style="font-size:11px;color:#475569">Bill #${esc(b.billNo)} · ${b.date}</div></div></div><div style="font-size:12px;margin-bottom:8px"><strong>${esc(b.shop)}</strong> (${esc(b.route)})<br>${esc(b.address||"")} ${esc(b.phone||"")}</div><table style="width:100%;font-size:12px;color:#0f172a;border-collapse:collapse"><thead><tr><th style="color:#334155">Item</th><th class="num" style="color:#334155">Qty</th><th class="num" style="color:#334155">Price</th><th class="num" style="color:#334155">Net</th></tr></thead><tbody>${normArr(b.items).map(i=>`<tr><td>${esc(i.name)}${i.expQty?` <small>(Exp ${i.expQty})</small>`:""}</td><td class="num">${i.qty}</td><td class="num">${i.price}</td><td class="num">${i.lineNet.toFixed(2)}</td></tr>`).join("")}</tbody></table><hr style="border:0;border-top:1px dashed #94a3b8;margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>Discount</span><span>Rs. ${Number(b.discountTotal||0).toFixed(2)}</span></div>${expRow}${payRows}<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-top:4px"><span>TOTAL</span><span>Rs. ${Number(b.netTotal||0).toFixed(2)}</span></div><div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><span class="receipt-badge">${b.payType}${b.chequeNo?" · Cheque #"+esc(b.chequeNo):""}</span><span style="font-size:11px;color:#475569">${esc(b.lorry)}</span></div>`;
+  receiptBox.innerHTML=`${companyHeaderHtml("receiptLogoBox",`Bill #${b.billNo} · ${b.date}`)}<div style="font-size:12px;margin-bottom:8px"><strong>${esc(b.shop)}</strong> (${esc(b.route)})<br>${esc(b.address||"")} ${esc(b.phone||"")}</div><table style="width:100%;font-size:12px;color:#0f172a;border-collapse:collapse"><thead><tr><th style="color:#334155">Item</th><th class="num" style="color:#334155">Qty</th><th class="num" style="color:#334155">Price</th><th class="num" style="color:#334155">Net</th></tr></thead><tbody>${normArr(b.items).map(i=>`<tr><td>${esc(i.name)}${i.expQty?` <small>(Exp ${i.expQty})</small>`:""}</td><td class="num">${i.qty}</td><td class="num">${i.price}</td><td class="num">${i.lineNet.toFixed(2)}</td></tr>`).join("")}</tbody></table><hr style="border:0;border-top:1px dashed #94a3b8;margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>Discount</span><span>Rs. ${Number(b.discountTotal||0).toFixed(2)}</span></div>${expRow}${payRows}<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-top:4px"><span>TOTAL</span><span>Rs. ${Number(b.netTotal||0).toFixed(2)}</span></div><div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><span class="receipt-badge">${b.payType}${b.chequeNo?" · Cheque #"+esc(b.chequeNo):""}</span><span style="font-size:11px;color:#475569">${esc(b.lorry)}</span></div>`;
   mountKtiLogo(document.getElementById("receiptLogoBox"));
 }
 
@@ -1087,7 +1119,7 @@ async function finalizeAndPrintBill(){
   if(!exists){
     const remMap=getLorryRemainingMap(lastReceipt.lorry,lastReceipt.date);
     for(const it of normArr(lastReceipt.items)){
-      const need=(Number(it.qty)||0)+(Number(it.freeQty)||0);
+      const need=(Number(it.qty)||0)+(Number(it.freeQty)||0)+(Number(it.expQty)||0);
       const curRem=remMap[it.pid]?.remaining??0;
       if(need>0&&curRem<need){
         const pName=state.products.find(p=>p.id===it.pid)?.name||it.name||it.pid;
@@ -1098,7 +1130,7 @@ async function finalizeAndPrintBill(){
   }
   await saveState();renderDrvDash();renderSummary();renderDrvProducts();window.print();
 }
-function downloadReceiptFile(){if(!lastReceipt)return;const b=lastReceipt,txt=[`KTi FOODS`,`Bill #${b.billNo} | ${b.date} | ${b.lorry}`,`Shop: ${b.shop} (${b.route})`,`Payment: ${b.payType}${b.chequeNo?" #"+b.chequeNo:""}`,...normArr(b.items).map(i=>`${i.name} x${i.qty} @ ${i.price} = ${i.lineNet.toFixed(2)}`),`Discount: Rs.${Number(b.discountTotal||0).toFixed(2)}`,...(Number(b.expiredTotal||0)>0?[`Expired Value: Rs.${Number(b.expiredTotal||0).toFixed(2)}`]:[]),...(b.payType==="CREDIT"?[`Cash Paid: Rs.${Number(b.cashPaid||0).toFixed(2)}`,`Credit Balance: Rs.${Number(b.creditBalance||0).toFixed(2)}`]:[]),`TOTAL: Rs.${Number(b.netTotal||0).toFixed(2)}`].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_Bill_${b.billNo}.txt`;a.click()}
+function downloadReceiptFile(){if(!lastReceipt)return;const b=lastReceipt,txt=[COMPANY_INFO.name,COMPANY_INFO.address,`Tel: ${COMPANY_INFO.phone} | ${COMPANY_INFO.reg}`,`Bill #${b.billNo} | ${b.date} | ${b.lorry}`,`Shop: ${b.shop} (${b.route})`,`Payment: ${b.payType}${b.chequeNo?" #"+b.chequeNo:""}`,...normArr(b.items).map(i=>`${i.name} x${i.qty} @ ${i.price} = ${i.lineNet.toFixed(2)}`),`Discount: Rs.${Number(b.discountTotal||0).toFixed(2)}`,...(Number(b.expiredTotal||0)>0?[`Expired Value: Rs.${Number(b.expiredTotal||0).toFixed(2)}`]:[]),...(b.payType==="CREDIT"?[`Cash Paid: Rs.${Number(b.cashPaid||0).toFixed(2)}`,`Credit Balance: Rs.${Number(b.creditBalance||0).toFixed(2)}`]:[]),`TOTAL: Rs.${Number(b.netTotal||0).toFixed(2)}`].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_Bill_${b.billNo}.txt`;a.click()}
 
 function exportCSV(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([["Date,Lorry,Shop,Type,Cash,CreditBal,Net,Disc,ExpVal",...state.driverBills.map(b=>`${b.date},"${b.lorry}","${b.shop}",${b.payType},${b.cashPaid||0},${b.creditBalance||0},${b.netTotal},${b.discountTotal},${b.expiredTotal||0}`)].join("\n")],{type:"text/csv"}));a.download=`kti_erp_${today()}.csv`;a.click()}
 function backupJSON(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));a.download=`kti_backup_${today()}.json`;a.click()}
@@ -1106,14 +1138,12 @@ function restoreJSON(e){const f=e.target.files?.[0];if(!f)return;const r=new Fil
 
 function renderAll(){try{normalizeState();renderProdEntry();renderFullProds();renderProdPrices();renderDateSearch();renderProdLogs();renderRawStock();renderRecipeSelects();renderRecipeEditor();renderRemarks();renderDailyCost();renderExpenses();renderLorryLogs();renderSummary();renderLorries();renderTargets();renderLorryMap();updateQr();if(logged){renderDrvDash();renderDrvProducts()}}catch(err){showMsg("Render error: "+(err?.message||err),false)}}
 
-const t=today(),m=month();
-["prodDate","searchDate","calRemarkDate","costSearchDate","lorryDate","returnDate","lorrySummaryDate","drvSummaryDate","drvProdStockDate","drvDaySumDate","pcInspectDate"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=t});
-["expenseMonth","pcTargetMonth","pcDiscMonth","drvMonthSumInput"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=m});
-profitYear.value=t.slice(0,4);profitMonth.value=t.slice(5,7);
+syncRealLifeDates(true);
 state.firebaseUrl=cleanFb(state.firebaseUrl)||DEFAULT_FB;firebaseUrlInput.value=state.firebaseUrl;mobileUrlInput.value=localStorage.getItem(URL_KEY)||location.href.split("?")[0];
-if(IS_MOB){mainNavTabs.style.display=btnExport.style.display=btnBackup.style.display=btnRestore.style.display=pcMobileAdminArea.style.display="none";document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));mobile.classList.add("active");appHeaderTitle.textContent="KTi FOODS";showDrvScreen("drvScreenLogin",false)}
-loadRemark();renderAll();pullCloud(false);setInterval(()=>{if(!document.hidden)pullCloud(false)},10000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullCloud(false)});
+if(IS_MOB){mainNavTabs.style.display=btnExport.style.display=btnBackup.style.display=btnRestore.style.display=pcMobileAdminArea.style.display="none";document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));mobile.classList.add("active");appHeaderTitle.textContent=COMPANY_INFO.name;showDrvScreen("drvScreenLogin",false)}
+loadRemark();renderAll();pullCloud(false);
+setInterval(()=>{if(!document.hidden){if(syncRealLifeDates(false))renderAll();pullCloud(false)}},10000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(syncRealLifeDates(false))renderAll();pullCloud(false)}});
 </script>
 </body>
 </html>
