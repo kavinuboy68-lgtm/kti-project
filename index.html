@@ -279,6 +279,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
             <button type="button" class="primary sm" onclick="drvOpenMenu()">Menu</button>
             <button type="button" class="success sm" onclick="openDrvProducts()">Products</button>
             <button type="button" class="primary sm" onclick="openDrvDaySummaries()">Day Summaries</button>
+            <button type="button" class="primary sm" onclick="openDrvMonthlySummary()">Monthly Summary</button>
             <button type="button" class="sm" onclick="sendDriverGpsNow()">Share GPS</button>
             <label style="flex-direction:row;align-items:center;gap:6px">Date <input type="date" id="drvSummaryDate" onchange="renderDrvDash()"></label>
           </div>
@@ -325,8 +326,23 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
         </div>
         <div id="drvDaySummarySheet" style="margin-top:10px"></div>
         <div class="row" style="justify-content:center;margin-top:12px">
-          <button type="button" class="success" onclick="printDaySummary()">Print Day Summary</button>
+          <button type="button" class="success" onclick="printSheetArea('drvDaySummarySheet')">Print Day Summary</button>
           <button type="button" class="primary" onclick="downloadDaySummary()">Download</button>
+        </div>
+      </div>
+
+      <div id="drvScreenMonthlySummary" style="display:none">
+        <div class="row" style="justify-content:space-between">
+          <h3 style="margin:0">Monthly Summary</h3>
+          <div class="row" style="margin:0">
+            <label style="flex-direction:row;align-items:center;gap:6px">Month <input type="month" id="drvMonthSumInput" onchange="renderDrvMonthlySummarySheet()"></label>
+            <button type="button" class="sm" onclick="drvBack()">← Back</button>
+          </div>
+        </div>
+        <div id="drvMonthlySummarySheet" style="margin-top:10px"></div>
+        <div class="row" style="justify-content:center;margin-top:12px">
+          <button type="button" class="success" onclick="printSheetArea('drvMonthlySummarySheet')">Print Monthly Summary</button>
+          <button type="button" class="primary" onclick="downloadMonthlySummary()">Download</button>
         </div>
       </div>
 
@@ -438,7 +454,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 </div>
 
 <script>
-const KEY="kti_erp_full_v12",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pass_v1",DEFAULT_PASS="801264077v",DEFAULT_FB="https://kti-erp-default-rtdb.asia-southeast1.firebasedatabase.app";
+const KEY="kti_erp_full_v13",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pass_v1",DEFAULT_PASS="801264077v",DEFAULT_FB="https://kti-erp-default-rtdb.asia-southeast1.firebasedatabase.app";
 const qp=new URLSearchParams(location.search),IS_MOB=!qp.has("pc")&&(qp.get("mode")==="mobile"||matchMedia("(max-width:768px)").matches);
 const empty=()=>({firebaseUrl:DEFAULT_FB,updatedAt:0,resetAt:0,lorryResetAt:0,companyDiscounts:{},lorryLocations:{},ingredients:[],products:[],recipes:{},productionHistory:{},productionLogs:[],calendarRemarks:{},monthlyExpenses:{},lorries:[{name:"Lorry 1",password:"123"},{name:"Lorry 2",password:"123"}],lorryTargets:{},driverRoutes:[],driverShops:[],driverBills:[],loadLogs:[],returnLogs:[]});
 const normArr=v=>Array.isArray(v)?v:(v&&typeof v==="object"?Object.values(v):[]);
@@ -792,9 +808,9 @@ function saveTarget(){const k=`${pcTargetLorrySel.value}__${pcTargetMonth.value|
 function renderTargets(){const k=`${pcTargetLorrySel.value}__${pcTargetMonth.value||month()}`,m=state.lorryTargets[k]||{};pcTargetBody.innerHTML=Object.entries(m).map(([pid,o])=>`<tr><td>${esc(state.products.find(p=>p.id===pid)?.name||pid)}</td><td class="num">${o.qty}</td><td class="num">${o.price}</td><td class="num">${(o.qty*o.price).toFixed(2)}</td><td><button class="danger sm" onclick="delete state.lorryTargets['${escA(k)}']['${pid}'];saveState();renderTargets()">Del</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">None</td></tr>`}
 function inspectLorry(){const l=state.lorries.find(x=>x.name===pcInspectLorrySel.value);if(!l||l.password!==pcInspectPass.value)return showMsg("Wrong pass",false);pcInspectResult.style.display="block";pcInspectShopsBody.innerHTML=state.driverShops.filter(s=>s.lorry===l.name).map(s=>`<tr><td>${esc(s.route)}</td><td>${esc(s.shop)}</td><td>${esc(s.phone)}</td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`;pcInspectBillsBody.innerHTML=state.driverBills.filter(b=>b.lorry===l.name&&(!pcInspectDate.value||b.date===pcInspectDate.value)).map(b=>`<tr><td>${b.date}</td><td>${esc(b.shop)}</td><td>${b.payType}</td><td class="num">Rs.${Number(b.netTotal||0).toFixed(2)}</td></tr>`).join("")||`<tr><td colspan="4" class="muted">None</td></tr>`}
 
-function showDrvScreen(id,push=true){const cur=["drvScreenLogin","drvScreenDash","drvScreenProducts","drvScreenDaySummaries","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].find(x=>document.getElementById(x).style.display!=="none");if(push&&cur&&cur!==id)drvStack.push(cur);["drvScreenLogin","drvScreenDash","drvScreenProducts","drvScreenDaySummaries","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].forEach(x=>document.getElementById(x).style.display=x===id?"block":"none")}
+function showDrvScreen(id,push=true){const cur=["drvScreenLogin","drvScreenDash","drvScreenProducts","drvScreenDaySummaries","drvScreenMonthlySummary","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].find(x=>document.getElementById(x).style.display!=="none");if(push&&cur&&cur!==id)drvStack.push(cur);["drvScreenLogin","drvScreenDash","drvScreenProducts","drvScreenDaySummaries","drvScreenMonthlySummary","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].forEach(x=>document.getElementById(x).style.display=x===id?"block":"none")}
 function drvBack(){const prev=drvStack.pop();if(prev)showDrvScreen(prev,false);else if(logged)drvLogout()}
-async function drvLogin(){const l=state.lorries.find(x=>x.name===loginLorryName.value&&x.password===loginLorryPass.value);if(!l)return showMsg("Invalid pass",false);logged=l.name;drvStack=[];driverSessionBar.style.display="flex";loggedLorryBadge.textContent=logged;const t=today();drvSummaryDate.value=t;drvProdStockDate.value=t;drvDaySumDate.value=t;await pullCloud(false);startDriverGpsWatch();renderDrvDash();showDrvScreen("drvScreenDash",false)}
+async function drvLogin(){const l=state.lorries.find(x=>x.name===loginLorryName.value&&x.password===loginLorryPass.value);if(!l)return showMsg("Invalid pass",false);logged=l.name;drvStack=[];driverSessionBar.style.display="flex";loggedLorryBadge.textContent=logged;const t=today(),m=month();drvSummaryDate.value=t;drvProdStockDate.value=t;drvDaySumDate.value=t;drvMonthSumInput.value=m;await pullCloud(false);startDriverGpsWatch();renderDrvDash();showDrvScreen("drvScreenDash",false)}
 function drvLogout(){stopDriverGpsWatch();logged=null;drvStack=[];driverSessionBar.style.display="none";driverPassForm.style.display="none";showDrvScreen("drvScreenLogin",false)}
 
 function getLorryRemainingMap(lorry,dateStr){
@@ -830,14 +846,8 @@ function renderDrvProducts(){
   }).join("")||`<tr><td colspan="5" class="muted">No products loaded for ${d}</td></tr>`;
 }
 
-function openDrvDaySummaries(){
-  if(!logged)return;
-  drvDaySumDate.value=drvSummaryDate.value||today();
-  renderDrvDaySummarySheet();
-  showDrvScreen("drvScreenDaySummaries");
-}
-function buildDaySummaryData(lorry,d){
-  const bills=state.driverBills.filter(b=>b.lorry===lorry&&b.date===d);
+function buildPeriodSummaryData(lorry,prefix,isMonth){
+  const bills=state.driverBills.filter(b=>b.lorry===lorry&&(isMonth?b.date.startsWith(prefix):b.date===prefix));
   const prodMap=new Map();
   let achieved=0,cash=0,credit=0,cheque=0,expVal=0,discVal=0;
   bills.forEach(b=>{
@@ -856,20 +866,53 @@ function buildDaySummaryData(lorry,d){
       prodMap.set(it.pid,cur);
     });
   });
-  const recovery=state.driverBills.filter(b=>b.lorry===lorry).reduce((s,b)=>s+normArr(b.recoveries).filter(r=>r.date===d).reduce((a,r)=>a+Number(r.amount||0),0),0);
+  const recovery=state.driverBills.filter(b=>b.lorry===lorry).reduce((s,b)=>s+normArr(b.recoveries).filter(r=>isMonth?String(r.date||"").startsWith(prefix):r.date===prefix).reduce((a,r)=>a+Number(r.amount||0),0),0);
   const totalCash=cash+credit+cheque+recovery;
-  return{billsCount:bills.length,products:[...prodMap.values()],achieved,cash,credit,cheque,recovery,totalCash,expVal,discVal};
+  const rawDisc=state.companyDiscounts?.[`${lorry}__${prefix}`];
+  const compPct=Number(typeof rawDisc==="object"&&rawDisc!==null?rawDisc.pct:rawDisc)||0;
+  const compDiscRs=(achieved*compPct)/100;
+  return{billsCount:bills.length,products:[...prodMap.values()],achieved,cash,credit,cheque,recovery,totalCash,expVal,discVal,compPct,compDiscRs};
+}
+
+function renderSummarySheetHtml(titleLabel,periodLabel,lorry,s,logoId,includeCompDisc){
+  const prodRows=s.products.map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${p.qty}</td><td class="num">${p.price.toFixed(2)}</td><td class="num">${p.total.toFixed(2)}</td></tr>`).join("")||`<tr><td colspan="4" style="color:#64748b">No products sold</td></tr>`;
+  const compRow=includeCompDisc
+    ?`<div style="display:flex;justify-content:space-between;font-size:12px"><span>Company Discount (${s.compPct}%)</span><span>Rs. ${s.compDiscRs.toFixed(2)}</span></div>
+       <div style="display:flex;justify-content:space-between;font-size:12px"><span>Discount + Exp</span><span>Rs. ${(s.discVal+s.expVal).toFixed(2)}</span></div>`
+    :"";
+  return`<div class="receipt-box"><div class="receipt-head"><div class="receipt-logo" id="${logoId}"><img src="logo.png" alt="KTi FOODS" onload="this.style.display='block'" onerror="this.remove()"></div><div><strong style="font-size:15px">KTi FOODS</strong><div style="font-size:11px;color:#475569">${esc(titleLabel)} · ${esc(periodLabel)} · ${esc(lorry)}</div></div></div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><span><strong>Bills Count:</strong> ${s.billsCount}</span><span><strong>Achieved:</strong> Rs. ${s.achieved.toFixed(2)}</span></div><table style="width:100%;font-size:12px;color:#0f172a;border-collapse:collapse"><thead><tr><th style="color:#334155">Product</th><th class="num" style="color:#334155">Sold</th><th class="num" style="color:#334155">Price</th><th class="num" style="color:#334155">Amount</th></tr></thead><tbody>${prodRows}</tbody></table><hr style="border:0;border-top:1px dashed #94a3b8;margin:8px 0">${compRow}<div style="display:flex;justify-content:space-between;font-size:12px"><span>Cash</span><span>Rs. ${s.cash.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit</span><span>Rs. ${s.credit.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Cheque</span><span>Rs. ${s.cheque.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit Recovery</span><span>Rs. ${s.recovery.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-top:6px"><span>TOTAL CASH</span><span>Rs. ${s.totalCash.toFixed(2)}</span></div></div>`;
+}
+
+function openDrvDaySummaries(){
+  if(!logged)return;
+  drvDaySumDate.value=drvSummaryDate.value||today();
+  renderDrvDaySummarySheet();
+  showDrvScreen("drvScreenDaySummaries");
 }
 function renderDrvDaySummarySheet(){
   if(!logged)return;
   const d=drvDaySumDate.value||today();
-  const s=buildDaySummaryData(logged,d);
-  const prodRows=s.products.map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${p.qty}</td><td class="num">${p.price.toFixed(2)}</td><td class="num">${p.total.toFixed(2)}</td></tr>`).join("")||`<tr><td colspan="4" style="color:#64748b">No products sold</td></tr>`;
-  drvDaySummarySheet.innerHTML=`<div id="daySummaryPrintArea"><div class="receipt-box"><div class="receipt-head"><div class="receipt-logo" id="daySumLogoBox"><img src="logo.png" alt="KTi FOODS" onload="this.style.display='block'" onerror="this.remove()"></div><div><strong style="font-size:15px">KTi FOODS</strong><div style="font-size:11px;color:#475569">Day Summary · ${d} · ${esc(logged)}</div></div></div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><span><strong>Bills Count:</strong> ${s.billsCount}</span><span><strong>Achieved:</strong> Rs. ${s.achieved.toFixed(2)}</span></div><table style="width:100%;font-size:12px;color:#0f172a;border-collapse:collapse"><thead><tr><th style="color:#334155">Product</th><th class="num" style="color:#334155">Sold</th><th class="num" style="color:#334155">Price</th><th class="num" style="color:#334155">Amount</th></tr></thead><tbody>${prodRows}</tbody></table><hr style="border:0;border-top:1px dashed #94a3b8;margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>Cash</span><span>Rs. ${s.cash.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit</span><span>Rs. ${s.credit.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Cheque</span><span>Rs. ${s.cheque.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit Recovery</span><span>Rs. ${s.recovery.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-top:6px"><span>TOTAL CASH</span><span>Rs. ${s.totalCash.toFixed(2)}</span></div></div></div>`;
+  const s=buildPeriodSummaryData(logged,d,false);
+  drvDaySummarySheet.innerHTML=renderSummarySheetHtml("Day Summary",d,logged,s,"daySumLogoBox",false);
   mountKtiLogo(document.getElementById("daySumLogoBox"));
 }
-function printDaySummary(){
-  const el=document.getElementById("daySummaryPrintArea");
+
+function openDrvMonthlySummary(){
+  if(!logged)return;
+  drvMonthSumInput.value=(drvSummaryDate.value||today()).slice(0,7);
+  renderDrvMonthlySummarySheet();
+  showDrvScreen("drvScreenMonthlySummary");
+}
+function renderDrvMonthlySummarySheet(){
+  if(!logged)return;
+  const ym=drvMonthSumInput.value||month();
+  const s=buildPeriodSummaryData(logged,ym,true);
+  drvMonthlySummarySheet.innerHTML=renderSummarySheetHtml("Monthly Summary",ym,logged,s,"monthSumLogoBox",true);
+  mountKtiLogo(document.getElementById("monthSumLogoBox"));
+}
+
+function printSheetArea(containerId){
+  const el=document.getElementById(containerId);
   if(!el)return;
   const pa=document.getElementById("printArea");
   const prev=pa.innerHTML;
@@ -879,9 +922,15 @@ function printDaySummary(){
 }
 function downloadDaySummary(){
   if(!logged)return;
-  const d=drvDaySumDate.value||today(),s=buildDaySummaryData(logged,d);
+  const d=drvDaySumDate.value||today(),s=buildPeriodSummaryData(logged,d,false);
   const txt=["KTi FOODS - DAY SUMMARY",`Date: ${d} | Lorry: ${logged}`,`Bills Count: ${s.billsCount}`,...s.products.map(p=>`${p.name}: ${p.qty} x ${p.price.toFixed(2)} = ${p.total.toFixed(2)}`),`Achieved: Rs.${s.achieved.toFixed(2)}`,`Cash: Rs.${s.cash.toFixed(2)}`,`Credit: Rs.${s.credit.toFixed(2)}`,`Cheque: Rs.${s.cheque.toFixed(2)}`,`Credit Recovery: Rs.${s.recovery.toFixed(2)}`,`TOTAL CASH: Rs.${s.totalCash.toFixed(2)}`].join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_DaySummary_${logged}_${d}.txt`;a.click();
+}
+function downloadMonthlySummary(){
+  if(!logged)return;
+  const ym=drvMonthSumInput.value||month(),s=buildPeriodSummaryData(logged,ym,true);
+  const txt=["KTi FOODS - MONTHLY SUMMARY",`Month: ${ym} | Lorry: ${logged}`,`Bills Count: ${s.billsCount}`,...s.products.map(p=>`${p.name}: ${p.qty} x ${p.price.toFixed(2)} = ${p.total.toFixed(2)}`),`Achieved: Rs.${s.achieved.toFixed(2)}`,`Company Discount (${s.compPct}%): Rs.${s.compDiscRs.toFixed(2)}`,`Discount + Exp: Rs.${(s.discVal+s.expVal).toFixed(2)}`,`Cash: Rs.${s.cash.toFixed(2)}`,`Credit: Rs.${s.credit.toFixed(2)}`,`Cheque: Rs.${s.cheque.toFixed(2)}`,`Credit Recovery: Rs.${s.recovery.toFixed(2)}`,`TOTAL CASH: Rs.${s.totalCash.toFixed(2)}`].join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_MonthlySummary_${logged}_${ym}.txt`;a.click();
 }
 
 function renderDrvDash(){
@@ -1059,7 +1108,7 @@ function renderAll(){try{normalizeState();renderProdEntry();renderFullProds();re
 
 const t=today(),m=month();
 ["prodDate","searchDate","calRemarkDate","costSearchDate","lorryDate","returnDate","lorrySummaryDate","drvSummaryDate","drvProdStockDate","drvDaySumDate","pcInspectDate"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=t});
-["expenseMonth","pcTargetMonth","pcDiscMonth"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=m});
+["expenseMonth","pcTargetMonth","pcDiscMonth","drvMonthSumInput"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=m});
 profitYear.value=t.slice(0,4);profitMonth.value=t.slice(5,7);
 state.firebaseUrl=cleanFb(state.firebaseUrl)||DEFAULT_FB;firebaseUrlInput.value=state.firebaseUrl;mobileUrlInput.value=localStorage.getItem(URL_KEY)||location.href.split("?")[0];
 if(IS_MOB){mainNavTabs.style.display=btnExport.style.display=btnBackup.style.display=btnRestore.style.display=pcMobileAdminArea.style.display="none";document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));mobile.classList.add("active");appHeaderTitle.textContent="KTi FOODS";showDrvScreen("drvScreenLogin",false)}
