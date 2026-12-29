@@ -178,7 +178,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 
   <section id="lorry" class="tab-panel">
     <div class="grid-2">
-      <div class="card"><h2>Morning Lorry Loading</h2><div class="row"><label>Date <input type="date" id="lorryDate" data-auto-date="1"></label><label>Lorry <select id="loadLorrySelect"></select></label><label>Product <select id="loadProdSelect"></select></label><label>Qty <input id="loadQty" type="number" step="any" style="width:85px"></label><button type="button" class="primary" onclick="loadLorry()">Load</button></div><table><thead><tr><th>Date</th><th>Lorry</th><th>Product</th><th class="num">Qty</th><th>Action</th></tr></thead><tbody id="loadLogBody"></tbody></table></div>
+      <div class="card"><h2>Morning Lorry Loading</h2><div class="row"><label>Date <input type="date" id="lorryDate" data-auto-date="1" onchange="renderLorryLogs()"></label><label>Lorry <select id="loadLorrySelect" onchange="renderLorryLogs()"></select></label><label>Product <select id="loadProdSelect"></select></label><label>Qty <input id="loadQty" type="number" step="any" style="width:85px"></label><button type="button" class="primary" onclick="loadLorry()">Load</button></div><table><thead><tr><th>Date</th><th>Lorry</th><th>Product</th><th class="num">Qty</th><th>Action</th></tr></thead><tbody id="loadLogBody"></tbody></table></div>
       <div class="card"><h2>Evening Returns</h2><div class="row"><label>Date <input type="date" id="returnDate" data-auto-date="1"></label><label>Lorry <select id="returnLorrySelect"></select></label><label>Product <select id="returnProdSelect"></select></label><label>Qty <input id="returnQty" type="number" step="any" style="width:85px"></label><button type="button" class="success" onclick="recordReturn()">Return</button></div><table><thead><tr><th>Date</th><th>Lorry</th><th>Product</th><th class="num">Qty</th><th>Action</th></tr></thead><tbody id="returnLogBody"></tbody></table></div>
     </div>
     <div class="card">
@@ -787,7 +787,22 @@ function calcProfit(full){const ym=`${profitYear.value}-${profitMonth.value}`,in
 
 function loadLorry(){const p=state.products.find(x=>x.id===loadProdSelect.value),q=+loadQty.value;if(!p||!(q>0)||Number(p.mainStorage)<q)return showMsg("Invalid/low stock",false);p.mainStorage-=q;state.loadLogs.unshift({id:"ld_"+Date.now(),date:lorryDate.value||today(),lorry:loadLorrySelect.value,pid:p.id,qty:q});loadQty.value="";saveState();renderAll()}
 function recordReturn(){const p=state.products.find(x=>x.id===returnProdSelect.value),q=+returnQty.value;if(!p||!(q>0))return;p.mainStorage+=q;state.returnLogs.unshift({id:"rt_"+Date.now(),date:returnDate.value||today(),lorry:returnLorrySelect.value,pid:p.id,qty:q,autoMoved:false});returnQty.value="";saveState();renderAll()}
-function renderLorryLogs(){const pn=id=>state.products.find(p=>p.id===id)?.name||id;loadLogBody.innerHTML=state.loadLogs.slice(0,15).map((r,i)=>`<tr><td>${r.date}</td><td>${esc(r.lorry)}</td><td>${esc(pn(r.pid))}</td><td class="num">${r.qty}</td><td><button class="danger sm" onclick="const x=state.loadLogs.splice(${i},1)[0];const p=state.products.find(z=>z.id===x.pid);if(p)p.mainStorage+=x.qty;saveState();renderAll()">Undo</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">None</td></tr>`;returnLogBody.innerHTML=state.returnLogs.slice(0,15).map((r,i)=>`<tr><td>${r.date}</td><td>${esc(r.lorry)}</td><td>${esc(pn(r.pid))}</td><td class="num">${r.qty}</td><td><button class="danger sm" onclick="const x=state.returnLogs.splice(${i},1)[0];const p=state.products.find(z=>z.id===x.pid);if(p)p.mainStorage=Math.max(0,p.mainStorage-x.qty);saveState();renderAll()">Undo</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">None</td></tr>`}
+function undoLoadLog(id){
+  const i=state.loadLogs.findIndex(x=>x.id===id);
+  if(i===-1)return;
+  const x=state.loadLogs.splice(i,1)[0];
+  const p=state.products.find(z=>z.id===x.pid);
+  if(p)p.mainStorage+=Number(x.qty)||0;
+  saveState();renderAll();
+}
+function renderLorryLogs(){
+  const pn=id=>state.products.find(p=>p.id===id)?.name||id;
+  const ldDate=lorryDate?.value||today();
+  const ldLorry=loadLorrySelect?.value||"";
+  const filteredLoads=state.loadLogs.filter(r=>r.date===ldDate&&(!ldLorry||r.lorry===ldLorry));
+  loadLogBody.innerHTML=filteredLoads.map(r=>`<tr><td>${r.date}</td><td>${esc(r.lorry)}</td><td>${esc(pn(r.pid))}</td><td class="num">${r.qty}</td><td><button class="danger sm" onclick="undoLoadLog('${escA(r.id)}')">Undo</button></td></tr>`).join("");
+  returnLogBody.innerHTML=state.returnLogs.slice(0,15).map((r,i)=>`<tr><td>${r.date}</td><td>${esc(r.lorry)}</td><td>${esc(pn(r.pid))}</td><td class="num">${r.qty}</td><td><button class="danger sm" onclick="const x=state.returnLogs.splice(${i},1)[0];const p=state.products.find(z=>z.id===x.pid);if(p)p.mainStorage=Math.max(0,p.mainStorage-x.qty);saveState();renderAll()">Undo</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">None</td></tr>`;
+}
 
 function computeLorrySummaryRows(d,f){
   const map=new Map(),ens=(l,p)=>map.get(l+"__"+p)||map.set(l+"__"+p,{l,p,ld:0,rt:0,bq:0,eq:0,sr:0}).get(l+"__"+p);
