@@ -179,6 +179,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
       <div class="row" style="justify-content:space-between">
         <button type="button" class="warn" onclick="toggleLowStockPanel()">Low Stock Ingredient Reminder</button>
         <div class="row" style="margin:0">
+          <span id="pendingSmsBadge" class="muted"></span>
           <button type="button" class="success sm" onclick="saveAllLowStockLimits()">Save Limits</button>
         </div>
       </div>
@@ -527,9 +528,9 @@ const DEFAULT_SMS_PHONE="0750693334";
 const DEFAULT_SMS_WEBHOOK="https://trigger.macrodroid.com/c7703089-3334-49b5-8805-422759d548db/kti_sms";
 const KEY="kti_erp_full_v18",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pass_v1",DEFAULT_PASS="801264077v",DEFAULT_FB="https://kti-erp-default-rtdb.asia-southeast1.firebasedatabase.app";
 const qp=new URLSearchParams(location.search),IS_MOB=!qp.has("pc")&&(qp.get("mode")==="mobile"||matchMedia("(max-width:768px)").matches);
-const empty=()=>({firebaseUrl:DEFAULT_FB,smsPhone:DEFAULT_SMS_PHONE,smsWebhook:DEFAULT_SMS_WEBHOOK,lowStockAlerted:{},updatedAt:0,resetAt:0,lorryResets:{},companyDiscounts:{},lorryLocations:{},ingredients:[],products:[],recipes:{},productionHistory:{},productionLogs:[],calendarRemarks:{},driverRemarks:{},monthlyExpenses:{},lorries:[{name:"Lorry 1",password:"123"},{name:"Lorry 2",password:"123"}],lorryTargets:{},driverRoutes:[],driverShops:[],driverBills:[],loadLogs:[],returnLogs:[]});
+const empty=()=>({firebaseUrl:DEFAULT_FB,smsPhone:DEFAULT_SMS_PHONE,smsWebhook:DEFAULT_SMS_WEBHOOK,lowStockAlerted:{},pendingSmsQueue:[],updatedAt:0,resetAt:0,lorryResets:{},companyDiscounts:{},lorryLocations:{},ingredients:[],products:[],recipes:{},productionHistory:{},productionLogs:[],calendarRemarks:{},driverRemarks:{},monthlyExpenses:{},lorries:[{name:"Lorry 1",password:"123"},{name:"Lorry 2",password:"123"}],lorryTargets:{},driverRoutes:[],driverShops:[],driverBills:[],loadLogs:[],returnLogs:[]});
 const normArr=v=>Array.isArray(v)?v:(v&&typeof v==="object"?Object.values(v):[]);
-let state,logged=null,activeRoute=null,activeShopId=null,pendingCb=null,cancelCb=null,savingCloud=false,drvStack=[],selectedPayType="CASH",lastReceipt=null,draftBillTime="",gpsWatchId=null,leafletMap=null,leafletMarkers=[];
+let state,logged=null,activeRoute=null,activeShopId=null,pendingCb=null,cancelCb=null,savingCloud=false,flushingSms=false,drvStack=[],selectedPayType="CASH",lastReceipt=null,draftBillTime="",gpsWatchId=null,leafletMap=null,leafletMarkers=[];
 
 function mountKtiLogo(targetEl){
   if(!targetEl)return;
@@ -551,7 +552,7 @@ function cleanOrphanRecipes(){
   }
 }
 function normalizeState(){
-  ["ingredients","products","productionLogs","driverRoutes","driverShops","driverBills","loadLogs","returnLogs","lorries"].forEach(k=>state[k]=normArr(state[k]));
+  ["ingredients","products","productionLogs","driverRoutes","driverShops","driverBills","loadLogs","returnLogs","lorries","pendingSmsQueue"].forEach(k=>state[k]=normArr(state[k]));
   if(!state.smsPhone)state.smsPhone=DEFAULT_SMS_PHONE;
   if(!state.smsWebhook)state.smsWebhook=DEFAULT_SMS_WEBHOOK;
   if(!state.lorries.length)state.lorries=empty().lorries;
@@ -786,10 +787,18 @@ async function pullCloud(manual=false){
       if((Number(v)||0)>(Number(mergedResets[k])||0))mergedResets[k]=Number(v)||0;
     }
 
+    const qMap=new Map();
+    [...normArr(c.pendingSmsQueue),...normArr(state.pendingSmsQueue)].forEach(q=>{if(q?.key)qMap.set(q.key,q)});
+    const mergedAlerted=mergeFlat(state.lowStockAlerted,c.lowStockAlerted);
+    for(const k of qMap.keys()){
+      if(k.startsWith("low_")&&mergedAlerted[k.slice(4)])qMap.delete(k);
+    }
+
     state={...empty(),...c,firebaseUrl:fb,
       smsPhone:localNewer?(state.smsPhone||c.smsPhone||DEFAULT_SMS_PHONE):(c.smsPhone||state.smsPhone||DEFAULT_SMS_PHONE),
       smsWebhook:localNewer?(state.smsWebhook||c.smsWebhook||DEFAULT_SMS_WEBHOOK):(c.smsWebhook||state.smsWebhook||DEFAULT_SMS_WEBHOOK),
-      lowStockAlerted:mergeFlat(state.lowStockAlerted,c.lowStockAlerted),
+      lowStockAlerted:mergedAlerted,
+      pendingSmsQueue:[...qMap.values()],
       resetAt:Math.max(lReset,cReset),
       lorryResets:mergedResets,
       updatedAt:Math.max(state.updatedAt||0,c.updatedAt||0),
@@ -818,10 +827,11 @@ async function pullCloud(manual=false){
     normalizeState();localStorage.setItem(KEY,JSON.stringify(state));renderAll();
     if(logged)renderDrvDash();
     syncBadge.textContent="Firebase Synced";if(manual)showMsg("Synced with Firebase");
+    flushPendingSmsQueue();
   }catch{syncBadge.textContent="Offline"}
 }
 
-// Low Stock Silent Auto SMS (MacroDroid) - Password Protected
+// Low Stock Silent Auto SMS (MacroDroid) with Offline Queue & Password Protection
 function toggleLowStockPanel(){
   lowStockReminderBodyWrap.style.display=lowStockReminderBodyWrap.style.display==="none"?"block":"none";
 }
@@ -870,13 +880,62 @@ function saveAllLowStockLimits(){
     showMsg("Limits saved");
   });
 }
-async function sendSmsAlert(ing){
+async function dispatchSmsText(text,queueKey=null){
   const webhook=(state.smsWebhook||DEFAULT_SMS_WEBHOOK).trim();
-  if(!webhook)return;
-  const text=`KTI ERP APP: LOW STOCK - ${ing.name} (${ing.stock} ${ing.unit||""} left, Limit: ${ing.lowLimit})`;
+  if(!webhook)return false;
   const url=`${webhook}${webhook.includes("?")?"&":"?"}msg=${encodeURIComponent(text)}`;
-  try{await fetch(url,{method:"GET",mode:"no-cors"})}catch{}
-  state.lowStockAlerted[ing.id]=true;
+  try{
+    await fetch(url,{method:"GET",mode:"no-cors"});
+    return true;
+  }catch{
+    if(queueKey){
+      state.pendingSmsQueue=normArr(state.pendingSmsQueue);
+      if(!state.pendingSmsQueue.some(q=>q.key===queueKey)){
+        state.pendingSmsQueue.push({key:queueKey,text,createdAt:Date.now()});
+        localStorage.setItem(KEY,JSON.stringify(state));
+      }
+    }
+    return false;
+  }
+}
+async function sendSmsAlert(ing){
+  const text=`KTI ERP APP: LOW STOCK - ${ing.name} (${ing.stock} ${ing.unit||""} left, Limit: ${ing.lowLimit})`;
+  const ok=await dispatchSmsText(text,"low_"+ing.id);
+  if(ok){
+    state.lowStockAlerted[ing.id]=true;
+    state.pendingSmsQueue=normArr(state.pendingSmsQueue).filter(q=>q.key!=="low_"+ing.id);
+  }
+}
+async function flushPendingSmsQueue(){
+  if(flushingSms||!navigator.onLine||!normArr(state.pendingSmsQueue).length)return;
+  flushingSms=true;
+  try{
+    const remaining=[];
+    let sentAny=false;
+    for(const item of normArr(state.pendingSmsQueue)){
+      if(item.key?.startsWith("low_")&&state.lowStockAlerted[item.key.slice(4)]){
+        sentAny=true;
+        continue;
+      }
+      const ok=await dispatchSmsText(item.text,null);
+      if(ok){
+        sentAny=true;
+        if(item.key?.startsWith("low_")){
+          state.lowStockAlerted[item.key.slice(4)]=true;
+        }
+      }else{
+        remaining.push(item);
+      }
+    }
+    state.pendingSmsQueue=remaining;
+    if(sentAny){
+      localStorage.setItem(KEY,JSON.stringify(state));
+      renderLowStockReminder();
+      saveState();
+    }
+  }finally{
+    flushingSms=false;
+  }
 }
 async function checkLowStockAlerts(){
   let changed=false;
@@ -888,8 +947,9 @@ async function checkLowStockAlerts(){
         await sendSmsAlert(ing);
         changed=true;
       }
-    }else if(state.lowStockAlerted[ing.id]){
+    }else if(state.lowStockAlerted[ing.id]||normArr(state.pendingSmsQueue).some(q=>q.key==="low_"+ing.id)){
       delete state.lowStockAlerted[ing.id];
+      state.pendingSmsQueue=normArr(state.pendingSmsQueue).filter(q=>q.key!=="low_"+ing.id);
       changed=true;
     }
   }
@@ -902,6 +962,8 @@ function renderLowStockReminder(){
   if(!lowStockLimitsBody)return;
   smsAlertPhone.value=state.smsPhone||DEFAULT_SMS_PHONE;
   smsWebhookUrl.value=state.smsWebhook||DEFAULT_SMS_WEBHOOK;
+  const qLen=normArr(state.pendingSmsQueue).length;
+  if(pendingSmsBadge)pendingSmsBadge.textContent=qLen?`Queued SMS: ${qLen} (will auto-send when online)`:"";
   lowStockLimitsBody.innerHTML=state.ingredients.map(i=>`
     <tr>
       <td><strong>${esc(i.name)}</strong></td>
@@ -1016,6 +1078,7 @@ function deleteIngredientProtected(id){
   reqPass(`Enter password to delete ingredient ${ing?.name||""}`,()=>{
     state.ingredients=state.ingredients.filter(x=>x.id!==id);
     delete state.lowStockAlerted[id];
+    state.pendingSmsQueue=normArr(state.pendingSmsQueue).filter(q=>q.key!=="low_"+id);
     saveState();renderAll();
     showMsg("Ingredient deleted");
   });
@@ -1496,9 +1559,10 @@ function renderAll(){try{normalizeState();renderProdEntry();renderFullProds();re
 syncRealLifeDates(true);
 state.firebaseUrl=cleanFb(state.firebaseUrl)||DEFAULT_FB;firebaseUrlInput.value=state.firebaseUrl;mobileUrlInput.value=localStorage.getItem(URL_KEY)||location.href.split("?")[0];
 if(IS_MOB){mainNavTabs.style.display=btnExport.style.display=btnBackup.style.display=btnRestore.style.display=pcMobileAdminArea.style.display="none";document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));mobile.classList.add("active");appHeaderTitle.textContent=COMPANY_INFO.name;showDrvScreen("drvScreenLogin",false)}
-loadRemark();renderAll();pullCloud(false);
-setInterval(()=>{if(!document.hidden){if(syncRealLifeDates(false))renderAll();pullCloud(false)}},10000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(syncRealLifeDates(false))renderAll();pullCloud(false)}});
+loadRemark();renderAll();pullCloud(false);flushPendingSmsQueue();
+window.addEventListener("online",()=>{flushPendingSmsQueue();pullCloud(false)});
+setInterval(()=>{if(!document.hidden){if(syncRealLifeDates(false))renderAll();pullCloud(false);flushPendingSmsQueue()}},10000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(syncRealLifeDates(false))renderAll();pullCloud(false);flushPendingSmsQueue()}});
 </script>
 </body>
 </html>
