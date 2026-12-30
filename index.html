@@ -223,7 +223,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
             <button type="button" class="primary sm" onclick="changeMasterPass()">Change Pass</button>
           </div>
           <div class="row" style="margin-top:8px">
-            <button type="button" class="warn sm" onclick="resetLorryData()">Reset Lorry Data Only</button>
+            <button type="button" class="warn sm" onclick="openResetLorryModal()">Reset Lorry Data Only</button>
             <button type="button" class="danger sm" onclick="resetAllData()">Reset ALL Data</button>
           </div>
         </div>
@@ -463,6 +463,18 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
   </section>
 </main>
 
+<div id="resetLorryModalBackdrop" class="modal-backdrop">
+  <div class="modal">
+    <h3>Reset Single Lorry Data</h3>
+    <p class="muted">Choose which lorry's data to erase. Other lorries will not be affected.</p>
+    <label>Select Lorry <select id="resetLorrySelect"></select></label>
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button type="button" onclick="resetLorryModalBackdrop.classList.remove('open')">Cancel</button>
+      <button type="button" class="warn" onclick="confirmResetSelectedLorry()">Reset Selected Lorry</button>
+    </div>
+  </div>
+</div>
+
 <div id="pinModalBackdrop" class="modal-backdrop">
   <div class="modal">
     <h3 id="pinModalTitle">Password Required</h3>
@@ -484,9 +496,9 @@ const COMPANY_INFO={
   regNo:"POL/TKD/ESD/02/025097",
   thanks:"Thank You For Trusting Us As Your Supplier. Wishing You Great Sales"
 };
-const KEY="kti_erp_full_v14",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pass_v1",DEFAULT_PASS="801264077v",DEFAULT_FB="https://kti-erp-default-rtdb.asia-southeast1.firebasedatabase.app";
+const KEY="kti_erp_full_v15",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pass_v1",DEFAULT_PASS="801264077v",DEFAULT_FB="https://kti-erp-default-rtdb.asia-southeast1.firebasedatabase.app";
 const qp=new URLSearchParams(location.search),IS_MOB=!qp.has("pc")&&(qp.get("mode")==="mobile"||matchMedia("(max-width:768px)").matches);
-const empty=()=>({firebaseUrl:DEFAULT_FB,updatedAt:0,resetAt:0,lorryResetAt:0,companyDiscounts:{},lorryLocations:{},ingredients:[],products:[],recipes:{},productionHistory:{},productionLogs:[],calendarRemarks:{},driverRemarks:{},monthlyExpenses:{},lorries:[{name:"Lorry 1",password:"123"},{name:"Lorry 2",password:"123"}],lorryTargets:{},driverRoutes:[],driverShops:[],driverBills:[],loadLogs:[],returnLogs:[]});
+const empty=()=>({firebaseUrl:DEFAULT_FB,updatedAt:0,resetAt:0,lorryResets:{},companyDiscounts:{},lorryLocations:{},ingredients:[],products:[],recipes:{},productionHistory:{},productionLogs:[],calendarRemarks:{},driverRemarks:{},monthlyExpenses:{},lorries:[{name:"Lorry 1",password:"123"},{name:"Lorry 2",password:"123"}],lorryTargets:{},driverRoutes:[],driverShops:[],driverBills:[],loadLogs:[],returnLogs:[]});
 const normArr=v=>Array.isArray(v)?v:(v&&typeof v==="object"?Object.values(v):[]);
 let state,logged=null,activeRoute=null,activeShopId=null,pendingCb=null,savingCloud=false,drvStack=[],selectedPayType="CASH",lastReceipt=null,draftBillTime="",gpsWatchId=null,leafletMap=null,leafletMarkers=[];
 
@@ -512,10 +524,9 @@ function cleanOrphanRecipes(){
 function normalizeState(){
   ["ingredients","products","productionLogs","driverRoutes","driverShops","driverBills","loadLogs","returnLogs","lorries"].forEach(k=>state[k]=normArr(state[k]));
   if(!state.lorries.length)state.lorries=empty().lorries;
-  ["recipes","productionHistory","calendarRemarks","driverRemarks","monthlyExpenses","lorryTargets","companyDiscounts","lorryLocations"].forEach(k=>{if(!state[k]||typeof state[k]!=="object")state[k]={}});
-  state.products.forEach(p=>{p.price=Number(p.price)||0;p.mainStorage=Number(p.mainStorage)||0});
+  ["recipes","productionHistory","calendarRemarks","driverRemarks","monthlyExpenses","lorryTargets","companyDiscounts","lorryLocations","lorryResets"].forEach(k=>{if(!state[k]||typeof state[k]!=="object")state[k]={}});
   state.resetAt=Number(state.resetAt)||0;
-  state.lorryResetAt=Number(state.lorryResetAt)||0;
+  state.products.forEach(p=>{p.price=Number(p.price)||0;p.mainStorage=Number(p.mainStorage)||0});
   state.driverBills.forEach(b=>{
     if(!b.time)b.time="";
     if(b.creditBalance===undefined||b.creditBalance===null){
@@ -639,7 +650,7 @@ function resetAllData(){
     const fb=cleanFb(state.firebaseUrl)||DEFAULT_FB;
     const now=Date.now();
     const fresh=empty();
-    fresh.firebaseUrl=fb;fresh.resetAt=now;fresh.lorryResetAt=now;fresh.updatedAt=now;
+    fresh.firebaseUrl=fb;fresh.resetAt=now;fresh.updatedAt=now;
     state=fresh;logged=null;drvStack=[];
     localStorage.setItem(KEY,JSON.stringify(state));
     const ok=await pushCloudDirect(state);
@@ -648,15 +659,38 @@ function resetAllData(){
   });
 }
 
-function resetLorryData(){
-  reqPass("Enter password to ERASE all Lorry data (bills, shops, routes, targets, logs)",async()=>{
+function openResetLorryModal(){
+  if(!state.lorries.length)return showMsg("No lorries found",false);
+  resetLorrySelect.innerHTML=state.lorries.map(l=>`<option value="${escA(l.name)}">${esc(l.name)}</option>`).join("");
+  resetLorryModalBackdrop.classList.add("open");
+}
+
+function clearSingleLorryData(lorryName){
+  state.driverRoutes=state.driverRoutes.filter(r=>r.lorry!==lorryName);
+  state.driverShops=state.driverShops.filter(s=>s.lorry!==lorryName);
+  state.driverBills=state.driverBills.filter(b=>b.lorry!==lorryName);
+  state.loadLogs=state.loadLogs.filter(r=>r.lorry!==lorryName);
+  state.returnLogs=state.returnLogs.filter(r=>r.lorry!==lorryName);
+  delete state.driverRemarks[lorryName];
+  delete state.lorryLocations[lorryName];
+  Object.keys(state.lorryTargets||{}).forEach(k=>{if(k.startsWith(lorryName+"__"))delete state.lorryTargets[k]});
+  Object.keys(state.companyDiscounts||{}).forEach(k=>{if(k.startsWith(lorryName+"__"))delete state.companyDiscounts[k]});
+}
+
+function confirmResetSelectedLorry(){
+  const lorryName=resetLorrySelect.value;
+  if(!lorryName)return;
+  resetLorryModalBackdrop.classList.remove("open");
+  reqPass(`Enter password to ERASE data for ${lorryName} only`,async()=>{
     const now=Date.now();
-    state.driverRoutes=[];state.driverShops=[];state.driverBills=[];state.driverRemarks={};state.lorryTargets={};state.companyDiscounts={};state.lorryLocations={};state.loadLogs=[];state.returnLogs=[];
-    state.lorryResetAt=now;state.updatedAt=now;
+    clearSingleLorryData(lorryName);
+    state.lorryResets[lorryName]=now;
+    state.updatedAt=now;
     localStorage.setItem(KEY,JSON.stringify(state));
     const ok=await pushCloudDirect(state);
-    renderAll();if(logged)drvLogout();
-    showMsg(ok?"Lorry data reset & synced to phone":"Lorry data reset locally");
+    if(logged===lorryName)drvLogout();
+    renderAll();
+    showMsg(ok?`${lorryName} data reset & synced`:`${lorryName} data reset locally`);
   });
 }
 
@@ -686,18 +720,10 @@ async function pullCloud(manual=false){
 
     const cReset=Number(c.resetAt)||0,lReset=Number(state.resetAt)||0;
     if(cReset>lReset){
-      state={...empty(),...c,firebaseUrl:fb,resetAt:cReset,lorryResetAt:Math.max(Number(c.lorryResetAt)||0,cReset)};
+      state={...empty(),...c,firebaseUrl:fb,resetAt:cReset,updatedAt:cReset};
       normalizeState();localStorage.setItem(KEY,JSON.stringify(state));
       logged=null;drvStack=[];renderAll();showDrvScreen("drvScreenLogin",false);
       syncBadge.textContent="Firebase Synced";if(manual)showMsg("Synced reset from PC");return;
-    }
-
-    const cLorryReset=Number(c.lorryResetAt)||0,lLorryReset=Number(state.lorryResetAt)||0;
-    if(cLorryReset>lLorryReset){
-      state.driverRoutes=[];state.driverShops=[];state.driverBills=[];state.driverRemarks={};state.lorryTargets={};state.companyDiscounts={};state.lorryLocations={};state.loadLogs=[];state.returnLogs=[];
-      state.lorryResetAt=cLorryReset;state.updatedAt=Math.max(Number(state.updatedAt)||0,Number(c.updatedAt)||0);
-      normalizeState();localStorage.setItem(KEY,JSON.stringify(state));
-      if(logged)drvLogout();renderAll();syncBadge.textContent="Firebase Synced";return;
     }
 
     const localNewer=!IS_MOB&&(state.updatedAt||0)>(c.updatedAt||0)+3000;
@@ -706,9 +732,14 @@ async function pullCloud(manual=false){
     for(const[k,v]of Object.entries(state.lorryLocations||{})){
       if((v?.updatedAt||0)>(mergedLoc[k]?.updatedAt||0))mergedLoc[k]=v;
     }
+    const mergedResets={...(c.lorryResets||{}),...(state.lorryResets||{})};
+    for(const[k,v]of Object.entries(c.lorryResets||{})){
+      if((Number(v)||0)>(Number(mergedResets[k])||0))mergedResets[k]=Number(v)||0;
+    }
 
     state={...empty(),...c,firebaseUrl:fb,
-      resetAt:Math.max(lReset,cReset),lorryResetAt:Math.max(lLorryReset,cLorryReset),
+      resetAt:Math.max(lReset,cReset),
+      lorryResets:mergedResets,
       updatedAt:Math.max(state.updatedAt||0,c.updatedAt||0),
       lorries:cLorries.length?cLorries:state.lorries,
       lorryLocations:mergedLoc,
@@ -724,6 +755,14 @@ async function pullCloud(manual=false){
       products:localNewer?mergeId(state.products,c.products):mergeId(c.products,state.products),
       ingredients:localNewer?mergeId(state.ingredients,c.ingredients):mergeId(c.ingredients,state.ingredients),
       recipes:localNewer?mergeMap(state.recipes,c.recipes):mergeMap(c.recipes,state.recipes)};
+
+    for(const[lorryName,ts]of Object.entries(mergedResets)){
+      if((Number(ts)||0)>0){
+        clearSingleLorryData(lorryName);
+        if(logged===lorryName)drvLogout();
+      }
+    }
+
     normalizeState();localStorage.setItem(KEY,JSON.stringify(state));renderAll();
     if(logged)renderDrvDash();
     syncBadge.textContent="Firebase Synced";if(manual)showMsg("Synced with Firebase");
