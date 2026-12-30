@@ -19,6 +19,7 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #syncBadge{padding:4px 9px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-size:11px;font-weight:600}
 button,input,select,textarea{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:7px 11px;font-size:13px;transition:border-color .15s,transform .1s}
+input[readonly],input:disabled{opacity:.72;background:#0d1526;cursor:not-allowed}
 button{cursor:pointer;font-weight:600}
 button:hover{border-color:var(--accent);transform:translateY(-1px)}
 .primary{background:linear-gradient(135deg,#0284c7,#0ea5e9);border-color:#0ea5e9}
@@ -491,6 +492,26 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 
 <div id="printArea" style="display:none"></div>
 
+<div id="restoreIngModalBackdrop" class="modal-backdrop">
+  <div class="modal">
+    <h3>Restore Ingredient</h3>
+    <p class="muted">Name and Unit are locked. Enter Add Qty; Price and Low Limit can be updated.</p>
+    <div class="row">
+      <label style="flex:1">Name <input id="restoreIngName" readonly disabled></label>
+      <label style="width:110px">Unit <input id="restoreIngUnit" readonly disabled></label>
+    </div>
+    <div class="row">
+      <label style="flex:1">Add Qty <input id="restoreIngQty" type="number" step="any" min="0.0001" placeholder="0"></label>
+      <label style="flex:1">Price/Unit (Rs.) <input id="restoreIngPrice" type="number" step="any" min="0"></label>
+      <label style="flex:1">Low Limit <input id="restoreIngLimit" type="number" step="any" min="0"></label>
+    </div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button type="button" onclick="closeRestoreIngModal()">Cancel</button>
+      <button type="button" class="success" onclick="saveRestoredIng()">Save</button>
+    </div>
+  </div>
+</div>
+
 <div id="resetLorryModalBackdrop" class="modal-backdrop">
   <div class="modal">
     <h3>Reset Single Lorry Data</h3>
@@ -530,7 +551,7 @@ const KEY="kti_erp_full_v18",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pa
 const qp=new URLSearchParams(location.search),IS_MOB=!qp.has("pc")&&(qp.get("mode")==="mobile"||matchMedia("(max-width:768px)").matches);
 const empty=()=>({firebaseUrl:DEFAULT_FB,smsPhone:DEFAULT_SMS_PHONE,smsWebhook:DEFAULT_SMS_WEBHOOK,lowStockAlerted:{},pendingSmsQueue:[],updatedAt:0,resetAt:0,lorryResets:{},companyDiscounts:{},lorryLocations:{},ingredients:[],products:[],recipes:{},productionHistory:{},productionLogs:[],calendarRemarks:{},driverRemarks:{},monthlyExpenses:{},lorries:[{name:"Lorry 1",password:"123"},{name:"Lorry 2",password:"123"}],lorryTargets:{},driverRoutes:[],driverShops:[],driverBills:[],loadLogs:[],returnLogs:[]});
 const normArr=v=>Array.isArray(v)?v:(v&&typeof v==="object"?Object.values(v):[]);
-let state,logged=null,activeRoute=null,activeShopId=null,pendingCb=null,cancelCb=null,savingCloud=false,flushingSms=false,drvStack=[],selectedPayType="CASH",lastReceipt=null,draftBillTime="",gpsWatchId=null,leafletMap=null,leafletMarkers=[];
+let state,logged=null,activeRoute=null,activeShopId=null,restoreIngId=null,pendingCb=null,cancelCb=null,savingCloud=false,flushingSms=false,drvStack=[],selectedPayType="CASH",lastReceipt=null,draftBillTime="",gpsWatchId=null,leafletMap=null,leafletMarkers=[];
 
 function mountKtiLogo(targetEl){
   if(!targetEl)return;
@@ -1073,6 +1094,46 @@ function addOrTopUpIng(){
   newIngUnitSelect.value="kg";toggleCustomUnit();
   saveState();checkLowStockAlerts();renderAll();showMsg("Ingredient saved");
 }
+function openRestoreIngModal(id){
+  const ing=state.ingredients.find(x=>x.id===id);
+  if(!ing)return;
+  restoreIngId=id;
+  restoreIngName.value=ing.name;
+  restoreIngUnit.value=ing.unit||"-";
+  restoreIngQty.value="";
+  restoreIngPrice.value=Number(ing.unitPrice)||0;
+  restoreIngLimit.value=Number(ing.lowLimit)||0;
+  restoreIngModalBackdrop.classList.add("open");
+  restoreIngQty.focus();
+}
+function closeRestoreIngModal(){
+  restoreIngModalBackdrop.classList.remove("open");
+  restoreIngId=null;
+}
+function saveRestoredIng(){
+  const ing=state.ingredients.find(x=>x.id===restoreIngId);
+  if(!ing)return;
+  const addQty=Number(restoreIngQty.value)||0;
+  if(!(addQty>0))return showMsg("Enter Add Qty greater than 0",false);
+  const newPrice=Math.max(0,Number(restoreIngPrice.value)||0);
+  const newLimit=Math.max(0,Number(restoreIngLimit.value)||0);
+  const targetId=ing.id;
+  const targetName=ing.name;
+  reqPass(`Enter password to restore ${addQty} ${ing.unit||""} of ${targetName}`,async()=>{
+    const cur=state.ingredients.find(x=>x.id===targetId);
+    if(!cur)return;
+    cur.stock=Number(cur.stock||0)+addQty;
+    cur.unitPrice=newPrice;
+    cur.lowLimit=newLimit;
+    delete state.lowStockAlerted[targetId];
+    state.pendingSmsQueue=normArr(state.pendingSmsQueue).filter(q=>q.key!=="low_"+targetId);
+    closeRestoreIngModal();
+    await saveState();
+    await checkLowStockAlerts();
+    renderAll();
+    showMsg(`Restored +${addQty} ${cur.unit||""} to ${targetName}`);
+  });
+}
 function deleteIngredientProtected(id){
   const ing=state.ingredients.find(x=>x.id===id);
   reqPass(`Enter password to delete ingredient ${ing?.name||""}`,()=>{
@@ -1084,7 +1145,7 @@ function deleteIngredientProtected(id){
   });
 }
 function renderRawStock(){
-  rawStockBody.innerHTML=state.ingredients.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.unit||"-")}</td><td class="num">${i.stock}</td><td class="num">Rs.${(i.unitPrice||0).toFixed(2)}</td><td class="num">${Number(i.lowLimit)||0}</td><td><button class="danger sm" onclick="deleteIngredientProtected('${escA(i.id)}')">Del</button></td></tr>`).join("")||`<tr><td colspan="6" class="muted">None</td></tr>`;
+  rawStockBody.innerHTML=state.ingredients.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.unit||"-")}</td><td class="num">${i.stock}</td><td class="num">Rs.${(i.unitPrice||0).toFixed(2)}</td><td class="num">${Number(i.lowLimit)||0}</td><td><button class="danger sm" onclick="deleteIngredientProtected('${escA(i.id)}')">Del</button> <button class="success sm" onclick="openRestoreIngModal('${escA(i.id)}')">Restore</button></td></tr>`).join("")||`<tr><td colspan="6" class="muted">None</td></tr>`;
 }
 function addProd(){const n=newProdName.value.trim();if(!n)return;const pr=Math.max(0,Number(newProdPrice.value)||0);const id="p_"+Date.now()+"_"+Math.random().toString(36).slice(2,6);state.products.push({id,name:n,price:pr,mainStorage:0});state.recipes[id]={};newProdName.value=newProdPrice.value="";saveState();renderAll()}
 function renderRecipeSelects(){const pv=recipeProdSelect.value,iv=recipeIngSelect.value;recipeProdSelect.innerHTML=state.products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");recipeIngSelect.innerHTML=state.ingredients.map(i=>`<option value="${i.id}">${esc(i.name)} (${esc(i.unit||"-")})</option>`).join("");if(pv&&state.products.some(p=>p.id===pv))recipeProdSelect.value=pv;if(iv&&state.ingredients.some(i=>i.id===iv))recipeIngSelect.value=iv}
