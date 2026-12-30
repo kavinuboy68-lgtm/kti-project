@@ -58,7 +58,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal-backdrop.open{display:flex}
 .modal{background:var(--panel);border:1px solid var(--border);border-radius:14px;max-width:440px;width:100%;padding:18px}
-.receipt-box{background:#fff;color:#0f172a;border-radius:12px;padding:16px;font-family:system-ui,sans-serif;max-width:440px;margin:0 auto}
+.receipt-box{background:#fff;color:#0f172a;border-radius:12px;padding:16px;font-family:system-ui,sans-serif;max-width:440px;margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .receipt-head{display:flex;align-items:center;gap:10px;border-bottom:2px dashed #cbd5e1;padding-bottom:10px;margin-bottom:10px}
 .receipt-logo{width:84px;height:48px;position:relative;flex:0 0 auto}
 .receipt-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#e2e8f0;color:#0f172a}
@@ -67,9 +67,11 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 .tbl-wrap{overflow-x:auto}
 #lorryMapCanvas{height:330px;width:100%;border-radius:12px;border:1px solid var(--border);background:#0b1324;z-index:1}
 @media print{
-  body *{visibility:hidden}
-  #printArea,#printArea *{visibility:visible}
-  #printArea{position:fixed;left:0;top:0;width:100%;background:#fff;color:#000;padding:10px}
+  html,body{background:#fff !important;color:#000 !important;margin:0 !important;padding:0 !important}
+  header,nav,main,.modal-backdrop{display:none !important}
+  #printArea{display:block !important;visibility:visible !important;position:static !important;width:100% !important;background:#fff !important;color:#000 !important;padding:0 !important;margin:0 !important}
+  #printArea *{visibility:visible !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .receipt-box{max-width:100% !important;width:100% !important;box-shadow:none !important;border-radius:0 !important;padding:8px !important}
 }
 </style>
 </head>
@@ -450,9 +452,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
           </div>
         </div>
         <div id="receiptPreviewWrap" style="display:none;margin-top:12px">
-          <div id="printArea">
-            <div class="receipt-box" id="receiptBox"></div>
-          </div>
+          <div class="receipt-box" id="receiptBox"></div>
           <div class="row" style="justify-content:center;margin-top:12px">
             <button type="button" class="success" onclick="finalizeAndPrintBill()">Print Bill (Bluetooth)</button>
             <button type="button" class="primary" onclick="downloadReceiptFile()">Download</button>
@@ -462,6 +462,8 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
     </div>
   </section>
 </main>
+
+<div id="printArea" style="display:none"></div>
 
 <div id="resetLorryModalBackdrop" class="modal-backdrop">
   <div class="modal">
@@ -496,7 +498,7 @@ const COMPANY_INFO={
   regNo:"POL/TKD/ESD/02/025097",
   thanks:"Thank You For Trusting Us As Your Supplier. Wishing You Great Sales"
 };
-const KEY="kti_erp_full_v15",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pass_v1",DEFAULT_PASS="801264077v",DEFAULT_FB="https://kti-erp-default-rtdb.asia-southeast1.firebasedatabase.app";
+const KEY="kti_erp_full_v16",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pass_v1",DEFAULT_PASS="801264077v",DEFAULT_FB="https://kti-erp-default-rtdb.asia-southeast1.firebasedatabase.app";
 const qp=new URLSearchParams(location.search),IS_MOB=!qp.has("pc")&&(qp.get("mode")==="mobile"||matchMedia("(max-width:768px)").matches);
 const empty=()=>({firebaseUrl:DEFAULT_FB,updatedAt:0,resetAt:0,lorryResets:{},companyDiscounts:{},lorryLocations:{},ingredients:[],products:[],recipes:{},productionHistory:{},productionLogs:[],calendarRemarks:{},driverRemarks:{},monthlyExpenses:{},lorries:[{name:"Lorry 1",password:"123"},{name:"Lorry 2",password:"123"}],lorryTargets:{},driverRoutes:[],driverShops:[],driverBills:[],loadLogs:[],returnLogs:[]});
 const normArr=v=>Array.isArray(v)?v:(v&&typeof v==="object"?Object.values(v):[]);
@@ -1088,10 +1090,19 @@ function printSheetArea(containerId){
   const el=document.getElementById(containerId);
   if(!el)return;
   const pa=document.getElementById("printArea");
-  const prev=pa.innerHTML;
   pa.innerHTML=el.innerHTML;
-  window.print();
-  pa.innerHTML=prev;
+  mountKtiLogo(pa.querySelector(".receipt-logo"));
+  pa.style.display="block";
+  const cleanup=()=>{
+    pa.style.display="none";
+    pa.innerHTML="";
+    window.removeEventListener("afterprint",cleanup);
+  };
+  window.addEventListener("afterprint",cleanup);
+  setTimeout(()=>{
+    window.print();
+    setTimeout(cleanup,1500);
+  },80);
 }
 function downloadDaySummary(){
   if(!logged)return;
@@ -1275,7 +1286,14 @@ async function finalizeAndPrintBill(){
     lastReceipt=saved;
   }
   renderReceipt(lastReceipt);
-  await saveState();renderDrvDash();renderSummary();renderDrvProducts();window.print();
+  await saveState();renderDrvDash();renderSummary();renderDrvProducts();
+  const pa=document.getElementById("printArea");
+  pa.innerHTML=receiptBox.outerHTML;
+  mountKtiLogo(pa.querySelector(".receipt-logo"));
+  pa.style.display="block";
+  const cleanup=()=>{pa.style.display="none";pa.innerHTML="";window.removeEventListener("afterprint",cleanup)};
+  window.addEventListener("afterprint",cleanup);
+  setTimeout(()=>{window.print();setTimeout(cleanup,1500)},80);
 }
 function downloadReceiptFile(){if(!lastReceipt)return;const b=lastReceipt,txt=[COMPANY_INFO.name,COMPANY_INFO.address,`Reg: ${COMPANY_INFO.regNo}`,`Telephone: ${COMPANY_INFO.telephone} | WhatsApp: ${COMPANY_INFO.whatsapp}`,`Bill #${b.billNo} | ${b.date} ${b.time||""} | ${b.lorry}`,`Shop: ${b.shop} (${b.route})`,`Payment: ${b.payType}${b.chequeNo?" #"+b.chequeNo:""}`,...normArr(b.items).map(i=>`${i.name} | Qty ${i.qty} | Free ${Number(i.freeQty||0)} | Exp ${Number(i.expQty||0)} @ ${i.price} = ${i.lineNet.toFixed(2)}`),`Discount: Rs.${Number(b.discountTotal||0).toFixed(2)}`,...(Number(b.expiredTotal||0)>0?[`Expired Value: Rs.${Number(b.expiredTotal||0).toFixed(2)}`]:[]),...(b.payType==="CREDIT"?[`Cash Paid: Rs.${Number(b.cashPaid||0).toFixed(2)}`,`Credit Balance: Rs.${Number(b.creditBalance||0).toFixed(2)}`]:[]),`TOTAL: Rs.${Number(b.netTotal||0).toFixed(2)}`,COMPANY_INFO.thanks,"Customer Signature: ____________________"].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_Bill_${b.billNo}.txt`;a.click()}
 
