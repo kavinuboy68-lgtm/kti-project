@@ -488,7 +488,7 @@ const KEY="kti_erp_full_v14",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pa
 const qp=new URLSearchParams(location.search),IS_MOB=!qp.has("pc")&&(qp.get("mode")==="mobile"||matchMedia("(max-width:768px)").matches);
 const empty=()=>({firebaseUrl:DEFAULT_FB,updatedAt:0,resetAt:0,lorryResetAt:0,companyDiscounts:{},lorryLocations:{},ingredients:[],products:[],recipes:{},productionHistory:{},productionLogs:[],calendarRemarks:{},driverRemarks:{},monthlyExpenses:{},lorries:[{name:"Lorry 1",password:"123"},{name:"Lorry 2",password:"123"}],lorryTargets:{},driverRoutes:[],driverShops:[],driverBills:[],loadLogs:[],returnLogs:[]});
 const normArr=v=>Array.isArray(v)?v:(v&&typeof v==="object"?Object.values(v):[]);
-let state,logged=null,activeRoute=null,activeShopId=null,pendingCb=null,savingCloud=false,drvStack=[],selectedPayType="CASH",lastReceipt=null,gpsWatchId=null,leafletMap=null,leafletMarkers=[];
+let state,logged=null,activeRoute=null,activeShopId=null,pendingCb=null,savingCloud=false,drvStack=[],selectedPayType="CASH",lastReceipt=null,draftBillTime="",gpsWatchId=null,leafletMap=null,leafletMarkers=[];
 
 function mountKtiLogo(targetEl){
   if(!targetEl)return;
@@ -517,6 +517,7 @@ function normalizeState(){
   state.resetAt=Number(state.resetAt)||0;
   state.lorryResetAt=Number(state.lorryResetAt)||0;
   state.driverBills.forEach(b=>{
+    if(!b.time)b.time="";
     if(b.creditBalance===undefined||b.creditBalance===null){
       b.creditBalance=(b.payType==="CREDIT"&&!b.creditPaid)?Number(b.netTotal||0):0;
     }
@@ -541,6 +542,11 @@ function today(){
   const n=new Date();
   const y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,"0"),d=String(n.getDate()).padStart(2,"0");
   return`${y}-${m}-${d}`;
+}
+function nowTime(){
+  const n=new Date();
+  const h=String(n.getHours()).padStart(2,"0"),m=String(n.getMinutes()).padStart(2,"0"),s=String(n.getSeconds()).padStart(2,"0");
+  return`${h}:${m}:${s}`;
 }
 const month=()=>today().slice(0,7);
 let lastRealDate=today(),lastRealMonth=month();
@@ -1108,7 +1114,7 @@ function renderRouteShops(){const list=state.driverShops.filter(s=>s.lorry===log
 function openShopDetail(id){activeShopId=id;const s=state.driverShops.find(x=>x.id===id);if(!s)return;shopDetailTitle.textContent=s.shop;shopDetailSub.textContent=`${s.route} · ${s.phone||""}`;editShopAddr.value=s.address||"";editShopPhone.value=s.phone||"";const unpaid=state.driverBills.filter(b=>b.shopId===id&&b.payType==="CREDIT"&&!b.creditPaid&&Number(b.creditBalance||0)>0);shopCreditDot.className="dot "+(unpaid.length?"red":"green");renderShopBills(id);renderShopCredit(id);showShopSub("subSummary");showDrvScreen("drvScreenShopDetail")}
 function showShopSub(id){document.querySelectorAll(".shop-sub").forEach(x=>x.style.display=x.id===id?"block":"none")}
 function updateShopInfo(){const s=state.driverShops.find(x=>x.id===activeShopId);if(!s)return;s.address=editShopAddr.value.trim();s.phone=editShopPhone.value.trim();saveState();showMsg("Shop info saved")}
-function renderShopBills(sid){const list=state.driverBills.filter(b=>b.shopId===sid);shopBillsHistoryBody.innerHTML=list.map(b=>{const itemsTxt=normArr(b.items).map(i=>`${i.name}(${i.qty}${i.freeQty?`+${i.freeQty}F`:""}${i.expQty?`/${i.expQty}E`:""})`).join(", ");const expSum=normArr(b.items).reduce((a,i)=>a+(i.expQty||0),0);const pt=b.payType==="CREDIT"&&Number(b.cashPaid||0)>0?`CREDIT (Cash ${Number(b.cashPaid).toFixed(0)})`:b.payType;return`<tr><td>${b.date}</td><td>${esc(itemsTxt)}</td><td class="num">${Number(b.discountTotal||0).toFixed(2)}</td><td class="num">${expSum}</td><td class="num">${Number(b.netTotal||0).toFixed(2)}</td><td>${pt}</td></tr>`}).join("")||`<tr><td colspan="6" class="muted">No bills yet</td></tr>`}
+function renderShopBills(sid){const list=state.driverBills.filter(b=>b.shopId===sid);shopBillsHistoryBody.innerHTML=list.map(b=>{const itemsTxt=normArr(b.items).map(i=>`${i.name}(${i.qty}${i.freeQty?`+${i.freeQty}F`:""}${i.expQty?`/${i.expQty}E`:""})`).join(", ");const expSum=normArr(b.items).reduce((a,i)=>a+(i.expQty||0),0);const pt=b.payType==="CREDIT"&&Number(b.cashPaid||0)>0?`CREDIT (Cash ${Number(b.cashPaid).toFixed(0)})`:b.payType;return`<tr><td>${b.date}${b.time?` <small class="muted">${esc(b.time)}</small>`:""}</td><td>${esc(itemsTxt)}</td><td class="num">${Number(b.discountTotal||0).toFixed(2)}</td><td class="num">${expSum}</td><td class="num">${Number(b.netTotal||0).toFixed(2)}</td><td>${pt}</td></tr>`}).join("")||`<tr><td colspan="6" class="muted">No bills yet</td></tr>`}
 function renderShopCredit(sid){
   const unpaid=state.driverBills.filter(b=>b.shopId===sid&&b.payType==="CREDIT"&&!b.creditPaid&&Number(b.creditBalance||0)>0);
   shopCreditBody.innerHTML=unpaid.map(b=>`<tr><td>${b.date}</td><td>${esc(b.billNo||b.id)}</td><td class="num">Rs.${Number(b.creditBalance||0).toFixed(2)}</td><td><input id="rec_${b.id}" type="number" min="0" step="any" style="width:95px" placeholder="Amt" onkeydown="if(event.key==='Enter')recoverCreditBill('${b.id}')"> <button type="button" class="success sm" onclick="recoverCreditBill('${b.id}')">Enter</button></td></tr>`).join("")||`<tr><td colspan="4" class="muted">No pending credit</td></tr>`;
@@ -1131,7 +1137,7 @@ function recoverCreditBill(bid){
   showMsg(rem>0?`Recovered Rs.${pay.toFixed(2)} (Left: Rs.${rem.toFixed(2)})`:`Credit bill settled!`);
 }
 
-function openBilling(){const s=state.driverShops.find(x=>x.id===activeShopId);if(!s)return;billingTitle.textContent="Billing — "+s.shop;billingBillNo.textContent="Bill #"+(Date.now().toString().slice(-6));renderBillingGrid();showDrvScreen("drvScreenBilling")}
+function openBilling(){const s=state.driverShops.find(x=>x.id===activeShopId);if(!s)return;draftBillTime=nowTime();billingTitle.textContent="Billing — "+s.shop;billingBillNo.textContent="Bill #"+(Date.now().toString().slice(-6))+" · "+draftBillTime;renderBillingGrid();showDrvScreen("drvScreenBilling")}
 function addCatalogProduct(){const n=catalogProdName.value.trim();if(!n)return;const pr=Math.max(0,Number(catalogProdPrice.value)||0);const id="p_"+Date.now()+"_"+Math.random().toString(36).slice(2,5);state.products.push({id,name:n,price:pr,mainStorage:0});state.recipes[id]={};catalogProdName.value=catalogProdPrice.value="";saveState();renderBillingGrid();renderAll()}
 function renderBillingGrid(){billingGridBody.innerHTML=state.products.map(p=>`<tr data-pid="${p.id}"><td><strong>${esc(p.name)}</strong></td><td><input type="number" step="any" class="b-price" style="width:85px" value="${Number(p.price||0)}" placeholder="0"></td><td><input type="number" step="any" class="b-qty" style="width:70px" placeholder="0"></td><td><input type="number" step="any" class="b-free" style="width:70px" placeholder="0"></td><td><input type="number" step="any" class="b-disc" style="width:75px" placeholder="0"></td><td><input type="number" step="any" class="b-exp" style="width:70px" placeholder="0"></td></tr>`).join("")||`<tr><td colspan="6" class="muted">Add products first</td></tr>`}
 function clearBillingInputs(){billingGridBody.querySelectorAll("input").forEach(i=>{if(!i.classList.contains("b-price"))i.value=""});showMsg("Bill inputs cleared")}
@@ -1154,9 +1160,11 @@ function buildDraftBill(type,cashPaid,creditBalance){
   const net=+items.reduce((a,b)=>a+b.lineNet,0).toFixed(2);
   const disc=+items.reduce((a,b)=>a+b.lineDisc,0).toFixed(2);
   const expVal=+items.reduce((a,b)=>a+(b.lineExpVal||0),0).toFixed(2);
-  const billNo=billingBillNo.textContent.replace("Bill #","")||Date.now().toString().slice(-6);
+  const billNo=(billingBillNo.textContent.replace("Bill #","").split("·")[0]||Date.now().toString().slice(-6)).trim();
+  const billTime=nowTime();
+  draftBillTime=billTime;
   const chNo=type==="CHEQUE"?(chequeNoInput.value.trim()||"N/A"):"";
-  return{id:"b_"+Date.now(),billNo,date:today(),lorry:logged,route:activeRoute,shopId:activeShopId,shop:s?.shop||"Shop",phone:s?.phone||"",address:s?.address||"",payType:type,chequeNo:chNo,cashPaid:+Number(cashPaid||0).toFixed(2),creditBalance:+Number(creditBalance||0).toFixed(2),creditPaid:type==="CREDIT"?Number(creditBalance||0)<=0:true,recoveries:[],recoveredToday:0,items,netTotal:net,discountTotal:disc,expiredTotal:expVal};
+  return{id:"b_"+Date.now(),billNo,date:today(),time:billTime,lorry:logged,route:activeRoute,shopId:activeShopId,shop:s?.shop||"Shop",phone:s?.phone||"",address:s?.address||"",payType:type,chequeNo:chNo,cashPaid:+Number(cashPaid||0).toFixed(2),creditBalance:+Number(creditBalance||0).toFixed(2),creditPaid:type==="CREDIT"?Number(creditBalance||0)<=0:true,recoveries:[],recoveredToday:0,items,netTotal:net,discountTotal:disc,expiredTotal:expVal};
 }
 
 function handleCreditPayClick(){
@@ -1195,6 +1203,7 @@ function selectPayType(type){
 }
 
 function renderReceipt(b){
+  const tStr=b.time||nowTime();
   const expRow=Number(b.expiredTotal||0)>0
     ?`<div style="display:flex;justify-content:space-between;font-size:12px"><span>Expired Value</span><span>Rs. ${Number(b.expiredTotal||0).toFixed(2)}</span></div>`
     :"";
@@ -1202,7 +1211,7 @@ function renderReceipt(b){
     ?`<div style="display:flex;justify-content:space-between;font-size:12px"><span>Cash Paid</span><span>Rs. ${Number(b.cashPaid||0).toFixed(2)}</span></div>
        <div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit Balance</span><span>Rs. ${Number(b.creditBalance||0).toFixed(2)}</span></div>`
     :"";
-  receiptBox.innerHTML=`${companyHeaderHtml("receiptLogoBox",`Bill #${b.billNo} · ${b.date}`)}<div style="font-size:12px;margin-bottom:8px"><strong>${esc(b.shop)}</strong> (${esc(b.route)})<br>${esc(b.address||"")} ${esc(b.phone||"")}</div><table style="width:100%;font-size:12px;color:#0f172a;border-collapse:collapse"><thead><tr><th style="color:#334155">Item</th><th class="num" style="color:#334155">Qty</th><th class="num" style="color:#334155">Free</th><th class="num" style="color:#334155">Price</th><th class="num" style="color:#334155">Net</th></tr></thead><tbody>${normArr(b.items).map(i=>`<tr><td>${esc(i.name)}${i.expQty?` <small>(Exp ${i.expQty})</small>`:""}</td><td class="num">${i.qty}</td><td class="num">${Number(i.freeQty||0)}</td><td class="num">${i.price}</td><td class="num">${i.lineNet.toFixed(2)}</td></tr>`).join("")}</tbody></table><hr style="border:0;border-top:1px dashed #94a3b8;margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>Discount</span><span>Rs. ${Number(b.discountTotal||0).toFixed(2)}</span></div>${expRow}${payRows}<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-top:4px"><span>TOTAL</span><span>Rs. ${Number(b.netTotal||0).toFixed(2)}</span></div><div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><span class="receipt-badge">${b.payType}${b.chequeNo?" · Cheque #"+esc(b.chequeNo):""}</span><span style="font-size:11px;color:#475569">${esc(b.lorry)}</span></div><div class="receipt-thanks">${esc(COMPANY_INFO.thanks)}</div><div class="sig-line">Customer Signature</div>`;
+  receiptBox.innerHTML=`${companyHeaderHtml("receiptLogoBox",`Bill #${b.billNo} · ${b.date} · ${tStr}`)}<div style="font-size:12px;margin-bottom:8px"><strong>${esc(b.shop)}</strong> (${esc(b.route)})<br>${esc(b.address||"")} ${esc(b.phone||"")}</div><table style="width:100%;font-size:12px;color:#0f172a;border-collapse:collapse"><thead><tr><th style="color:#334155">Item</th><th class="num" style="color:#334155">Qty</th><th class="num" style="color:#334155">Free</th><th class="num" style="color:#334155">Price</th><th class="num" style="color:#334155">Net</th></tr></thead><tbody>${normArr(b.items).map(i=>`<tr><td>${esc(i.name)}${i.expQty?` <small>(Exp ${i.expQty})</small>`:""}</td><td class="num">${i.qty}</td><td class="num">${Number(i.freeQty||0)}</td><td class="num">${i.price}</td><td class="num">${i.lineNet.toFixed(2)}</td></tr>`).join("")}</tbody></table><hr style="border:0;border-top:1px dashed #94a3b8;margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>Discount</span><span>Rs. ${Number(b.discountTotal||0).toFixed(2)}</span></div>${expRow}${payRows}<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-top:4px"><span>TOTAL</span><span>Rs. ${Number(b.netTotal||0).toFixed(2)}</span></div><div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><span class="receipt-badge">${b.payType}${b.chequeNo?" · Cheque #"+esc(b.chequeNo):""}</span><span style="font-size:11px;color:#475569">${esc(b.lorry)}</span></div><div class="receipt-thanks">${esc(COMPANY_INFO.thanks)}</div><div class="sig-line">Customer Signature</div>`;
   mountKtiLogo(document.getElementById("receiptLogoBox"));
 }
 
@@ -1210,9 +1219,10 @@ function viewPastReceipt(bid){const b=state.driverBills.find(x=>x.id===bid);if(!
 async function finalizeAndPrintBill(){
   if(!lastReceipt)return;
   if(lastReceipt.payType==="CHEQUE")lastReceipt.chequeNo=chequeNoInput.value.trim()||lastReceipt.chequeNo||"N/A";
-  renderReceipt(lastReceipt);
   const exists=state.driverBills.some(x=>x.id===lastReceipt.id);
   if(!exists){
+    lastReceipt.date=today();
+    lastReceipt.time=nowTime();
     const remMap=getLorryRemainingMap(lastReceipt.lorry,lastReceipt.date);
     for(const it of normArr(lastReceipt.items)){
       const need=(Number(it.qty)||0)+(Number(it.freeQty)||0)+(Number(it.expQty)||0);
@@ -1224,11 +1234,12 @@ async function finalizeAndPrintBill(){
     }
     state.driverBills.unshift(lastReceipt);
   }
+  renderReceipt(lastReceipt);
   await saveState();renderDrvDash();renderSummary();renderDrvProducts();window.print();
 }
-function downloadReceiptFile(){if(!lastReceipt)return;const b=lastReceipt,txt=[COMPANY_INFO.name,COMPANY_INFO.address,`Reg: ${COMPANY_INFO.regNo}`,`Telephone: ${COMPANY_INFO.telephone} | WhatsApp: ${COMPANY_INFO.whatsapp}`,`Bill #${b.billNo} | ${b.date} | ${b.lorry}`,`Shop: ${b.shop} (${b.route})`,`Payment: ${b.payType}${b.chequeNo?" #"+b.chequeNo:""}`,...normArr(b.items).map(i=>`${i.name} | Qty ${i.qty} | Free ${Number(i.freeQty||0)} | Exp ${Number(i.expQty||0)} @ ${i.price} = ${i.lineNet.toFixed(2)}`),`Discount: Rs.${Number(b.discountTotal||0).toFixed(2)}`,...(Number(b.expiredTotal||0)>0?[`Expired Value: Rs.${Number(b.expiredTotal||0).toFixed(2)}`]:[]),...(b.payType==="CREDIT"?[`Cash Paid: Rs.${Number(b.cashPaid||0).toFixed(2)}`,`Credit Balance: Rs.${Number(b.creditBalance||0).toFixed(2)}`]:[]),`TOTAL: Rs.${Number(b.netTotal||0).toFixed(2)}`,COMPANY_INFO.thanks,"Customer Signature: ____________________"].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_Bill_${b.billNo}.txt`;a.click()}
+function downloadReceiptFile(){if(!lastReceipt)return;const b=lastReceipt,txt=[COMPANY_INFO.name,COMPANY_INFO.address,`Reg: ${COMPANY_INFO.regNo}`,`Telephone: ${COMPANY_INFO.telephone} | WhatsApp: ${COMPANY_INFO.whatsapp}`,`Bill #${b.billNo} | ${b.date} ${b.time||""} | ${b.lorry}`,`Shop: ${b.shop} (${b.route})`,`Payment: ${b.payType}${b.chequeNo?" #"+b.chequeNo:""}`,...normArr(b.items).map(i=>`${i.name} | Qty ${i.qty} | Free ${Number(i.freeQty||0)} | Exp ${Number(i.expQty||0)} @ ${i.price} = ${i.lineNet.toFixed(2)}`),`Discount: Rs.${Number(b.discountTotal||0).toFixed(2)}`,...(Number(b.expiredTotal||0)>0?[`Expired Value: Rs.${Number(b.expiredTotal||0).toFixed(2)}`]:[]),...(b.payType==="CREDIT"?[`Cash Paid: Rs.${Number(b.cashPaid||0).toFixed(2)}`,`Credit Balance: Rs.${Number(b.creditBalance||0).toFixed(2)}`]:[]),`TOTAL: Rs.${Number(b.netTotal||0).toFixed(2)}`,COMPANY_INFO.thanks,"Customer Signature: ____________________"].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_Bill_${b.billNo}.txt`;a.click()}
 
-function exportCSV(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([["Date,Lorry,Shop,Type,Cash,CreditBal,Net,Disc,ExpVal",...state.driverBills.map(b=>`${b.date},"${b.lorry}","${b.shop}",${b.payType},${b.cashPaid||0},${b.creditBalance||0},${b.netTotal},${b.discountTotal},${b.expiredTotal||0}`)].join("\n")],{type:"text/csv"}));a.download=`kti_erp_${today()}.csv`;a.click()}
+function exportCSV(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([["Date,Time,Lorry,Shop,Type,Cash,CreditBal,Net,Disc,ExpVal",...state.driverBills.map(b=>`${b.date},"${b.time||""}","${b.lorry}","${b.shop}",${b.payType},${b.cashPaid||0},${b.creditBalance||0},${b.netTotal},${b.discountTotal},${b.expiredTotal||0}`)].join("\n")],{type:"text/csv"}));a.download=`kti_erp_${today()}.csv`;a.click()}
 function backupJSON(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));a.download=`kti_backup_${today()}.json`;a.click()}
 function restoreJSON(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{state={...empty(),...JSON.parse(r.result)};normalizeState();saveState();renderAll();showMsg("Restored")}catch{showMsg("Invalid file",false)}};r.readAsText(f);e.target.value=""}
 
