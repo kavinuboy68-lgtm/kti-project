@@ -920,7 +920,17 @@ function renderLorries(){
   driverLorryCards.innerHTML=state.lorries.map(l=>`<button type="button" class="primary" onclick="driverPassForm.style.display='flex';loginLorryName.value='${escA(l.name)}';loginLorryPass.value='';loginLorryPass.focus()">${esc(l.name)}</button>`).join("");
 }
 function saveTarget(){const k=`${pcTargetLorrySel.value}__${pcTargetMonth.value||month()}`,pid=pcTargetProdSel.value,q=+pcTargetQty.value,p=+pcTargetPrice.value;if(pid&&q>0){(state.lorryTargets[k]||={})[pid]={qty:q,price:p||0};pcTargetQty.value="";saveState();renderTargets()}}
-function renderTargets(){const k=`${pcTargetLorrySel.value}__${pcTargetMonth.value||month()}`,m=state.lorryTargets[k]||{};pcTargetBody.innerHTML=Object.entries(m).map(([pid,o])=>`<tr><td>${esc(state.products.find(p=>p.id===pid)?.name||pid)}</td><td class="num">${o.qty}</td><td class="num">${o.price}</td><td class="num">${(o.qty*o.price).toFixed(2)}</td><td><button class="danger sm" onclick="delete state.lorryTargets['${escA(k)}']['${pid}'];saveState();renderTargets()">Del</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">None</td></tr>`}
+function deleteTargetItem(k,pid){
+  const prodName=state.products.find(p=>p.id===pid)?.name||pid;
+  reqPass(`Enter password to delete target for ${prodName}`,()=>{
+    if(state.lorryTargets?.[k]){
+      delete state.lorryTargets[k][pid];
+      saveState();renderTargets();
+      showMsg(`Target deleted for ${prodName}`);
+    }
+  });
+}
+function renderTargets(){const k=`${pcTargetLorrySel.value}__${pcTargetMonth.value||month()}`,m=state.lorryTargets[k]||{};pcTargetBody.innerHTML=Object.entries(m).map(([pid,o])=>`<tr><td>${esc(state.products.find(p=>p.id===pid)?.name||pid)}</td><td class="num">${o.qty}</td><td class="num">${o.price}</td><td class="num">${(o.qty*o.price).toFixed(2)}</td><td><button class="danger sm" onclick="deleteTargetItem('${escA(k)}','${escA(pid)}')">Del</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">None</td></tr>`}
 function inspectLorry(){const l=state.lorries.find(x=>x.name===pcInspectLorrySel.value);if(!l||l.password!==pcInspectPass.value)return showMsg("Wrong pass",false);pcInspectResult.style.display="block";pcInspectShopsBody.innerHTML=state.driverShops.filter(s=>s.lorry===l.name).map(s=>`<tr><td>${esc(s.route)}</td><td>${esc(s.shop)}</td><td>${esc(s.phone)}</td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`;pcInspectBillsBody.innerHTML=state.driverBills.filter(b=>b.lorry===l.name&&(!pcInspectDate.value||b.date===pcInspectDate.value)).map(b=>`<tr><td>${b.date}</td><td>${esc(b.shop)}</td><td>${b.payType}</td><td class="num">Rs.${Number(b.netTotal||0).toFixed(2)}</td></tr>`).join("")||`<tr><td colspan="4" class="muted">None</td></tr>`}
 
 function showDrvScreen(id,push=true){const cur=["drvScreenLogin","drvScreenDash","drvScreenRemarks","drvScreenProducts","drvScreenDaySummaries","drvScreenMonthlySummary","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].find(x=>document.getElementById(x).style.display!=="none");if(push&&cur&&cur!==id)drvStack.push(cur);["drvScreenLogin","drvScreenDash","drvScreenRemarks","drvScreenProducts","drvScreenDaySummaries","drvScreenMonthlySummary","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].forEach(x=>document.getElementById(x).style.display=x===id?"block":"none")}
