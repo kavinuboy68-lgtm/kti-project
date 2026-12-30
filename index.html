@@ -310,14 +310,14 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 
       <div id="drvScreenRemarks" style="display:none">
         <div class="row" style="justify-content:space-between">
-          <h3 style="margin:0">Calendar &amp; Daily Remarks</h3>
+          <h3 style="margin:0">Mobile Calendar &amp; Daily Remarks (Separate)</h3>
           <button type="button" class="sm" onclick="drvBack()">← Back</button>
         </div>
         <div class="row" style="margin-top:8px">
           <label>Date <input type="date" id="drvCalRemarkDate" data-auto-date="1" onchange="loadDrvRemark()"></label>
         </div>
         <div class="row">
-          <textarea id="drvCalRemarkText" rows="2" style="width:100%" placeholder="Write remark for selected date..."></textarea>
+          <textarea id="drvCalRemarkText" rows="2" style="width:100%" placeholder="Write mobile remark for selected date..."></textarea>
         </div>
         <button type="button" class="primary" onclick="saveDrvRemark()">Save Remark</button>
         <div class="tbl-wrap" style="margin-top:10px">
@@ -486,7 +486,7 @@ const COMPANY_INFO={
 };
 const KEY="kti_erp_full_v14",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pass_v1",DEFAULT_PASS="801264077v",DEFAULT_FB="https://kti-erp-default-rtdb.asia-southeast1.firebasedatabase.app";
 const qp=new URLSearchParams(location.search),IS_MOB=!qp.has("pc")&&(qp.get("mode")==="mobile"||matchMedia("(max-width:768px)").matches);
-const empty=()=>({firebaseUrl:DEFAULT_FB,updatedAt:0,resetAt:0,lorryResetAt:0,companyDiscounts:{},lorryLocations:{},ingredients:[],products:[],recipes:{},productionHistory:{},productionLogs:[],calendarRemarks:{},monthlyExpenses:{},lorries:[{name:"Lorry 1",password:"123"},{name:"Lorry 2",password:"123"}],lorryTargets:{},driverRoutes:[],driverShops:[],driverBills:[],loadLogs:[],returnLogs:[]});
+const empty=()=>({firebaseUrl:DEFAULT_FB,updatedAt:0,resetAt:0,lorryResetAt:0,companyDiscounts:{},lorryLocations:{},ingredients:[],products:[],recipes:{},productionHistory:{},productionLogs:[],calendarRemarks:{},driverRemarks:{},monthlyExpenses:{},lorries:[{name:"Lorry 1",password:"123"},{name:"Lorry 2",password:"123"}],lorryTargets:{},driverRoutes:[],driverShops:[],driverBills:[],loadLogs:[],returnLogs:[]});
 const normArr=v=>Array.isArray(v)?v:(v&&typeof v==="object"?Object.values(v):[]);
 let state,logged=null,activeRoute=null,activeShopId=null,pendingCb=null,savingCloud=false,drvStack=[],selectedPayType="CASH",lastReceipt=null,gpsWatchId=null,leafletMap=null,leafletMarkers=[];
 
@@ -512,7 +512,7 @@ function cleanOrphanRecipes(){
 function normalizeState(){
   ["ingredients","products","productionLogs","driverRoutes","driverShops","driverBills","loadLogs","returnLogs","lorries"].forEach(k=>state[k]=normArr(state[k]));
   if(!state.lorries.length)state.lorries=empty().lorries;
-  ["recipes","productionHistory","calendarRemarks","monthlyExpenses","lorryTargets","companyDiscounts","lorryLocations"].forEach(k=>{if(!state[k]||typeof state[k]!=="object")state[k]={}});
+  ["recipes","productionHistory","calendarRemarks","driverRemarks","monthlyExpenses","lorryTargets","companyDiscounts","lorryLocations"].forEach(k=>{if(!state[k]||typeof state[k]!=="object")state[k]={}});
   state.products.forEach(p=>{p.price=Number(p.price)||0;p.mainStorage=Number(p.mainStorage)||0});
   state.resetAt=Number(state.resetAt)||0;
   state.lorryResetAt=Number(state.lorryResetAt)||0;
@@ -645,7 +645,7 @@ function resetAllData(){
 function resetLorryData(){
   reqPass("Enter password to ERASE all Lorry data (bills, shops, routes, targets, logs)",async()=>{
     const now=Date.now();
-    state.driverRoutes=[];state.driverShops=[];state.driverBills=[];state.lorryTargets={};state.companyDiscounts={};state.lorryLocations={};state.loadLogs=[];state.returnLogs=[];
+    state.driverRoutes=[];state.driverShops=[];state.driverBills=[];state.driverRemarks={};state.lorryTargets={};state.companyDiscounts={};state.lorryLocations={};state.loadLogs=[];state.returnLogs=[];
     state.lorryResetAt=now;state.updatedAt=now;
     localStorage.setItem(KEY,JSON.stringify(state));
     const ok=await pushCloudDirect(state);
@@ -688,7 +688,7 @@ async function pullCloud(manual=false){
 
     const cLorryReset=Number(c.lorryResetAt)||0,lLorryReset=Number(state.lorryResetAt)||0;
     if(cLorryReset>lLorryReset){
-      state.driverRoutes=[];state.driverShops=[];state.driverBills=[];state.lorryTargets={};state.companyDiscounts={};state.lorryLocations={};state.loadLogs=[];state.returnLogs=[];
+      state.driverRoutes=[];state.driverShops=[];state.driverBills=[];state.driverRemarks={};state.lorryTargets={};state.companyDiscounts={};state.lorryLocations={};state.loadLogs=[];state.returnLogs=[];
       state.lorryResetAt=cLorryReset;state.updatedAt=Math.max(Number(state.updatedAt)||0,Number(c.updatedAt)||0);
       normalizeState();localStorage.setItem(KEY,JSON.stringify(state));
       if(logged)drvLogout();renderAll();syncBadge.textContent="Firebase Synced";return;
@@ -706,6 +706,7 @@ async function pullCloud(manual=false){
       updatedAt:Math.max(state.updatedAt||0,c.updatedAt||0),
       lorries:cLorries.length?cLorries:state.lorries,
       lorryLocations:mergedLoc,
+      driverRemarks:mergeMap(state.driverRemarks,c.driverRemarks),
       companyDiscounts:localNewer?mergeFlat(state.companyDiscounts,c.companyDiscounts):mergeFlat(c.companyDiscounts,state.companyDiscounts),
       lorryTargets:localNewer?mergeMap(state.lorryTargets,c.lorryTargets):mergeMap(c.lorryTargets,state.lorryTargets),
       driverRoutes:mergeId(state.driverRoutes,c.driverRoutes),
@@ -804,21 +805,45 @@ function loadRemark(){calRemarkText.value=state.calendarRemarks[calRemarkDate.va
 function saveRemark(){const d=calRemarkDate.value||today(),t=calRemarkText.value.trim();if(t)state.calendarRemarks[d]=t;else delete state.calendarRemarks[d];saveState();renderRemarks()}
 function renderRemarks(){
   const entries=Object.entries(state.calendarRemarks).sort((a,b)=>b[0].localeCompare(a[0]));
-  const rows=entries.map(([d,t])=>`<tr><td>${d}</td><td>${esc(t)}</td><td><button class="danger sm" onclick="delete state.calendarRemarks['${escA(d)}'];saveState();renderRemarks()">Del</button></td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`;
-  calRemarksListBody.innerHTML=rows;
-  if(drvCalRemarksListBody)drvCalRemarksListBody.innerHTML=rows;
+  calRemarksListBody.innerHTML=entries.map(([d,t])=>`<tr><td>${d}</td><td>${esc(t)}</td><td><button class="danger sm" onclick="delete state.calendarRemarks['${escA(d)}'];saveState();renderRemarks()">Del</button></td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`;
+  renderDrvRemarksList();
 }
 function openDrvRemarks(){
+  if(!logged)return;
   drvCalRemarkDate.value=drvSummaryDate.value||today();
   loadDrvRemark();
-  renderRemarks();
+  renderDrvRemarksList();
   showDrvScreen("drvScreenRemarks");
 }
-function loadDrvRemark(){drvCalRemarkText.value=state.calendarRemarks[drvCalRemarkDate.value||today()]||""}
+function getDrvRemarkMap(){
+  if(!logged)return{};
+  if(!state.driverRemarks[logged]||typeof state.driverRemarks[logged]!=="object")state.driverRemarks[logged]={};
+  return state.driverRemarks[logged];
+}
+function loadDrvRemark(){
+  if(!logged)return;
+  const map=getDrvRemarkMap();
+  drvCalRemarkText.value=map[drvCalRemarkDate.value||today()]||"";
+}
 function saveDrvRemark(){
+  if(!logged)return;
+  const map=getDrvRemarkMap();
   const d=drvCalRemarkDate.value||today(),t=drvCalRemarkText.value.trim();
-  if(t)state.calendarRemarks[d]=t;else delete state.calendarRemarks[d];
-  saveState();renderRemarks();showMsg("Remark saved");
+  if(t)map[d]=t;else delete map[d];
+  saveState();renderDrvRemarksList();showMsg("Mobile remark saved");
+}
+function deleteDrvRemark(d){
+  if(!logged)return;
+  const map=getDrvRemarkMap();
+  delete map[d];
+  saveState();renderDrvRemarksList();
+}
+function renderDrvRemarksList(){
+  if(!drvCalRemarksListBody)return;
+  if(!logged){drvCalRemarksListBody.innerHTML=`<tr><td colspan="3" class="muted">Login to view remarks</td></tr>`;return}
+  const map=getDrvRemarkMap();
+  const entries=Object.entries(map).sort((a,b)=>b[0].localeCompare(a[0]));
+  drvCalRemarksListBody.innerHTML=entries.map(([d,t])=>`<tr><td>${d}</td><td>${esc(t)}</td><td><button class="danger sm" onclick="deleteDrvRemark('${escA(d)}')">Del</button></td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`;
 }
 
 function renderDailyCost(){const logs=state.productionLogs.filter(l=>l.date===costSearchDate.value);dailyIngCostVal.textContent="Rs. "+logs.reduce((s,l)=>s+(l.ingCost||0),0).toFixed(2);dailyIngCostBody.innerHTML=logs.map(l=>`<tr><td>${esc(state.products.find(p=>p.id===l.pid)?.name||l.pid)}</td><td class="num">${l.qty}</td><td class="num">Rs.${(l.ingCost||0).toFixed(2)}</td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`}
@@ -900,8 +925,8 @@ function inspectLorry(){const l=state.lorries.find(x=>x.name===pcInspectLorrySel
 
 function showDrvScreen(id,push=true){const cur=["drvScreenLogin","drvScreenDash","drvScreenRemarks","drvScreenProducts","drvScreenDaySummaries","drvScreenMonthlySummary","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].find(x=>document.getElementById(x).style.display!=="none");if(push&&cur&&cur!==id)drvStack.push(cur);["drvScreenLogin","drvScreenDash","drvScreenRemarks","drvScreenProducts","drvScreenDaySummaries","drvScreenMonthlySummary","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].forEach(x=>document.getElementById(x).style.display=x===id?"block":"none")}
 function drvBack(){const prev=drvStack.pop();if(prev)showDrvScreen(prev,false);else if(logged)drvLogout()}
-async function drvLogin(){const l=state.lorries.find(x=>x.name===loginLorryName.value&&x.password===loginLorryPass.value);if(!l)return showMsg("Invalid pass",false);logged=l.name;drvStack=[];driverSessionBar.style.display="flex";loggedLorryBadge.textContent=logged;syncRealLifeDates(true);await pullCloud(false);startDriverGpsWatch();renderDrvDash();showDrvScreen("drvScreenDash",false)}
-function drvLogout(){stopDriverGpsWatch();logged=null;drvStack=[];driverSessionBar.style.display="none";driverPassForm.style.display="none";showDrvScreen("drvScreenLogin",false)}
+async function drvLogin(){const l=state.lorries.find(x=>x.name===loginLorryName.value&&x.password===loginLorryPass.value);if(!l)return showMsg("Invalid pass",false);logged=l.name;drvStack=[];driverSessionBar.style.display="flex";loggedLorryBadge.textContent=logged;syncRealLifeDates(true);await pullCloud(false);startDriverGpsWatch();renderDrvDash();renderDrvRemarksList();showDrvScreen("drvScreenDash",false)}
+function drvLogout(){stopDriverGpsWatch();logged=null;drvStack=[];driverSessionBar.style.display="none";driverPassForm.style.display="none";renderDrvRemarksList();showDrvScreen("drvScreenLogin",false)}
 
 function getLorryRemainingMap(lorry,dateStr){
   const loaded={},billed={};
