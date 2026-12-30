@@ -44,6 +44,8 @@ th,td{border-bottom:1px solid rgba(51,65,85,.7);padding:7px 8px;text-align:left}
 th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .muted{color:var(--muted);font-size:12px}
+.shop-link{color:#f8fafc;text-decoration:none;font-weight:700}
+.shop-link:hover{color:#e2e8f0;text-decoration:underline}
 .msg{padding:10px 13px;border-radius:10px;margin-bottom:12px;font-size:13px;display:none}
 .msg.ok{display:block;background:rgba(34,197,94,.15);border:1px solid var(--ok)}
 .msg.err{display:block;background:rgba(239,68,68,.15);border:1px solid var(--danger)}
@@ -56,10 +58,12 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal-backdrop.open{display:flex}
 .modal{background:var(--panel);border:1px solid var(--border);border-radius:14px;max-width:440px;width:100%;padding:18px}
-.receipt-box{background:#fff;color:#0f172a;border-radius:12px;padding:16px;font-family:system-ui,sans-serif;max-width:420px;margin:0 auto}
+.receipt-box{background:#fff;color:#0f172a;border-radius:12px;padding:16px;font-family:system-ui,sans-serif;max-width:440px;margin:0 auto}
 .receipt-head{display:flex;align-items:center;gap:10px;border-bottom:2px dashed #cbd5e1;padding-bottom:10px;margin-bottom:10px}
 .receipt-logo{width:84px;height:48px;position:relative;flex:0 0 auto}
 .receipt-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#e2e8f0;color:#0f172a}
+.sig-line{margin-top:26px;padding-top:6px;border-top:1px solid #0f172a;width:190px;font-size:12px;font-weight:700;color:#0f172a}
+.receipt-thanks{margin-top:12px;padding-top:8px;border-top:1px dashed #cbd5e1;text-align:center;font-size:12px;font-weight:700;color:#0f172a;line-height:1.45}
 .tbl-wrap{overflow-x:auto}
 #lorryMapCanvas{height:330px;width:100%;border-radius:12px;border:1px solid var(--border);background:#0b1324;z-index:1}
 @media print{
@@ -280,6 +284,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
             <button type="button" class="success sm" onclick="openDrvProducts()">Products</button>
             <button type="button" class="primary sm" onclick="openDrvDaySummaries()">Day Summaries</button>
             <button type="button" class="primary sm" onclick="openDrvMonthlySummary()">Monthly Summary</button>
+            <button type="button" class="primary sm" onclick="openDrvRemarks()">Remarks</button>
             <button type="button" class="sm" onclick="sendDriverGpsNow()">Share GPS</button>
             <label style="flex-direction:row;align-items:center;gap:6px">Date <input type="date" id="drvSummaryDate" data-auto-date="1" onchange="renderDrvDash()"></label>
           </div>
@@ -300,6 +305,23 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
         <div class="card" style="margin-bottom:0">
           <h3>Selected Date Summary</h3>
           <div class="tbl-wrap"><table><thead><tr><th>Shop</th><th>Route</th><th>Type</th><th class="num">Disc+Exp</th><th class="num">Net</th><th>Receipt</th></tr></thead><tbody id="drvDateSummaryBody"></tbody></table></div>
+        </div>
+      </div>
+
+      <div id="drvScreenRemarks" style="display:none">
+        <div class="row" style="justify-content:space-between">
+          <h3 style="margin:0">Calendar &amp; Daily Remarks</h3>
+          <button type="button" class="sm" onclick="drvBack()">← Back</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label>Date <input type="date" id="drvCalRemarkDate" data-auto-date="1" onchange="loadDrvRemark()"></label>
+        </div>
+        <div class="row">
+          <textarea id="drvCalRemarkText" rows="2" style="width:100%" placeholder="Write remark for selected date..."></textarea>
+        </div>
+        <button type="button" class="primary" onclick="saveDrvRemark()">Save Remark</button>
+        <div class="tbl-wrap" style="margin-top:10px">
+          <table><thead><tr><th>Date</th><th>Remark</th><th>Action</th></tr></thead><tbody id="drvCalRemarksListBody"></tbody></table>
         </div>
       </div>
 
@@ -457,8 +479,10 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 const COMPANY_INFO={
   name:"KTI FOOD PRODUCT",
   address:"1638, bendiwewa, jayanthipura",
-  phone:"0750693334/0755860999",
-  reg:"Reg: POL/TKD/ESD/02/025097"
+  telephone:"0755860999",
+  whatsapp:"0750693334",
+  regNo:"POL/TKD/ESD/02/025097",
+  thanks:"Thank You For Trusting Us As Your Supplier. Wishing You Great Sales"
 };
 const KEY="kti_erp_full_v14",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pass_v1",DEFAULT_PASS="801264077v",DEFAULT_FB="https://kti-erp-default-rtdb.asia-southeast1.firebasedatabase.app";
 const qp=new URLSearchParams(location.search),IS_MOB=!qp.has("pc")&&(qp.get("mode")==="mobile"||matchMedia("(max-width:768px)").matches);
@@ -527,7 +551,7 @@ const mergeMap=(a={},b={})=>{const o={...(b||{})};for(const[k,v]of Object.entrie
 const mergeFlat=(a={},b={})=>({...(b||{}),...(a||{})});
 
 function companyHeaderHtml(logoId,metaLine){
-  return`<div class="receipt-head"><div class="receipt-logo" id="${logoId}"><img src="logo.png" alt="KTI FOOD PRODUCT" onload="this.style.display='block'" onerror="this.remove()"></div><div><strong style="font-size:15px">${esc(COMPANY_INFO.name)}</strong><div style="font-size:11px;color:#334155">${esc(COMPANY_INFO.address)}</div><div style="font-size:11px;color:#334155">Tel: ${esc(COMPANY_INFO.phone)} · ${esc(COMPANY_INFO.reg)}</div><div style="font-size:11px;color:#475569">${esc(metaLine)}</div></div></div>`;
+  return`<div class="receipt-head"><div class="receipt-logo" id="${logoId}"><img src="logo.png" alt="KTI FOOD PRODUCT" onload="this.style.display='block'" onerror="this.remove()"></div><div><strong style="font-size:15px">${esc(COMPANY_INFO.name)}</strong><div style="font-size:11px;color:#334155">${esc(COMPANY_INFO.address)}</div><div style="font-size:11px;color:#334155">Reg: ${esc(COMPANY_INFO.regNo)}</div><div style="font-size:11px;color:#334155">Telephone: ${esc(COMPANY_INFO.telephone)} · WhatsApp: ${esc(COMPANY_INFO.whatsapp)}</div><div style="font-size:11px;color:#475569">${esc(metaLine)}</div></div></div>`;
 }
 
 function syncRealLifeDates(force=false){
@@ -775,9 +799,28 @@ function addProd(){const n=newProdName.value.trim();if(!n)return;const pr=Math.m
 function renderRecipeSelects(){const pv=recipeProdSelect.value,iv=recipeIngSelect.value;recipeProdSelect.innerHTML=state.products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");recipeIngSelect.innerHTML=state.ingredients.map(i=>`<option value="${i.id}">${esc(i.name)} (${esc(i.unit||"-")})</option>`).join("");if(pv&&state.products.some(p=>p.id===pv))recipeProdSelect.value=pv;if(iv&&state.ingredients.some(i=>i.id===iv))recipeIngSelect.value=iv}
 function saveRecipeItem(){const pid=recipeProdSelect.value,id=recipeIngSelect.value,q=+recipeQtyInput.value;if(!pid||!id||!(q>0))return;state.recipes[pid]={...(state.recipes[pid]||{}),[id]:q};recipeQtyInput.value="";saveState();renderRecipeEditor()}
 function renderRecipeEditor(){const pid=recipeProdSelect.value;recipeBody.innerHTML=Object.entries(state.recipes[pid]||{}).map(([id,q])=>{const ing=state.ingredients.find(i=>i.id===id);return`<tr><td>${esc(ing?.name||id)}</td><td class="num">${q}</td><td class="num">Rs.${((ing?.unitPrice||0)*q).toFixed(2)}</td><td><button class="sm" onclick="delete state.recipes['${pid}']['${id}'];saveState();renderRecipeEditor()">X</button></td></tr>`}).join("")||`<tr><td colspan="4" class="muted">None</td></tr>`}
+
 function loadRemark(){calRemarkText.value=state.calendarRemarks[calRemarkDate.value]||""}
-function saveRemark(){const d=calRemarkDate.value,t=calRemarkText.value.trim();if(t)state.calendarRemarks[d]=t;else delete state.calendarRemarks[d];saveState();renderRemarks()}
-function renderRemarks(){calRemarksListBody.innerHTML=Object.entries(state.calendarRemarks).map(([d,t])=>`<tr><td>${d}</td><td>${esc(t)}</td><td><button class="danger sm" onclick="delete state.calendarRemarks['${d}'];saveState();renderRemarks()">Del</button></td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`}
+function saveRemark(){const d=calRemarkDate.value||today(),t=calRemarkText.value.trim();if(t)state.calendarRemarks[d]=t;else delete state.calendarRemarks[d];saveState();renderRemarks()}
+function renderRemarks(){
+  const entries=Object.entries(state.calendarRemarks).sort((a,b)=>b[0].localeCompare(a[0]));
+  const rows=entries.map(([d,t])=>`<tr><td>${d}</td><td>${esc(t)}</td><td><button class="danger sm" onclick="delete state.calendarRemarks['${escA(d)}'];saveState();renderRemarks()">Del</button></td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`;
+  calRemarksListBody.innerHTML=rows;
+  if(drvCalRemarksListBody)drvCalRemarksListBody.innerHTML=rows;
+}
+function openDrvRemarks(){
+  drvCalRemarkDate.value=drvSummaryDate.value||today();
+  loadDrvRemark();
+  renderRemarks();
+  showDrvScreen("drvScreenRemarks");
+}
+function loadDrvRemark(){drvCalRemarkText.value=state.calendarRemarks[drvCalRemarkDate.value||today()]||""}
+function saveDrvRemark(){
+  const d=drvCalRemarkDate.value||today(),t=drvCalRemarkText.value.trim();
+  if(t)state.calendarRemarks[d]=t;else delete state.calendarRemarks[d];
+  saveState();renderRemarks();showMsg("Remark saved");
+}
+
 function renderDailyCost(){const logs=state.productionLogs.filter(l=>l.date===costSearchDate.value);dailyIngCostVal.textContent="Rs. "+logs.reduce((s,l)=>s+(l.ingCost||0),0).toFixed(2);dailyIngCostBody.innerHTML=logs.map(l=>`<tr><td>${esc(state.products.find(p=>p.id===l.pid)?.name||l.pid)}</td><td class="num">${l.qty}</td><td class="num">Rs.${(l.ingCost||0).toFixed(2)}</td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`}
 const mExp=ym=>(state.monthlyExpenses[ym]||={workers:[],electric:0,fuel:0,maint:0,other:0});
 function addWorker(){const ym=expenseMonth.value||month(),n=workerNameInput.value.trim(),s=+workerSalaryInput.value||0;if(!n)return;mExp(ym).workers.push({id:"w_"+Date.now(),name:n,salary:s});workerNameInput.value=workerSalaryInput.value="";saveState();renderExpenses()}
@@ -855,7 +898,7 @@ function saveTarget(){const k=`${pcTargetLorrySel.value}__${pcTargetMonth.value|
 function renderTargets(){const k=`${pcTargetLorrySel.value}__${pcTargetMonth.value||month()}`,m=state.lorryTargets[k]||{};pcTargetBody.innerHTML=Object.entries(m).map(([pid,o])=>`<tr><td>${esc(state.products.find(p=>p.id===pid)?.name||pid)}</td><td class="num">${o.qty}</td><td class="num">${o.price}</td><td class="num">${(o.qty*o.price).toFixed(2)}</td><td><button class="danger sm" onclick="delete state.lorryTargets['${escA(k)}']['${pid}'];saveState();renderTargets()">Del</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">None</td></tr>`}
 function inspectLorry(){const l=state.lorries.find(x=>x.name===pcInspectLorrySel.value);if(!l||l.password!==pcInspectPass.value)return showMsg("Wrong pass",false);pcInspectResult.style.display="block";pcInspectShopsBody.innerHTML=state.driverShops.filter(s=>s.lorry===l.name).map(s=>`<tr><td>${esc(s.route)}</td><td>${esc(s.shop)}</td><td>${esc(s.phone)}</td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`;pcInspectBillsBody.innerHTML=state.driverBills.filter(b=>b.lorry===l.name&&(!pcInspectDate.value||b.date===pcInspectDate.value)).map(b=>`<tr><td>${b.date}</td><td>${esc(b.shop)}</td><td>${b.payType}</td><td class="num">Rs.${Number(b.netTotal||0).toFixed(2)}</td></tr>`).join("")||`<tr><td colspan="4" class="muted">None</td></tr>`}
 
-function showDrvScreen(id,push=true){const cur=["drvScreenLogin","drvScreenDash","drvScreenProducts","drvScreenDaySummaries","drvScreenMonthlySummary","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].find(x=>document.getElementById(x).style.display!=="none");if(push&&cur&&cur!==id)drvStack.push(cur);["drvScreenLogin","drvScreenDash","drvScreenProducts","drvScreenDaySummaries","drvScreenMonthlySummary","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].forEach(x=>document.getElementById(x).style.display=x===id?"block":"none")}
+function showDrvScreen(id,push=true){const cur=["drvScreenLogin","drvScreenDash","drvScreenRemarks","drvScreenProducts","drvScreenDaySummaries","drvScreenMonthlySummary","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].find(x=>document.getElementById(x).style.display!=="none");if(push&&cur&&cur!==id)drvStack.push(cur);["drvScreenLogin","drvScreenDash","drvScreenRemarks","drvScreenProducts","drvScreenDaySummaries","drvScreenMonthlySummary","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].forEach(x=>document.getElementById(x).style.display=x===id?"block":"none")}
 function drvBack(){const prev=drvStack.pop();if(prev)showDrvScreen(prev,false);else if(logged)drvLogout()}
 async function drvLogin(){const l=state.lorries.find(x=>x.name===loginLorryName.value&&x.password===loginLorryPass.value);if(!l)return showMsg("Invalid pass",false);logged=l.name;drvStack=[];driverSessionBar.style.display="flex";loggedLorryBadge.textContent=logged;syncRealLifeDates(true);await pullCloud(false);startDriverGpsWatch();renderDrvDash();showDrvScreen("drvScreenDash",false)}
 function drvLogout(){stopDriverGpsWatch();logged=null;drvStack=[];driverSessionBar.style.display="none";driverPassForm.style.display="none";showDrvScreen("drvScreenLogin",false)}
@@ -896,7 +939,7 @@ function renderDrvProducts(){
 function buildPeriodSummaryData(lorry,prefix,isMonth){
   const bills=state.driverBills.filter(b=>b.lorry===lorry&&(isMonth?b.date.startsWith(prefix):b.date===prefix));
   const prodMap=new Map();
-  let achieved=0,cash=0,credit=0,cheque=0,expVal=0,discVal=0;
+  let achieved=0,cash=0,credit=0,cheque=0,expVal=0,discVal=0,freeQtyTotal=0,expQtyTotal=0;
   bills.forEach(b=>{
     achieved+=billAchievedValue(b);
     cash+=Number(b.cashPaid||0);
@@ -908,8 +951,11 @@ function buildPeriodSummaryData(lorry,prefix,isMonth){
       const prodPrice=Number(state.products.find(p=>p.id===it.pid)?.price)||0;
       const price=Number(it.price)||prodPrice;
       const qty=Number(it.qty)||0;
-      const cur=prodMap.get(it.pid)||{name:it.name||it.pid,qty:0,price,total:0};
-      cur.qty+=qty;cur.price=price;cur.total+=qty*price;
+      const freeQty=Number(it.freeQty)||0;
+      const expQty=Number(it.expQty)||0;
+      freeQtyTotal+=freeQty;expQtyTotal+=expQty;
+      const cur=prodMap.get(it.pid)||{name:it.name||it.pid,qty:0,freeQty:0,expQty:0,price,total:0};
+      cur.qty+=qty;cur.freeQty+=freeQty;cur.expQty+=expQty;cur.price=price;cur.total+=qty*price;
       prodMap.set(it.pid,cur);
     });
   });
@@ -918,16 +964,16 @@ function buildPeriodSummaryData(lorry,prefix,isMonth){
   const rawDisc=state.companyDiscounts?.[`${lorry}__${prefix}`];
   const compPct=Number(typeof rawDisc==="object"&&rawDisc!==null?rawDisc.pct:rawDisc)||0;
   const compDiscRs=(achieved*compPct)/100;
-  return{billsCount:bills.length,products:[...prodMap.values()],achieved,cash,credit,cheque,recovery,totalCash,expVal,discVal,compPct,compDiscRs};
+  return{billsCount:bills.length,products:[...prodMap.values()],achieved,cash,credit,cheque,recovery,totalCash,expVal,discVal,freeQtyTotal,expQtyTotal,compPct,compDiscRs};
 }
 
 function renderSummarySheetHtml(titleLabel,periodLabel,lorry,s,logoId,includeCompDisc){
-  const prodRows=s.products.map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${p.qty}</td><td class="num">${p.price.toFixed(2)}</td><td class="num">${p.total.toFixed(2)}</td></tr>`).join("")||`<tr><td colspan="4" style="color:#64748b">No products sold</td></tr>`;
+  const prodRows=s.products.map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${p.qty}</td><td class="num">${p.freeQty}</td><td class="num">${p.expQty}</td><td class="num">${p.price.toFixed(2)}</td><td class="num">${p.total.toFixed(2)}</td></tr>`).join("")||`<tr><td colspan="6" style="color:#64748b">No products sold</td></tr>`;
   const compRow=includeCompDisc
     ?`<div style="display:flex;justify-content:space-between;font-size:12px"><span>Company Discount (${s.compPct}%)</span><span>Rs. ${s.compDiscRs.toFixed(2)}</span></div>
        <div style="display:flex;justify-content:space-between;font-size:12px"><span>Discount + Exp</span><span>Rs. ${(s.discVal+s.expVal).toFixed(2)}</span></div>`
     :"";
-  return`<div class="receipt-box">${companyHeaderHtml(logoId,`${titleLabel} · ${periodLabel} · ${lorry}`)}<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><span><strong>Bills Count:</strong> ${s.billsCount}</span><span><strong>Achieved:</strong> Rs. ${s.achieved.toFixed(2)}</span></div><table style="width:100%;font-size:12px;color:#0f172a;border-collapse:collapse"><thead><tr><th style="color:#334155">Product</th><th class="num" style="color:#334155">Sold</th><th class="num" style="color:#334155">Price</th><th class="num" style="color:#334155">Amount</th></tr></thead><tbody>${prodRows}</tbody></table><hr style="border:0;border-top:1px dashed #94a3b8;margin:8px 0">${compRow}<div style="display:flex;justify-content:space-between;font-size:12px"><span>Cash</span><span>Rs. ${s.cash.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit</span><span>Rs. ${s.credit.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Cheque</span><span>Rs. ${s.cheque.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit Recovery</span><span>Rs. ${s.recovery.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-top:6px"><span>TOTAL CASH</span><span>Rs. ${s.totalCash.toFixed(2)}</span></div></div>`;
+  return`<div class="receipt-box">${companyHeaderHtml(logoId,`${titleLabel} · ${periodLabel} · ${lorry}`)}<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><span><strong>Bills:</strong> ${s.billsCount}</span><span><strong>Free:</strong> ${s.freeQtyTotal} · <strong>Exp:</strong> ${s.expQtyTotal}</span><span><strong>Achieved:</strong> Rs. ${s.achieved.toFixed(2)}</span></div><table style="width:100%;font-size:11px;color:#0f172a;border-collapse:collapse"><thead><tr><th style="color:#334155">Product</th><th class="num" style="color:#334155">Qty</th><th class="num" style="color:#334155">Free</th><th class="num" style="color:#334155">Exp</th><th class="num" style="color:#334155">Price</th><th class="num" style="color:#334155">Amt</th></tr></thead><tbody>${prodRows}</tbody></table><hr style="border:0;border-top:1px dashed #94a3b8;margin:8px 0">${compRow}<div style="display:flex;justify-content:space-between;font-size:12px"><span>Cash</span><span>Rs. ${s.cash.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit</span><span>Rs. ${s.credit.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Cheque</span><span>Rs. ${s.cheque.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit Recovery</span><span>Rs. ${s.recovery.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-top:6px"><span>TOTAL CASH</span><span>Rs. ${s.totalCash.toFixed(2)}</span></div></div>`;
 }
 
 function openDrvDaySummaries(){
@@ -970,13 +1016,13 @@ function printSheetArea(containerId){
 function downloadDaySummary(){
   if(!logged)return;
   const d=drvDaySumDate.value||today(),s=buildPeriodSummaryData(logged,d,false);
-  const txt=[COMPANY_INFO.name,COMPANY_INFO.address,`Tel: ${COMPANY_INFO.phone} | ${COMPANY_INFO.reg}`,"DAY SUMMARY",`Date: ${d} | Lorry: ${logged}`,`Bills Count: ${s.billsCount}`,...s.products.map(p=>`${p.name}: ${p.qty} x ${p.price.toFixed(2)} = ${p.total.toFixed(2)}`),`Achieved: Rs.${s.achieved.toFixed(2)}`,`Cash: Rs.${s.cash.toFixed(2)}`,`Credit: Rs.${s.credit.toFixed(2)}`,`Cheque: Rs.${s.cheque.toFixed(2)}`,`Credit Recovery: Rs.${s.recovery.toFixed(2)}`,`TOTAL CASH: Rs.${s.totalCash.toFixed(2)}`].join("\n");
+  const txt=[COMPANY_INFO.name,COMPANY_INFO.address,`Reg: ${COMPANY_INFO.regNo}`,`Telephone: ${COMPANY_INFO.telephone} | WhatsApp: ${COMPANY_INFO.whatsapp}`,"DAY SUMMARY",`Date: ${d} | Lorry: ${logged}`,`Bills Count: ${s.billsCount} | Free: ${s.freeQtyTotal} | Exp: ${s.expQtyTotal}`,...s.products.map(p=>`${p.name}: Qty ${p.qty} | Free ${p.freeQty} | Exp ${p.expQty} x ${p.price.toFixed(2)} = ${p.total.toFixed(2)}`),`Achieved: Rs.${s.achieved.toFixed(2)}`,`Cash: Rs.${s.cash.toFixed(2)}`,`Credit: Rs.${s.credit.toFixed(2)}`,`Cheque: Rs.${s.cheque.toFixed(2)}`,`Credit Recovery: Rs.${s.recovery.toFixed(2)}`,`TOTAL CASH: Rs.${s.totalCash.toFixed(2)}`].join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_DaySummary_${logged}_${d}.txt`;a.click();
 }
 function downloadMonthlySummary(){
   if(!logged)return;
   const ym=drvMonthSumInput.value||month(),s=buildPeriodSummaryData(logged,ym,true);
-  const txt=[COMPANY_INFO.name,COMPANY_INFO.address,`Tel: ${COMPANY_INFO.phone} | ${COMPANY_INFO.reg}`,"MONTHLY SUMMARY",`Month: ${ym} | Lorry: ${logged}`,`Bills Count: ${s.billsCount}`,...s.products.map(p=>`${p.name}: ${p.qty} x ${p.price.toFixed(2)} = ${p.total.toFixed(2)}`),`Achieved: Rs.${s.achieved.toFixed(2)}`,`Company Discount (${s.compPct}%): Rs.${s.compDiscRs.toFixed(2)}`,`Discount + Exp: Rs.${(s.discVal+s.expVal).toFixed(2)}`,`Cash: Rs.${s.cash.toFixed(2)}`,`Credit: Rs.${s.credit.toFixed(2)}`,`Cheque: Rs.${s.cheque.toFixed(2)}`,`Credit Recovery: Rs.${s.recovery.toFixed(2)}`,`TOTAL CASH: Rs.${s.totalCash.toFixed(2)}`].join("\n");
+  const txt=[COMPANY_INFO.name,COMPANY_INFO.address,`Reg: ${COMPANY_INFO.regNo}`,`Telephone: ${COMPANY_INFO.telephone} | WhatsApp: ${COMPANY_INFO.whatsapp}`,"MONTHLY SUMMARY",`Month: ${ym} | Lorry: ${logged}`,`Bills Count: ${s.billsCount} | Free: ${s.freeQtyTotal} | Exp: ${s.expQtyTotal}`,...s.products.map(p=>`${p.name}: Qty ${p.qty} | Free ${p.freeQty} | Exp ${p.expQty} x ${p.price.toFixed(2)} = ${p.total.toFixed(2)}`),`Achieved: Rs.${s.achieved.toFixed(2)}`,`Company Discount (${s.compPct}%): Rs.${s.compDiscRs.toFixed(2)}`,`Discount + Exp: Rs.${(s.discVal+s.expVal).toFixed(2)}`,`Cash: Rs.${s.cash.toFixed(2)}`,`Credit: Rs.${s.credit.toFixed(2)}`,`Cheque: Rs.${s.cheque.toFixed(2)}`,`Credit Recovery: Rs.${s.recovery.toFixed(2)}`,`TOTAL CASH: Rs.${s.totalCash.toFixed(2)}`].join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_MonthlySummary_${logged}_${ym}.txt`;a.click();
 }
 
@@ -1022,12 +1068,12 @@ function addRoute(){const n=newRouteName.value.trim();if(!n||!logged)return;if(!
 function renderRoutes(){const list=state.driverRoutes.filter(r=>r.lorry===logged);drvRouteList.innerHTML=list.map(r=>`<button type="button" class="primary" onclick="openRouteShops('${escA(r.name)}')">${esc(r.name)}</button>`).join("")||`<span class="muted">No routes yet. Add one above.</span>`}
 function openRouteShops(route){activeRoute=route;drvShopsTitle.textContent="Shops — "+route;renderRouteShops();showDrvScreen("drvScreenShops")}
 function saveShopInRoute(){const n=shopNameInput.value.trim();if(!n||!logged||!activeRoute)return;state.driverShops.push({id:"sh_"+Date.now(),lorry:logged,route:activeRoute,shop:n,address:shopAddrInput.value.trim(),phone:shopPhoneInput.value.trim()});shopNameInput.value=shopAddrInput.value=shopPhoneInput.value="";saveState();renderRouteShops()}
-function renderRouteShops(){const list=state.driverShops.filter(s=>s.lorry===logged&&s.route===activeRoute);drvRouteShopsBody.innerHTML=list.map(s=>`<tr><td><a href="#" onclick="openShopDetail('${s.id}');return false"><strong>${esc(s.shop)}</strong></a></td><td>${esc(s.address||"-")}</td><td>${esc(s.phone||"-")}</td><td><button class="sm" onclick="openShopDetail('${s.id}')">Open</button></td></tr>`).join("")||`<tr><td colspan="4" class="muted">No shops yet</td></tr>`}
+function renderRouteShops(){const list=state.driverShops.filter(s=>s.lorry===logged&&s.route===activeRoute);drvRouteShopsBody.innerHTML=list.map(s=>`<tr><td><a href="#" class="shop-link" onclick="openShopDetail('${s.id}');return false">${esc(s.shop)}</a></td><td>${esc(s.address||"-")}</td><td>${esc(s.phone||"-")}</td><td><button class="sm" onclick="openShopDetail('${s.id}')">Open</button></td></tr>`).join("")||`<tr><td colspan="4" class="muted">No shops yet</td></tr>`}
 
 function openShopDetail(id){activeShopId=id;const s=state.driverShops.find(x=>x.id===id);if(!s)return;shopDetailTitle.textContent=s.shop;shopDetailSub.textContent=`${s.route} · ${s.phone||""}`;editShopAddr.value=s.address||"";editShopPhone.value=s.phone||"";const unpaid=state.driverBills.filter(b=>b.shopId===id&&b.payType==="CREDIT"&&!b.creditPaid&&Number(b.creditBalance||0)>0);shopCreditDot.className="dot "+(unpaid.length?"red":"green");renderShopBills(id);renderShopCredit(id);showShopSub("subSummary");showDrvScreen("drvScreenShopDetail")}
 function showShopSub(id){document.querySelectorAll(".shop-sub").forEach(x=>x.style.display=x.id===id?"block":"none")}
 function updateShopInfo(){const s=state.driverShops.find(x=>x.id===activeShopId);if(!s)return;s.address=editShopAddr.value.trim();s.phone=editShopPhone.value.trim();saveState();showMsg("Shop info saved")}
-function renderShopBills(sid){const list=state.driverBills.filter(b=>b.shopId===sid);shopBillsHistoryBody.innerHTML=list.map(b=>{const itemsTxt=normArr(b.items).map(i=>`${i.name}(${i.qty})`).join(", ");const expSum=normArr(b.items).reduce((a,i)=>a+(i.expQty||0),0);const pt=b.payType==="CREDIT"&&Number(b.cashPaid||0)>0?`CREDIT (Cash ${Number(b.cashPaid).toFixed(0)})`:b.payType;return`<tr><td>${b.date}</td><td>${esc(itemsTxt)}</td><td class="num">${Number(b.discountTotal||0).toFixed(2)}</td><td class="num">${expSum}</td><td class="num">${Number(b.netTotal||0).toFixed(2)}</td><td>${pt}</td></tr>`}).join("")||`<tr><td colspan="6" class="muted">No bills yet</td></tr>`}
+function renderShopBills(sid){const list=state.driverBills.filter(b=>b.shopId===sid);shopBillsHistoryBody.innerHTML=list.map(b=>{const itemsTxt=normArr(b.items).map(i=>`${i.name}(${i.qty}${i.freeQty?`+${i.freeQty}F`:""}${i.expQty?`/${i.expQty}E`:""})`).join(", ");const expSum=normArr(b.items).reduce((a,i)=>a+(i.expQty||0),0);const pt=b.payType==="CREDIT"&&Number(b.cashPaid||0)>0?`CREDIT (Cash ${Number(b.cashPaid).toFixed(0)})`:b.payType;return`<tr><td>${b.date}</td><td>${esc(itemsTxt)}</td><td class="num">${Number(b.discountTotal||0).toFixed(2)}</td><td class="num">${expSum}</td><td class="num">${Number(b.netTotal||0).toFixed(2)}</td><td>${pt}</td></tr>`}).join("")||`<tr><td colspan="6" class="muted">No bills yet</td></tr>`}
 function renderShopCredit(sid){
   const unpaid=state.driverBills.filter(b=>b.shopId===sid&&b.payType==="CREDIT"&&!b.creditPaid&&Number(b.creditBalance||0)>0);
   shopCreditBody.innerHTML=unpaid.map(b=>`<tr><td>${b.date}</td><td>${esc(b.billNo||b.id)}</td><td class="num">Rs.${Number(b.creditBalance||0).toFixed(2)}</td><td><input id="rec_${b.id}" type="number" min="0" step="any" style="width:95px" placeholder="Amt" onkeydown="if(event.key==='Enter')recoverCreditBill('${b.id}')"> <button type="button" class="success sm" onclick="recoverCreditBill('${b.id}')">Enter</button></td></tr>`).join("")||`<tr><td colspan="4" class="muted">No pending credit</td></tr>`;
@@ -1066,7 +1112,7 @@ function collectBillItems(){
   });
   return items;
 }
-function openPaymentScreen(){const items=collectBillItems();if(!items.length)return showMsg("Enter Qty or Exp for at least 1 product",false);receiptPreviewWrap.style.display="none";partialCreditBox.style.display="none";partialCashWrap.style.display="none";chequeNoInput.style.display="none";showDrvScreen("drvScreenPayment")}
+function openPaymentScreen(){const items=collectBillItems();if(!items.length)return showMsg("Enter Qty, Free, or Exp for at least 1 product",false);receiptPreviewWrap.style.display="none";partialCreditBox.style.display="none";partialCashWrap.style.display="none";chequeNoInput.style.display="none";showDrvScreen("drvScreenPayment")}
 
 function buildDraftBill(type,cashPaid,creditBalance){
   const items=collectBillItems(),s=state.driverShops.find(x=>x.id===activeShopId);
@@ -1121,7 +1167,7 @@ function renderReceipt(b){
     ?`<div style="display:flex;justify-content:space-between;font-size:12px"><span>Cash Paid</span><span>Rs. ${Number(b.cashPaid||0).toFixed(2)}</span></div>
        <div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit Balance</span><span>Rs. ${Number(b.creditBalance||0).toFixed(2)}</span></div>`
     :"";
-  receiptBox.innerHTML=`${companyHeaderHtml("receiptLogoBox",`Bill #${b.billNo} · ${b.date}`)}<div style="font-size:12px;margin-bottom:8px"><strong>${esc(b.shop)}</strong> (${esc(b.route)})<br>${esc(b.address||"")} ${esc(b.phone||"")}</div><table style="width:100%;font-size:12px;color:#0f172a;border-collapse:collapse"><thead><tr><th style="color:#334155">Item</th><th class="num" style="color:#334155">Qty</th><th class="num" style="color:#334155">Price</th><th class="num" style="color:#334155">Net</th></tr></thead><tbody>${normArr(b.items).map(i=>`<tr><td>${esc(i.name)}${i.expQty?` <small>(Exp ${i.expQty})</small>`:""}</td><td class="num">${i.qty}</td><td class="num">${i.price}</td><td class="num">${i.lineNet.toFixed(2)}</td></tr>`).join("")}</tbody></table><hr style="border:0;border-top:1px dashed #94a3b8;margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>Discount</span><span>Rs. ${Number(b.discountTotal||0).toFixed(2)}</span></div>${expRow}${payRows}<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-top:4px"><span>TOTAL</span><span>Rs. ${Number(b.netTotal||0).toFixed(2)}</span></div><div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><span class="receipt-badge">${b.payType}${b.chequeNo?" · Cheque #"+esc(b.chequeNo):""}</span><span style="font-size:11px;color:#475569">${esc(b.lorry)}</span></div>`;
+  receiptBox.innerHTML=`${companyHeaderHtml("receiptLogoBox",`Bill #${b.billNo} · ${b.date}`)}<div style="font-size:12px;margin-bottom:8px"><strong>${esc(b.shop)}</strong> (${esc(b.route)})<br>${esc(b.address||"")} ${esc(b.phone||"")}</div><table style="width:100%;font-size:12px;color:#0f172a;border-collapse:collapse"><thead><tr><th style="color:#334155">Item</th><th class="num" style="color:#334155">Qty</th><th class="num" style="color:#334155">Free</th><th class="num" style="color:#334155">Price</th><th class="num" style="color:#334155">Net</th></tr></thead><tbody>${normArr(b.items).map(i=>`<tr><td>${esc(i.name)}${i.expQty?` <small>(Exp ${i.expQty})</small>`:""}</td><td class="num">${i.qty}</td><td class="num">${Number(i.freeQty||0)}</td><td class="num">${i.price}</td><td class="num">${i.lineNet.toFixed(2)}</td></tr>`).join("")}</tbody></table><hr style="border:0;border-top:1px dashed #94a3b8;margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>Discount</span><span>Rs. ${Number(b.discountTotal||0).toFixed(2)}</span></div>${expRow}${payRows}<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-top:4px"><span>TOTAL</span><span>Rs. ${Number(b.netTotal||0).toFixed(2)}</span></div><div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><span class="receipt-badge">${b.payType}${b.chequeNo?" · Cheque #"+esc(b.chequeNo):""}</span><span style="font-size:11px;color:#475569">${esc(b.lorry)}</span></div><div class="receipt-thanks">${esc(COMPANY_INFO.thanks)}</div><div class="sig-line">Customer Signature</div>`;
   mountKtiLogo(document.getElementById("receiptLogoBox"));
 }
 
@@ -1145,7 +1191,7 @@ async function finalizeAndPrintBill(){
   }
   await saveState();renderDrvDash();renderSummary();renderDrvProducts();window.print();
 }
-function downloadReceiptFile(){if(!lastReceipt)return;const b=lastReceipt,txt=[COMPANY_INFO.name,COMPANY_INFO.address,`Tel: ${COMPANY_INFO.phone} | ${COMPANY_INFO.reg}`,`Bill #${b.billNo} | ${b.date} | ${b.lorry}`,`Shop: ${b.shop} (${b.route})`,`Payment: ${b.payType}${b.chequeNo?" #"+b.chequeNo:""}`,...normArr(b.items).map(i=>`${i.name} x${i.qty} @ ${i.price} = ${i.lineNet.toFixed(2)}`),`Discount: Rs.${Number(b.discountTotal||0).toFixed(2)}`,...(Number(b.expiredTotal||0)>0?[`Expired Value: Rs.${Number(b.expiredTotal||0).toFixed(2)}`]:[]),...(b.payType==="CREDIT"?[`Cash Paid: Rs.${Number(b.cashPaid||0).toFixed(2)}`,`Credit Balance: Rs.${Number(b.creditBalance||0).toFixed(2)}`]:[]),`TOTAL: Rs.${Number(b.netTotal||0).toFixed(2)}`].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_Bill_${b.billNo}.txt`;a.click()}
+function downloadReceiptFile(){if(!lastReceipt)return;const b=lastReceipt,txt=[COMPANY_INFO.name,COMPANY_INFO.address,`Reg: ${COMPANY_INFO.regNo}`,`Telephone: ${COMPANY_INFO.telephone} | WhatsApp: ${COMPANY_INFO.whatsapp}`,`Bill #${b.billNo} | ${b.date} | ${b.lorry}`,`Shop: ${b.shop} (${b.route})`,`Payment: ${b.payType}${b.chequeNo?" #"+b.chequeNo:""}`,...normArr(b.items).map(i=>`${i.name} | Qty ${i.qty} | Free ${Number(i.freeQty||0)} | Exp ${Number(i.expQty||0)} @ ${i.price} = ${i.lineNet.toFixed(2)}`),`Discount: Rs.${Number(b.discountTotal||0).toFixed(2)}`,...(Number(b.expiredTotal||0)>0?[`Expired Value: Rs.${Number(b.expiredTotal||0).toFixed(2)}`]:[]),...(b.payType==="CREDIT"?[`Cash Paid: Rs.${Number(b.cashPaid||0).toFixed(2)}`,`Credit Balance: Rs.${Number(b.creditBalance||0).toFixed(2)}`]:[]),`TOTAL: Rs.${Number(b.netTotal||0).toFixed(2)}`,COMPANY_INFO.thanks,"Customer Signature: ____________________"].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_Bill_${b.billNo}.txt`;a.click()}
 
 function exportCSV(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([["Date,Lorry,Shop,Type,Cash,CreditBal,Net,Disc,ExpVal",...state.driverBills.map(b=>`${b.date},"${b.lorry}","${b.shop}",${b.payType},${b.cashPaid||0},${b.creditBalance||0},${b.netTotal},${b.discountTotal},${b.expiredTotal||0}`)].join("\n")],{type:"text/csv"}));a.download=`kti_erp_${today()}.csv`;a.click()}
 function backupJSON(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));a.download=`kti_backup_${today()}.json`;a.click()}
