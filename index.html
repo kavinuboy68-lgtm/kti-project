@@ -1161,8 +1161,7 @@ function buildDraftBill(type,cashPaid,creditBalance){
   const disc=+items.reduce((a,b)=>a+b.lineDisc,0).toFixed(2);
   const expVal=+items.reduce((a,b)=>a+(b.lineExpVal||0),0).toFixed(2);
   const billNo=(billingBillNo.textContent.replace("Bill #","").split("·")[0]||Date.now().toString().slice(-6)).trim();
-  const billTime=nowTime();
-  draftBillTime=billTime;
+  const billTime=draftBillTime||(draftBillTime=nowTime());
   const chNo=type==="CHEQUE"?(chequeNoInput.value.trim()||"N/A"):"";
   return{id:"b_"+Date.now(),billNo,date:today(),time:billTime,lorry:logged,route:activeRoute,shopId:activeShopId,shop:s?.shop||"Shop",phone:s?.phone||"",address:s?.address||"",payType:type,chequeNo:chNo,cashPaid:+Number(cashPaid||0).toFixed(2),creditBalance:+Number(creditBalance||0).toFixed(2),creditPaid:type==="CREDIT"?Number(creditBalance||0)<=0:true,recoveries:[],recoveredToday:0,items,netTotal:net,discountTotal:disc,expiredTotal:expVal};
 }
@@ -1203,7 +1202,7 @@ function selectPayType(type){
 }
 
 function renderReceipt(b){
-  const tStr=b.time||nowTime();
+  const tStr=b.time||draftBillTime||nowTime();
   const expRow=Number(b.expiredTotal||0)>0
     ?`<div style="display:flex;justify-content:space-between;font-size:12px"><span>Expired Value</span><span>Rs. ${Number(b.expiredTotal||0).toFixed(2)}</span></div>`
     :"";
@@ -1219,10 +1218,10 @@ function viewPastReceipt(bid){const b=state.driverBills.find(x=>x.id===bid);if(!
 async function finalizeAndPrintBill(){
   if(!lastReceipt)return;
   if(lastReceipt.payType==="CHEQUE")lastReceipt.chequeNo=chequeNoInput.value.trim()||lastReceipt.chequeNo||"N/A";
-  const exists=state.driverBills.some(x=>x.id===lastReceipt.id);
-  if(!exists){
-    lastReceipt.date=today();
-    lastReceipt.time=nowTime();
+  const saved=state.driverBills.find(x=>x.id===lastReceipt.id);
+  if(!saved){
+    if(!lastReceipt.date)lastReceipt.date=today();
+    if(!lastReceipt.time)lastReceipt.time=draftBillTime||nowTime();
     const remMap=getLorryRemainingMap(lastReceipt.lorry,lastReceipt.date);
     for(const it of normArr(lastReceipt.items)){
       const need=(Number(it.qty)||0)+(Number(it.freeQty)||0)+(Number(it.expQty)||0);
@@ -1233,6 +1232,8 @@ async function finalizeAndPrintBill(){
       }
     }
     state.driverBills.unshift(lastReceipt);
+  }else{
+    lastReceipt=saved;
   }
   renderReceipt(lastReceipt);
   await saveState();renderDrvDash();renderSummary();renderDrvProducts();window.print();
