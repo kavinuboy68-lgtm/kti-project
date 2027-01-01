@@ -65,6 +65,31 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 .receipt-thanks{margin-top:12px;padding-top:8px;border-top:1px dashed #cbd5e1;text-align:center;font-size:12px;font-weight:700;color:#0f172a;line-height:1.45}
 .tbl-wrap{overflow-x:auto}
 #lorryMapCanvas{height:330px;width:100%;border-radius:12px;border:1px solid var(--border);background:#0b1324;z-index:1}
+
+/* Route athule shop link color (change #ffffff here) */
+#drvScreenShops a.shop-link,
+#drvRouteShopsBody a.shop-link,
+a.shop-link{
+  color:#ffffff !important;
+  font-weight:700;
+  text-decoration:underline;
+}
+a.shop-link:hover{color:#38bdf8 !important}
+
+/* Driver mobile QR app mode: hide PC tabs, admin controls & non-driver sections */
+body.mobile-driver-mode #mainNavTabs,
+body.mobile-driver-mode #pcMobileAdminArea,
+body.mobile-driver-mode #btnExport,
+body.mobile-driver-mode #btnBackup,
+body.mobile-driver-mode #btnRestore,
+body.mobile-driver-mode #production,
+body.mobile-driver-mode #recipes,
+body.mobile-driver-mode #costs,
+body.mobile-driver-mode #lorry{display:none !important}
+body.mobile-driver-mode #mobile{display:block !important}
+body.mobile-driver-mode #mobileDriverArea{border:none;background:transparent;box-shadow:none;padding:0}
+body.mobile-driver-mode main{padding:12px}
+
 @media print{
   html,body{background:#fff !important;color:#000 !important;margin:0 !important;padding:0 !important}
   header,nav,main,.modal-backdrop{display:none !important}
@@ -87,7 +112,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 <header>
   <div class="brand">
     <div class="brand-logo" id="headerLogoBox" title="KTI FOOD PRODUCT">
-      <img id="customLogoImg" src="logo.png" alt="KTI FOOD PRODUCT Logo" onload="this.style.display='block'" onerror="this.remove()">
+      <img id="customLogoImg" src="kti-logo-new.jfif" alt="KTI FOOD PRODUCT Logo" onload="this.style.display='block'" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='logo.png';}else{this.remove();}">
     </div>
     <div class="brand-text">
       <h1 id="appHeaderTitle">KTI FOOD PRODUCT ERP</h1>
@@ -280,7 +305,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 
     <div id="mobileDriverArea" class="card" style="border-color:var(--accent)">
       <div class="row" style="justify-content:space-between">
-        <div class="row" style="margin:0"><button type="button" class="sm" onclick="drvBack()">← Back</button><h2 style="margin:0">Driver Mobile Portal</h2></div>
+        <div class="row" style="margin:0"><button type="button" class="sm" id="drvHeaderBackBtn" onclick="drvBack()">← Back</button><h2 style="margin:0">Driver Mobile Portal</h2></div>
         <div id="driverSessionBar" style="display:none" class="row"><strong id="loggedLorryBadge" style="color:var(--accent)"></strong><button type="button" class="danger sm" onclick="drvLogout()">Logout</button></div>
       </div>
 
@@ -304,7 +329,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
             <button type="button" class="sm" onclick="sendDriverGpsNow()">Share GPS</button>
             <label style="flex-direction:row;align-items:center;gap:6px">Date <input type="date" id="drvSummaryDate" data-auto-date="1" onchange="renderDrvDash()"></label>
           </div>
-          <button type="button" class="sm" onclick="drvBack()">← Back</button>
+          <button type="button" class="sm" id="drvDashBackBtn" onclick="drvBack()">← Back</button>
         </div>
         <div class="muted" id="drvGpsStatus" style="margin-bottom:8px"></div>
         <div class="grid-4" style="margin-bottom:10px">
@@ -499,7 +524,8 @@ const COMPANY_INFO={
 const DEFAULT_SMS_PHONE="0750693334";
 const DEFAULT_SMS_WEBHOOK="https://trigger.macrodroid.com/c7703089-3334-49b5-8805-422759d548db/kti_sms";
 const KEY="kti_erp_full_v18",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pass_v1",DEFAULT_PASS="801264077v",DEFAULT_FB="https://kti-erp-default-rtdb.asia-southeast1.firebasedatabase.app";
-const qp=new URLSearchParams(location.search),IS_MOB=!qp.has("pc")&&(qp.get("mode")==="mobile"||matchMedia("(max-width:768px)").matches);
+const qp=new URLSearchParams(location.search);
+const IS_MOB=!qp.has("pc")&&(qp.get("mode")==="mobile"||qp.get("app")==="driver"||matchMedia("(max-width:768px)").matches);
 const empty=()=>({firebaseUrl:DEFAULT_FB,smsPhone:DEFAULT_SMS_PHONE,smsWebhook:DEFAULT_SMS_WEBHOOK,lowStockAlerted:{},pendingSmsQueue:[],updatedAt:0,resetAt:0,lorryResets:{},companyDiscounts:{},lorryLocations:{},ingredients:[],products:[],recipes:{},productionHistory:{},productionLogs:[],calendarRemarks:{},driverRemarks:{},monthlyExpenses:{},lorries:[{name:"Lorry 1",password:"123"},{name:"Lorry 2",password:"123"}],lorryTargets:{},driverRoutes:[],driverShops:[],driverBills:[],loadLogs:[],returnLogs:[]});
 const normArr=v=>Array.isArray(v)?v:(v&&typeof v==="object"?Object.values(v):[]);
 let state,logged=null,activeRoute=null,activeShopId=null,restoreIngId=null,pendingCb=null,cancelCb=null,savingCloud=false,flushingSms=false,drvStack=[],selectedPayType="CASH",lastReceipt=null,draftBillTime="",gpsWatchId=null,leafletMap=null,leafletMarkers=[];
@@ -573,7 +599,7 @@ const mergeMap=(a={},b={})=>{const o={...(b||{})};for(const[k,v]of Object.entrie
 const mergeFlat=(a={},b={})=>({...(b||{}),...(a||{})});
 
 function companyHeaderHtml(logoId,metaLine){
-  return`<div class="receipt-head"><div class="receipt-logo" id="${logoId}"><img src="logo.png" alt="KTI FOOD PRODUCT" onload="this.style.display='block'" onerror="this.remove()"></div><div><strong style="font-size:15px">${esc(COMPANY_INFO.name)}</strong><div style="font-size:11px;color:#334155">${esc(COMPANY_INFO.address)}</div><div style="font-size:11px;color:#334155">Reg: ${esc(COMPANY_INFO.regNo)}</div><div style="font-size:11px;color:#334155">Telephone: ${esc(COMPANY_INFO.telephone)} · WhatsApp: ${esc(COMPANY_INFO.whatsapp)}</div><div style="font-size:11px;color:#475569">${esc(metaLine)}</div></div></div>`;
+  return`<div class="receipt-head"><div class="receipt-logo" id="${logoId}"><img src="kti-logo-new.jfif" alt="KTI FOOD PRODUCT" onload="this.style.display='block'" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='logo.png';}else{this.remove();}"></div><div><strong style="font-size:15px">${esc(COMPANY_INFO.name)}</strong><div style="font-size:11px;color:#334155">${esc(COMPANY_INFO.address)}</div><div style="font-size:11px;color:#334155">Reg: ${esc(COMPANY_INFO.regNo)}</div><div style="font-size:11px;color:#334155">Telephone: ${esc(COMPANY_INFO.telephone)} · WhatsApp: ${esc(COMPANY_INFO.whatsapp)}</div><div style="font-size:11px;color:#475569">${esc(metaLine)}</div></div></div>`;
 }
 
 function syncRealLifeDates(force=false){
@@ -605,7 +631,13 @@ function billAchievedValue(b){
 }
 
 function showMsg(t,ok=true){statusMsg.textContent=t;statusMsg.className="msg "+(ok?"ok":"err");clearTimeout(showMsg._t);showMsg._t=setTimeout(()=>statusMsg.className="msg",3200)}
-function switchTab(id){document.querySelectorAll("#mainNavTabs .tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id===id));renderAll();if(id==="mobile")setTimeout(()=>{leafletMap?.invalidateSize();renderLorryMap()},80)}
+function switchTab(id){
+  if(IS_MOB)id="mobile";
+  document.querySelectorAll("#mainNavTabs .tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
+  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id===id));
+  renderAll();
+  if(id==="mobile"&&!IS_MOB)setTimeout(()=>{leafletMap?.invalidateSize();renderLorryMap()},80);
+}
 mainNavTabs.addEventListener("click",e=>{const b=e.target.closest(".tab-btn");if(b)switchTab(b.dataset.tab)});
 
 function reqPass(desc,cb,onCancel=null){
@@ -697,8 +729,20 @@ function confirmResetSelectedLorry(){
   });
 }
 
-function getMobileUrl(){return(mobileUrlInput.value||localStorage.getItem(URL_KEY)||location.href.split("?")[0]).trim()}
-function saveUrls(){const m=getMobileUrl(),f=cleanFb(firebaseUrlInput.value)||DEFAULT_FB;localStorage.setItem(URL_KEY,m);firebaseUrlInput.value=f;state.firebaseUrl=f;saveState();updateQr();showMsg("URLs saved")}
+function ensureMobileParam(urlStr){
+  const base=(urlStr||(location.origin+location.pathname)).trim();
+  try{
+    const u=new URL(base,location.href);
+    u.searchParams.delete("pc");
+    if(!u.searchParams.get("mode"))u.searchParams.set("mode","mobile");
+    return u.toString();
+  }catch{
+    const clean=base.split("?")[0];
+    return clean+(clean.includes("?")?"&":"?")+"mode=mobile";
+  }
+}
+function getMobileUrl(){return ensureMobileParam(mobileUrlInput.value||localStorage.getItem(URL_KEY)||(location.origin+location.pathname+"?mode=mobile"))}
+function saveUrls(){const m=getMobileUrl(),f=cleanFb(firebaseUrlInput.value)||DEFAULT_FB;mobileUrlInput.value=m;localStorage.setItem(URL_KEY,m);firebaseUrlInput.value=f;state.firebaseUrl=f;saveState();updateQr();showMsg("URLs saved")}
 function openMobilePreview(){const u=getMobileUrl();if(!u)return showMsg("Enter Mobile URL first",false);window.open(u,"_blank","noopener")}
 function updateQr(){const u=getMobileUrl();mobileQrImg.src=u?"https://api.qrserver.com/v1/create-qr-code/?size=150x150&data="+encodeURIComponent(u):"";if(mobileLinkText)mobileLinkText.textContent=u?"Driver Link: "+u:""}
 function saveFb(){const f=cleanFb(firebaseUrlInput.value)||DEFAULT_FB;firebaseUrlInput.value=f;state.firebaseUrl=f;saveState();pullCloud(true)}
@@ -846,6 +890,7 @@ function startDriverGpsWatch(){if(!navigator.geolocation||!logged)return;stopDri
 function stopDriverGpsWatch(){if(gpsWatchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(gpsWatchId);gpsWatchId=null}}
 
 function renderLorryMap(){
+  if(IS_MOB)return;
   const box=document.getElementById("lorryMapCanvas"),sel=document.getElementById("pcMapLorrySel"),st=document.getElementById("pcMapStatusText");
   if(!box||!sel)return;
   if(typeof L==="undefined"){if(st)st.textContent="Map library offline — check internet.";return}
@@ -1198,13 +1243,26 @@ function exportCSV(){const a=document.createElement("a");a.href=URL.createObject
 function backupJSON(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));a.download=`kti_backup_${today()}.json`;a.click()}
 function restoreJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{state={...empty(),...JSON.parse(r.result)};normalizeState();saveState();renderAll();showMsg("Restored")}catch{showMsg("Invalid JSON",false)}};r.readAsText(f)}
 
+function applyMobileAppMode(){
+  if(!IS_MOB)return;
+  document.body.classList.add("mobile-driver-mode");
+  document.querySelectorAll("#mainNavTabs .tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab==="mobile"));
+  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id==="mobile"));
+  if(drvHeaderBackBtn)drvHeaderBackBtn.style.display="none";
+  if(drvDashBackBtn)drvDashBackBtn.style.display="none";
+  if(!logged)showDrvScreen("drvScreenLogin",false);
+}
+
 function renderAll(){
-  try{normalizeState();renderProdEntry();renderFullProds();renderProdPrices();renderDateSearch();renderProdLogs();renderRawStock();renderRecipeSelects();renderRecipeEditor();renderLowStockReminder();renderRemarks();renderDailyCost();renderExpenses();renderLorries();renderTargets();renderLorryLogs();renderSummary();renderLorryMap();if(logged)renderDrvDash()}catch(err){console.error(err)}
+  try{normalizeState();renderProdEntry();renderFullProds();renderProdPrices();renderDateSearch();renderProdLogs();renderRawStock();renderRecipeSelects();renderRecipeEditor();renderLowStockReminder();renderRemarks();renderDailyCost();renderExpenses();renderLorries();renderTargets();renderLorryLogs();renderSummary();renderLorryMap();if(logged)renderDrvDash();applyMobileAppMode()}catch(err){console.error(err)}
 }
 
 syncRealLifeDates(true);
 state.firebaseUrl=cleanFb(state.firebaseUrl)||DEFAULT_FB;
-firebaseUrlInput.value=state.firebaseUrl;mobileUrlInput.value=localStorage.getItem(URL_KEY)||(location.href.split("?")[0]+"?mode=mobile");
+firebaseUrlInput.value=state.firebaseUrl;
+const savedMobUrl=localStorage.getItem(URL_KEY);
+mobileUrlInput.value=ensureMobileParam(savedMobUrl||(location.origin+location.pathname+"?mode=mobile"));
+if(savedMobUrl&&savedMobUrl!==mobileUrlInput.value)localStorage.setItem(URL_KEY,mobileUrlInput.value);
 updateQr();renderAll();pullCloud(false);flushPendingSmsQueue();
 window.addEventListener("online",()=>{flushPendingSmsQueue();pullCloud(false)});
 setInterval(()=>{if(!document.hidden){if(syncRealLifeDates(false))renderAll();pullCloud(false);flushPendingSmsQueue()}},30000);
