@@ -45,6 +45,8 @@ th,td{border-bottom:1px solid rgba(51,65,85,.7);padding:7px 8px;text-align:left}
 th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .muted{color:var(--muted);font-size:12px}
+.shop-link{color:#f8fafc;text-decoration:none;font-weight:700}
+.shop-link:hover{color:#e2e8f0;text-decoration:underline}
 .msg{padding:10px 13px;border-radius:10px;margin-bottom:12px;font-size:13px;display:none}
 .msg.ok{display:block;background:rgba(34,197,94,.15);border:1px solid var(--ok)}
 .msg.err{display:block;background:rgba(239,68,68,.15);border:1px solid var(--danger)}
@@ -65,31 +67,6 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4p
 .receipt-thanks{margin-top:12px;padding-top:8px;border-top:1px dashed #cbd5e1;text-align:center;font-size:12px;font-weight:700;color:#0f172a;line-height:1.45}
 .tbl-wrap{overflow-x:auto}
 #lorryMapCanvas{height:330px;width:100%;border-radius:12px;border:1px solid var(--border);background:#0b1324;z-index:1}
-
-/* Route athule shop link color (change #ffffff here) */
-#drvScreenShops a.shop-link,
-#drvRouteShopsBody a.shop-link,
-a.shop-link{
-  color:#ffffff !important;
-  font-weight:700;
-  text-decoration:underline;
-}
-a.shop-link:hover{color:#38bdf8 !important}
-
-/* Driver mobile QR app mode: hide PC tabs, admin controls & non-driver sections */
-body.mobile-driver-mode #mainNavTabs,
-body.mobile-driver-mode #pcMobileAdminArea,
-body.mobile-driver-mode #btnExport,
-body.mobile-driver-mode #btnBackup,
-body.mobile-driver-mode #btnRestore,
-body.mobile-driver-mode #production,
-body.mobile-driver-mode #recipes,
-body.mobile-driver-mode #costs,
-body.mobile-driver-mode #lorry{display:none !important}
-body.mobile-driver-mode #mobile{display:block !important}
-body.mobile-driver-mode #mobileDriverArea{border:none;background:transparent;box-shadow:none;padding:0}
-body.mobile-driver-mode main{padding:12px}
-
 @media print{
   html,body{background:#fff !important;color:#000 !important;margin:0 !important;padding:0 !important}
   header,nav,main,.modal-backdrop{display:none !important}
@@ -112,7 +89,7 @@ body.mobile-driver-mode main{padding:12px}
 <header>
   <div class="brand">
     <div class="brand-logo" id="headerLogoBox" title="KTI FOOD PRODUCT">
-      <img id="customLogoImg" src="kti-logo-new.jfif" alt="KTI FOOD PRODUCT Logo" onload="this.style.display='block'" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='logo.png';}else{this.remove();}">
+      <img id="customLogoImg" src="logo.png" alt="KTI FOOD PRODUCT Logo" onload="this.style.display='block'" onerror="this.remove()">
     </div>
     <div class="brand-text">
       <h1 id="appHeaderTitle">KTI FOOD PRODUCT ERP</h1>
@@ -173,7 +150,9 @@ body.mobile-driver-mode main{padding:12px}
           <label>Low Limit <input id="newIngLimit" type="number" step="any" style="width:80px" placeholder="0"></label>
           <button type="button" class="primary" onclick="addOrTopUpIng()">Add / Update</button>
         </div>
-        <div class="tbl-wrap"><table><thead><tr><th>Ingredient</th><th>Unit</th><th class="num">Stock</th><th class="num">Price</th><th class="num">Limit</th><th>Action</th></tr></thead><tbody id="rawStockBody"></tbody></table></div>
+        <div class="tbl-wrap">
+          <table><thead><tr><th>Ingredient</th><th>Unit</th><th class="num">Stock</th><th class="num">Price</th><th class="num">Limit</th><th>Action</th></tr></thead><tbody id="rawStockBody"></tbody></table>
+        </div>
       </div>
       <div class="card">
         <h2>Products &amp; Prices</h2>
@@ -182,7 +161,9 @@ body.mobile-driver-mode main{padding:12px}
           <input id="newProdPrice" type="number" step="any" min="0" placeholder="Price (Rs.)" style="width:110px">
           <button type="button" class="primary" onclick="addProd()">Add Product</button>
         </div>
-        <div class="tbl-wrap" style="margin-bottom:10px"><table><thead><tr><th>Product</th><th class="num">Price (Rs.)</th><th>Action</th></tr></thead><tbody id="prodPricesBody"></tbody></table></div>
+        <div class="tbl-wrap" style="margin-bottom:10px">
+          <table><thead><tr><th>Product</th><th class="num">Price (Rs.)</th><th>Action</th></tr></thead><tbody id="prodPricesBody"></tbody></table>
+        </div>
         <hr style="border:0;border-top:1px solid var(--border);margin:12px 0">
         <h3>Recipe per 1 Unit</h3>
         <div class="row">
@@ -194,6 +175,7 @@ body.mobile-driver-mode main{padding:12px}
         <table><thead><tr><th>Ingredient</th><th class="num">Qty</th><th class="num">Cost</th><th>Action</th></tr></thead><tbody id="recipeBody"></tbody></table>
       </div>
     </div>
+
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <button type="button" class="warn" onclick="toggleLowStockPanel()">Low Stock Ingredient Reminder</button>
@@ -202,12 +184,18 @@ body.mobile-driver-mode main{padding:12px}
           <button type="button" class="success sm" onclick="saveAllLowStockLimits()">Save Limits</button>
         </div>
       </div>
+
       <div id="lowStockReminderBodyWrap" style="display:none;margin-top:10px">
         <div class="row">
           <label>SMS Phone <input id="smsAlertPhone" value="0750693334" style="width:140px" onchange="saveSmsPhoneProtected()"></label>
           <label style="flex:1;min-width:240px">MacroDroid Webhook URL <input id="smsWebhookUrl" value="https://trigger.macrodroid.com/c7703089-3334-49b5-8805-422759d548db/kti_sms" onchange="saveSmsWebhookProtected()"></label>
         </div>
-        <div class="tbl-wrap"><table><thead><tr><th>Ingredient</th><th class="num">Current Stock</th><th class="num">Limit</th></tr></thead><tbody id="lowStockLimitsBody"></tbody></table></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Ingredient</th><th class="num">Current Stock</th><th class="num">Limit</th></tr></thead>
+            <tbody id="lowStockLimitsBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </section>
@@ -305,7 +293,7 @@ body.mobile-driver-mode main{padding:12px}
 
     <div id="mobileDriverArea" class="card" style="border-color:var(--accent)">
       <div class="row" style="justify-content:space-between">
-        <div class="row" style="margin:0"><button type="button" class="sm" id="drvHeaderBackBtn" onclick="drvBack()">← Back</button><h2 style="margin:0">Driver Mobile Portal</h2></div>
+        <div class="row" style="margin:0"><button type="button" class="sm" onclick="drvBack()">← Back</button><h2 style="margin:0">Driver Mobile Portal</h2></div>
         <div id="driverSessionBar" style="display:none" class="row"><strong id="loggedLorryBadge" style="color:var(--accent)"></strong><button type="button" class="danger sm" onclick="drvLogout()">Logout</button></div>
       </div>
 
@@ -329,7 +317,7 @@ body.mobile-driver-mode main{padding:12px}
             <button type="button" class="sm" onclick="sendDriverGpsNow()">Share GPS</button>
             <label style="flex-direction:row;align-items:center;gap:6px">Date <input type="date" id="drvSummaryDate" data-auto-date="1" onchange="renderDrvDash()"></label>
           </div>
-          <button type="button" class="sm" id="drvDashBackBtn" onclick="drvBack()">← Back</button>
+          <button type="button" class="sm" onclick="drvBack()">← Back</button>
         </div>
         <div class="muted" id="drvGpsStatus" style="margin-bottom:8px"></div>
         <div class="grid-4" style="margin-bottom:10px">
@@ -350,25 +338,42 @@ body.mobile-driver-mode main{padding:12px}
       </div>
 
       <div id="drvScreenRemarks" style="display:none">
-        <div class="row" style="justify-content:space-between"><h3 style="margin:0">Mobile Calendar &amp; Daily Remarks (Separate)</h3><button type="button" class="sm" onclick="drvBack()">← Back</button></div>
-        <div class="row" style="margin-top:8px"><label>Date <input type="date" id="drvCalRemarkDate" data-auto-date="1" onchange="loadDrvRemark()"></label></div>
-        <div class="row"><textarea id="drvCalRemarkText" rows="2" style="width:100%" placeholder="Write mobile remark for selected date..."></textarea></div>
+        <div class="row" style="justify-content:space-between">
+          <h3 style="margin:0">Mobile Calendar &amp; Daily Remarks (Separate)</h3>
+          <button type="button" class="sm" onclick="drvBack()">← Back</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label>Date <input type="date" id="drvCalRemarkDate" data-auto-date="1" onchange="loadDrvRemark()"></label>
+        </div>
+        <div class="row">
+          <textarea id="drvCalRemarkText" rows="2" style="width:100%" placeholder="Write mobile remark for selected date..."></textarea>
+        </div>
         <button type="button" class="primary" onclick="saveDrvRemark()">Save Remark</button>
-        <div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>Date</th><th>Remark</th><th>Action</th></tr></thead><tbody id="drvCalRemarksListBody"></tbody></table></div>
+        <div class="tbl-wrap" style="margin-top:10px">
+          <table><thead><tr><th>Date</th><th>Remark</th><th>Action</th></tr></thead><tbody id="drvCalRemarksListBody"></tbody></table>
+        </div>
       </div>
 
       <div id="drvScreenProducts" style="display:none">
         <div class="row" style="justify-content:space-between">
           <div><h3 style="margin:0">Lorry Products Stock</h3><div class="muted">Loaded qty minus (billed + free + expired) on selected date</div></div>
-          <div class="row" style="margin:0"><label style="flex-direction:row;align-items:center;gap:6px">Date <input type="date" id="drvProdStockDate" data-auto-date="1" onchange="renderDrvProducts()"></label><button type="button" class="sm" onclick="drvBack()">← Back</button></div>
+          <div class="row" style="margin:0">
+            <label style="flex-direction:row;align-items:center;gap:6px">Date <input type="date" id="drvProdStockDate" data-auto-date="1" onchange="renderDrvProducts()"></label>
+            <button type="button" class="sm" onclick="drvBack()">← Back</button>
+          </div>
         </div>
-        <div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>Product</th><th class="num">Price</th><th class="num">Loaded</th><th class="num">Deducted</th><th class="num">Remaining</th></tr></thead><tbody id="drvProductsBody"></tbody></table></div>
+        <div class="tbl-wrap" style="margin-top:8px">
+          <table><thead><tr><th>Product</th><th class="num">Price</th><th class="num">Loaded</th><th class="num">Deducted</th><th class="num">Remaining</th></tr></thead><tbody id="drvProductsBody"></tbody></table>
+        </div>
       </div>
 
       <div id="drvScreenDaySummaries" style="display:none">
         <div class="row" style="justify-content:space-between">
           <h3 style="margin:0">Day Summaries</h3>
-          <div class="row" style="margin:0"><label style="flex-direction:row;align-items:center;gap:6px">Date <input type="date" id="drvDaySumDate" data-auto-date="1" onchange="renderDrvDaySummarySheet()"></label><button type="button" class="sm" onclick="drvBack()">← Back</button></div>
+          <div class="row" style="margin:0">
+            <label style="flex-direction:row;align-items:center;gap:6px">Date <input type="date" id="drvDaySumDate" data-auto-date="1" onchange="renderDrvDaySummarySheet()"></label>
+            <button type="button" class="sm" onclick="drvBack()">← Back</button>
+          </div>
         </div>
         <div id="drvDaySummarySheet" style="margin-top:10px"></div>
         <div class="row" style="justify-content:center;margin-top:12px">
@@ -380,7 +385,10 @@ body.mobile-driver-mode main{padding:12px}
       <div id="drvScreenMonthlySummary" style="display:none">
         <div class="row" style="justify-content:space-between">
           <h3 style="margin:0">Monthly Summary</h3>
-          <div class="row" style="margin:0"><label style="flex-direction:row;align-items:center;gap:6px">Month <input type="month" id="drvMonthSumInput" data-auto-month="1" onchange="renderDrvMonthlySummarySheet()"></label><button type="button" class="sm" onclick="drvBack()">← Back</button></div>
+          <div class="row" style="margin:0">
+            <label style="flex-direction:row;align-items:center;gap:6px">Month <input type="month" id="drvMonthSumInput" data-auto-month="1" onchange="renderDrvMonthlySummarySheet()"></label>
+            <button type="button" class="sm" onclick="drvBack()">← Back</button>
+          </div>
         </div>
         <div id="drvMonthlySummarySheet" style="margin-top:10px"></div>
         <div class="row" style="justify-content:center;margin-top:12px">
@@ -397,7 +405,12 @@ body.mobile-driver-mode main{padding:12px}
 
       <div id="drvScreenShops" style="display:none">
         <div class="row" style="justify-content:space-between"><h3 id="drvShopsTitle">Shops</h3><button type="button" class="sm" onclick="drvBack()">← Back</button></div>
-        <div class="row"><input id="shopNameInput" placeholder="Shop Name"><input id="shopAddrInput" placeholder="Address"><input id="shopPhoneInput" placeholder="Phone"><button type="button" class="primary" onclick="saveShopInRoute()">Save Shop</button></div>
+        <div class="row">
+          <input id="shopNameInput" placeholder="Shop Name">
+          <input id="shopAddrInput" placeholder="Address">
+          <input id="shopPhoneInput" placeholder="Phone">
+          <button type="button" class="primary" onclick="saveShopInRoute()">Save Shop</button>
+        </div>
         <div class="tbl-wrap"><table><thead><tr><th>Shop</th><th>Address</th><th>Phone</th><th>Action</th></tr></thead><tbody id="drvRouteShopsBody"></tbody></table></div>
       </div>
 
@@ -412,9 +425,15 @@ body.mobile-driver-mode main{padding:12px}
           <button type="button" class="sm" id="btnShopCredit" onclick="showShopSub('subCredit')"><span id="shopCreditDot" class="dot green"></span>Credit</button>
           <button type="button" class="success sm" onclick="openBilling()">Billing</button>
         </div>
-        <div id="subSummary" class="shop-sub"><div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Items</th><th class="num">Disc</th><th class="num">Exp</th><th class="num">Net</th><th>Type</th></tr></thead><tbody id="shopBillsHistoryBody"></tbody></table></div></div>
-        <div id="subInfo" class="shop-sub" style="display:none"><div class="row"><label style="flex:1">Address <input id="editShopAddr"></label><label>Phone <input id="editShopPhone"></label><button type="button" class="success sm" onclick="updateShopInfo()">Save Info</button></div></div>
-        <div id="subCredit" class="shop-sub" style="display:none"><div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Bill</th><th class="num">Balance</th><th>Pay &amp; Enter</th></tr></thead><tbody id="shopCreditBody"></tbody></table></div></div>
+        <div id="subSummary" class="shop-sub">
+          <div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Items</th><th class="num">Disc</th><th class="num">Exp</th><th class="num">Net</th><th>Type</th></tr></thead><tbody id="shopBillsHistoryBody"></tbody></table></div>
+        </div>
+        <div id="subInfo" class="shop-sub" style="display:none">
+          <div class="row"><label style="flex:1">Address <input id="editShopAddr"></label><label>Phone <input id="editShopPhone"></label><button type="button" class="success sm" onclick="updateShopInfo()">Save Info</button></div>
+        </div>
+        <div id="subCredit" class="shop-sub" style="display:none">
+          <div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Bill</th><th class="num">Balance</th><th>Pay &amp; Enter</th></tr></thead><tbody id="shopCreditBody"></tbody></table></div>
+        </div>
       </div>
 
       <div id="drvScreenBilling" style="display:none">
@@ -427,7 +446,12 @@ body.mobile-driver-mode main{padding:12px}
           <input id="catalogProdPrice" type="number" step="any" min="0" placeholder="Price" style="width:95px">
           <button type="button" class="primary sm" onclick="addCatalogProduct()">+ Add Product</button>
         </div>
-        <div class="tbl-wrap"><table><thead><tr><th>1. Product</th><th>2. Price</th><th>3. Qty</th><th>4. Free</th><th>5. Disc</th><th>6. Exp</th></tr></thead><tbody id="billingGridBody"></tbody></table></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>1. Product</th><th>2. Price</th><th>3. Qty</th><th>4. Free</th><th>5. Disc</th><th>6. Exp</th></tr></thead>
+            <tbody id="billingGridBody"></tbody>
+          </table>
+        </div>
         <div class="row" style="margin-top:12px;justify-content:space-between">
           <button type="button" class="danger" onclick="clearBillingInputs()">✕ Clear Bill</button>
           <button type="button" class="success" onclick="openPaymentScreen()">✓ Proceed to Payment</button>
@@ -524,8 +548,7 @@ const COMPANY_INFO={
 const DEFAULT_SMS_PHONE="0750693334";
 const DEFAULT_SMS_WEBHOOK="https://trigger.macrodroid.com/c7703089-3334-49b5-8805-422759d548db/kti_sms";
 const KEY="kti_erp_full_v18",URL_KEY="kti_mobile_url_v1",PASS_KEY="kti_master_pass_v1",DEFAULT_PASS="801264077v",DEFAULT_FB="https://kti-erp-default-rtdb.asia-southeast1.firebasedatabase.app";
-const qp=new URLSearchParams(location.search);
-const IS_MOB=!qp.has("pc")&&(qp.get("mode")==="mobile"||qp.get("app")==="driver"||matchMedia("(max-width:768px)").matches);
+const qp=new URLSearchParams(location.search),IS_MOB=!qp.has("pc")&&(qp.get("mode")==="mobile"||matchMedia("(max-width:768px)").matches);
 const empty=()=>({firebaseUrl:DEFAULT_FB,smsPhone:DEFAULT_SMS_PHONE,smsWebhook:DEFAULT_SMS_WEBHOOK,lowStockAlerted:{},pendingSmsQueue:[],updatedAt:0,resetAt:0,lorryResets:{},companyDiscounts:{},lorryLocations:{},ingredients:[],products:[],recipes:{},productionHistory:{},productionLogs:[],calendarRemarks:{},driverRemarks:{},monthlyExpenses:{},lorries:[{name:"Lorry 1",password:"123"},{name:"Lorry 2",password:"123"}],lorryTargets:{},driverRoutes:[],driverShops:[],driverBills:[],loadLogs:[],returnLogs:[]});
 const normArr=v=>Array.isArray(v)?v:(v&&typeof v==="object"?Object.values(v):[]);
 let state,logged=null,activeRoute=null,activeShopId=null,restoreIngId=null,pendingCb=null,cancelCb=null,savingCloud=false,flushingSms=false,drvStack=[],selectedPayType="CASH",lastReceipt=null,draftBillTime="",gpsWatchId=null,leafletMap=null,leafletMarkers=[];
@@ -599,7 +622,7 @@ const mergeMap=(a={},b={})=>{const o={...(b||{})};for(const[k,v]of Object.entrie
 const mergeFlat=(a={},b={})=>({...(b||{}),...(a||{})});
 
 function companyHeaderHtml(logoId,metaLine){
-  return`<div class="receipt-head"><div class="receipt-logo" id="${logoId}"><img src="kti-logo-new.jfif" alt="KTI FOOD PRODUCT" onload="this.style.display='block'" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='logo.png';}else{this.remove();}"></div><div><strong style="font-size:15px">${esc(COMPANY_INFO.name)}</strong><div style="font-size:11px;color:#334155">${esc(COMPANY_INFO.address)}</div><div style="font-size:11px;color:#334155">Reg: ${esc(COMPANY_INFO.regNo)}</div><div style="font-size:11px;color:#334155">Telephone: ${esc(COMPANY_INFO.telephone)} · WhatsApp: ${esc(COMPANY_INFO.whatsapp)}</div><div style="font-size:11px;color:#475569">${esc(metaLine)}</div></div></div>`;
+  return`<div class="receipt-head"><div class="receipt-logo" id="${logoId}"><img src="logo.png" alt="KTI FOOD PRODUCT" onload="this.style.display='block'" onerror="this.remove()"></div><div><strong style="font-size:15px">${esc(COMPANY_INFO.name)}</strong><div style="font-size:11px;color:#334155">${esc(COMPANY_INFO.address)}</div><div style="font-size:11px;color:#334155">Reg: ${esc(COMPANY_INFO.regNo)}</div><div style="font-size:11px;color:#334155">Telephone: ${esc(COMPANY_INFO.telephone)} · WhatsApp: ${esc(COMPANY_INFO.whatsapp)}</div><div style="font-size:11px;color:#475569">${esc(metaLine)}</div></div></div>`;
 }
 
 function syncRealLifeDates(force=false){
@@ -631,17 +654,16 @@ function billAchievedValue(b){
 }
 
 function showMsg(t,ok=true){statusMsg.textContent=t;statusMsg.className="msg "+(ok?"ok":"err");clearTimeout(showMsg._t);showMsg._t=setTimeout(()=>statusMsg.className="msg",3200)}
-function switchTab(id){
-  if(IS_MOB)id="mobile";
-  document.querySelectorAll("#mainNavTabs .tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
-  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id===id));
-  renderAll();
-  if(id==="mobile"&&!IS_MOB)setTimeout(()=>{leafletMap?.invalidateSize();renderLorryMap()},80);
-}
+function switchTab(id){document.querySelectorAll("#mainNavTabs .tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id===id));renderAll();if(id==="mobile")setTimeout(()=>{leafletMap?.invalidateSize();renderLorryMap()},120)}
 mainNavTabs.addEventListener("click",e=>{const b=e.target.closest(".tab-btn");if(b)switchTab(b.dataset.tab)});
 
 function reqPass(desc,cb,onCancel=null){
-  pendingCb=cb;cancelCb=onCancel;pinModalDesc.textContent=desc;pinUserInput.value="";pinModalBackdrop.classList.add("open");pinUserInput.focus();
+  pendingCb=cb;
+  cancelCb=onCancel;
+  pinModalDesc.textContent=desc;
+  pinUserInput.value="";
+  pinModalBackdrop.classList.add("open");
+  pinUserInput.focus();
 }
 function closePinModal(){
   pinModalBackdrop.classList.remove("open");
@@ -650,7 +672,8 @@ function closePinModal(){
 }
 function verifyPin(){
   if(pinUserInput.value.trim()!==getMasterPass())return showMsg("Wrong password",false);
-  pinModalBackdrop.classList.remove("open");cancelCb=null;
+  pinModalBackdrop.classList.remove("open");
+  cancelCb=null;
   if(pendingCb){const fn=pendingCb;pendingCb=null;fn()}
 }
 
@@ -658,7 +681,9 @@ function changeMasterPass(){
   if(oldMasterPass.value.trim()!==getMasterPass())return showMsg("Old password is wrong",false);
   const np=newMasterPass.value.trim();
   if(np.length<4)return showMsg("New password must be at least 4 chars",false);
-  localStorage.setItem(PASS_KEY,np);oldMasterPass.value=newMasterPass.value="";showMsg("Master password updated");
+  localStorage.setItem(PASS_KEY,np);
+  oldMasterPass.value=newMasterPass.value="";
+  showMsg("Master password updated");
 }
 
 function loadCompanyDiscInput(){
@@ -674,7 +699,8 @@ function saveCompanyDiscPct(){
   if(!l)return;
   reqPass(`Enter password to set Company Discount ${pct}% for ${l} (${m})`,()=>{
     state.companyDiscounts[`${l}__${m}`]=pct;
-    saveState();renderAll();showMsg(`Company Discount set to ${pct}% for ${l} (${m})`);
+    saveState();renderAll();
+    showMsg(`Company Discount set to ${pct}% for ${l} (${m})`);
   });
 }
 
@@ -684,19 +710,23 @@ async function pushCloudDirect(payload){
   savingCloud=true;
   try{
     const r=await fetch(fb+"/kti_erp.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-    syncBadge.textContent=r.ok?"Firebase Synced":"Sync Failed";return r.ok;
+    syncBadge.textContent=r.ok?"Firebase Synced":"Sync Failed";
+    return r.ok;
   }catch{syncBadge.textContent="Offline";return false}
   finally{savingCloud=false}
 }
 
 function resetAllData(){
-  reqPass("Enter password to ERASE ALL data (products, ingredients, lorries, bills)",()=>{
+  reqPass("Enter password to ERASE ALL data (products, ingredients, lorries, bills)",async()=>{
     const fb=cleanFb(state.firebaseUrl)||DEFAULT_FB;
     const now=Date.now();
-    const fresh=empty();fresh.firebaseUrl=fb;fresh.resetAt=now;fresh.updatedAt=now;
-    state=fresh;logged=null;drvStack=[];localStorage.setItem(KEY,JSON.stringify(state));
-    renderAll();showDrvScreen("drvScreenLogin",false);showMsg("All data reset (syncing...)");
-    pushCloudDirect(state);
+    const fresh=empty();
+    fresh.firebaseUrl=fb;fresh.resetAt=now;fresh.updatedAt=now;
+    state=fresh;logged=null;drvStack=[];
+    localStorage.setItem(KEY,JSON.stringify(state));
+    const ok=await pushCloudDirect(state);
+    renderAll();showDrvScreen("drvScreenLogin",false);
+    showMsg(ok?"All data reset & synced to phone":"All data reset locally");
   });
 }
 
@@ -712,51 +742,43 @@ function clearSingleLorryData(lorryName){
   state.driverBills=state.driverBills.filter(b=>b.lorry!==lorryName);
   state.loadLogs=state.loadLogs.filter(r=>r.lorry!==lorryName);
   state.returnLogs=state.returnLogs.filter(r=>r.lorry!==lorryName);
-  delete state.driverRemarks[lorryName];delete state.lorryLocations[lorryName];
+  delete state.driverRemarks[lorryName];
+  delete state.lorryLocations[lorryName];
   Object.keys(state.lorryTargets||{}).forEach(k=>{if(k.startsWith(lorryName+"__"))delete state.lorryTargets[k]});
   Object.keys(state.companyDiscounts||{}).forEach(k=>{if(k.startsWith(lorryName+"__"))delete state.companyDiscounts[k]});
 }
 
 function confirmResetSelectedLorry(){
-  const lorryName=resetLorrySelect.value;if(!lorryName)return;
+  const lorryName=resetLorrySelect.value;
+  if(!lorryName)return;
   resetLorryModalBackdrop.classList.remove("open");
-  reqPass(`Enter password to ERASE data for ${lorryName} only`,()=>{
-    const now=Date.now();clearSingleLorryData(lorryName);
-    state.lorryResets[lorryName]=now;state.updatedAt=now;
+  reqPass(`Enter password to ERASE data for ${lorryName} only`,async()=>{
+    const now=Date.now();
+    clearSingleLorryData(lorryName);
+    state.lorryResets[lorryName]=now;
+    state.updatedAt=now;
     localStorage.setItem(KEY,JSON.stringify(state));
+    const ok=await pushCloudDirect(state);
     if(logged===lorryName)drvLogout();
-    renderAll();showMsg(`${lorryName} data reset (syncing...)`);pushCloudDirect(state);
+    renderAll();
+    showMsg(ok?`${lorryName} data reset & synced`:`${lorryName} data reset locally`);
   });
 }
 
-function ensureMobileParam(urlStr){
-  const base=(urlStr||(location.origin+location.pathname)).trim();
-  try{
-    const u=new URL(base,location.href);
-    u.searchParams.delete("pc");
-    if(!u.searchParams.get("mode"))u.searchParams.set("mode","mobile");
-    return u.toString();
-  }catch{
-    const clean=base.split("?")[0];
-    return clean+(clean.includes("?")?"&":"?")+"mode=mobile";
-  }
-}
-function getMobileUrl(){return ensureMobileParam(mobileUrlInput.value||localStorage.getItem(URL_KEY)||(location.origin+location.pathname+"?mode=mobile"))}
-function saveUrls(){const m=getMobileUrl(),f=cleanFb(firebaseUrlInput.value)||DEFAULT_FB;mobileUrlInput.value=m;localStorage.setItem(URL_KEY,m);firebaseUrlInput.value=f;state.firebaseUrl=f;saveState();updateQr();showMsg("URLs saved")}
+function getMobileUrl(){return(mobileUrlInput.value||localStorage.getItem(URL_KEY)||location.href.split("?")[0]).trim()}
+function saveUrls(){const m=getMobileUrl(),f=cleanFb(firebaseUrlInput.value)||DEFAULT_FB;localStorage.setItem(URL_KEY,m);firebaseUrlInput.value=f;state.firebaseUrl=f;saveState();updateQr();showMsg("URLs saved")}
 function openMobilePreview(){const u=getMobileUrl();if(!u)return showMsg("Enter Mobile URL first",false);window.open(u,"_blank","noopener")}
 function updateQr(){const u=getMobileUrl();mobileQrImg.src=u?"https://api.qrserver.com/v1/create-qr-code/?size=150x150&data="+encodeURIComponent(u):"";if(mobileLinkText)mobileLinkText.textContent=u?"Driver Link: "+u:""}
 function saveFb(){const f=cleanFb(firebaseUrlInput.value)||DEFAULT_FB;firebaseUrlInput.value=f;state.firebaseUrl=f;saveState();pullCloud(true)}
 
-function saveState(){
+async function saveState(){
   normalizeState();state.updatedAt=Date.now();
   const j=JSON.stringify(state);localStorage.setItem(KEY,j);
   const fb=cleanFb(state.firebaseUrl)||DEFAULT_FB;
-  if(!fb.startsWith("https://")){syncBadge.textContent="Local Mode";return Promise.resolve(false)}
-  syncBadge.textContent="Syncing...";savingCloud=true;
-  return fetch(fb+"/kti_erp.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:j})
-    .then(r=>{syncBadge.textContent=r.ok?"Firebase Synced":"Sync Failed";return r.ok})
-    .catch(()=>{syncBadge.textContent="Offline";return false})
-    .finally(()=>{savingCloud=false});
+  if(!fb.startsWith("https://"))return syncBadge.textContent="Local Mode";
+  savingCloud=true;
+  try{const r=await fetch(fb+"/kti_erp.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:j});syncBadge.textContent=r.ok?"Firebase Synced":"Sync Failed"}
+  catch{syncBadge.textContent="Offline"}finally{savingCloud=false}
 }
 
 async function pullCloud(manual=false){
@@ -765,7 +787,8 @@ async function pullCloud(manual=false){
   if(!fb.startsWith("https://"))return;
   try{
     const r=await fetch(fb+"/kti_erp.json",{cache:"no-store"});if(!r.ok){syncBadge.textContent="Sync Failed";return}
-    const c=await r.json();if(!c||typeof c!=="object"){if(manual)saveState();return}
+    const c=await r.json();if(!c||typeof c!=="object"){if(manual)await saveState();return}
+
     const cReset=Number(c.resetAt)||0,lReset=Number(state.resetAt)||0;
     if(cReset>lReset){
       state={...empty(),...c,firebaseUrl:fb,resetAt:cReset,updatedAt:cReset};
@@ -773,63 +796,125 @@ async function pullCloud(manual=false){
       logged=null;drvStack=[];renderAll();showDrvScreen("drvScreenLogin",false);
       syncBadge.textContent="Firebase Synced";if(manual)showMsg("Synced reset from PC");return;
     }
+
     const localNewer=!IS_MOB&&(state.updatedAt||0)>(c.updatedAt||0)+3000;
     const cLorries=normArr(c.lorries);
     const mergedLoc={...(state.lorryLocations||{}),...(c.lorryLocations||{})};
-    for(const[k,v]of Object.entries(state.lorryLocations||{})){if((v?.updatedAt||0)>(mergedLoc[k]?.updatedAt||0))mergedLoc[k]=v}
+    for(const[k,v]of Object.entries(state.lorryLocations||{})){
+      if((v?.updatedAt||0)>(mergedLoc[k]?.updatedAt||0))mergedLoc[k]=v;
+    }
     const mergedResets={...(c.lorryResets||{}),...(state.lorryResets||{})};
-    for(const[k,v]of Object.entries(state.lorryResets||{})){if((Number(v)||0)>(Number(mergedResets[k])||0))mergedResets[k]=Number(v)||0}
-    const qMap=new Map();[...normArr(c.pendingSmsQueue),...normArr(state.pendingSmsQueue)].forEach(q=>{if(q?.key)qMap.set(q.key,q)});
+    for(const[k,v]of Object.entries(state.lorryResets||{})){
+      if((Number(v)||0)>(Number(mergedResets[k])||0))mergedResets[k]=Number(v)||0;
+    }
+
+    const qMap=new Map();
+    [...normArr(c.pendingSmsQueue),...normArr(state.pendingSmsQueue)].forEach(q=>{if(q?.key)qMap.set(q.key,q)});
     const mergedAlerted=mergeFlat(state.lowStockAlerted,c.lowStockAlerted);
-    for(const k of qMap.keys()){if(k.startsWith("low_")&&mergedAlerted[k.slice(4)])qMap.delete(k)}
+    for(const k of qMap.keys()){
+      if(k.startsWith("low_")&&mergedAlerted[k.slice(4)])qMap.delete(k);
+    }
+
     state={...empty(),...c,firebaseUrl:fb,
       smsPhone:localNewer?(state.smsPhone||c.smsPhone||DEFAULT_SMS_PHONE):(c.smsPhone||state.smsPhone||DEFAULT_SMS_PHONE),
       smsWebhook:localNewer?(state.smsWebhook||c.smsWebhook||DEFAULT_SMS_WEBHOOK):(c.smsWebhook||state.smsWebhook||DEFAULT_SMS_WEBHOOK),
-      lowStockAlerted:mergedAlerted,pendingSmsQueue:[...qMap.values()],
-      resetAt:Math.max(lReset,cReset),lorryResets:mergedResets,updatedAt:Math.max(state.updatedAt||0,c.updatedAt||0),
-      lorries:cLorries.length?cLorries:state.lorries,lorryLocations:mergedLoc,
+      lowStockAlerted:mergedAlerted,
+      pendingSmsQueue:[...qMap.values()],
+      resetAt:Math.max(lReset,cReset),
+      lorryResets:mergedResets,
+      updatedAt:Math.max(state.updatedAt||0,c.updatedAt||0),
+      lorries:cLorries.length?cLorries:state.lorries,
+      lorryLocations:mergedLoc,
       driverRemarks:mergeMap(state.driverRemarks,c.driverRemarks),
       companyDiscounts:localNewer?mergeFlat(state.companyDiscounts,c.companyDiscounts):mergeFlat(c.companyDiscounts,state.companyDiscounts),
       lorryTargets:localNewer?mergeMap(state.lorryTargets,c.lorryTargets):mergeMap(c.lorryTargets,state.lorryTargets),
-      driverRoutes:mergeId(state.driverRoutes,c.driverRoutes),driverBills:mergeId(state.driverBills,c.driverBills),
-      driverShops:mergeId(state.driverShops,c.driverShops),productionLogs:mergeId(state.productionLogs,c.productionLogs),
-      loadLogs:mergeId(state.loadLogs,c.loadLogs),returnLogs:mergeId(state.returnLogs,c.returnLogs),
+      driverRoutes:mergeId(state.driverRoutes,c.driverRoutes),
+      driverBills:mergeId(state.driverBills,c.driverBills),
+      driverShops:mergeId(state.driverShops,c.driverShops),
+      productionLogs:mergeId(state.productionLogs,c.productionLogs),
+      loadLogs:mergeId(state.loadLogs,c.loadLogs),
+      returnLogs:mergeId(state.returnLogs,c.returnLogs),
       products:localNewer?mergeId(state.products,c.products):mergeId(c.products,state.products),
       ingredients:localNewer?mergeId(state.ingredients,c.ingredients):mergeId(c.ingredients,state.ingredients),
       recipes:localNewer?mergeMap(state.recipes,c.recipes):mergeMap(c.recipes,state.recipes)};
-    for(const[lorryName,ts]of Object.entries(mergedResets)){if((Number(ts)||0)>0){clearSingleLorryData(lorryName);if(logged===lorryName)drvLogout()}}
+
+    for(const[lorryName,ts]of Object.entries(mergedResets)){
+      if((Number(ts)||0)>0){
+        clearSingleLorryData(lorryName);
+        if(logged===lorryName)drvLogout();
+      }
+    }
+
     normalizeState();localStorage.setItem(KEY,JSON.stringify(state));renderAll();
-    if(logged)renderDrvDash();syncBadge.textContent="Firebase Synced";if(manual)showMsg("Synced with Firebase");
+    if(logged)renderDrvDash();
+    syncBadge.textContent="Firebase Synced";if(manual)showMsg("Synced with Firebase");
     flushPendingSmsQueue();
   }catch{syncBadge.textContent="Offline"}
 }
 
-function toggleLowStockPanel(){lowStockReminderBodyWrap.style.display=lowStockReminderBodyWrap.style.display==="none"?"block":"none"}
+// Low Stock Silent Auto SMS (MacroDroid) with Offline Queue & Password Protection
+function toggleLowStockPanel(){
+  lowStockReminderBodyWrap.style.display=lowStockReminderBodyWrap.style.display==="none"?"block":"none";
+}
 function saveSmsPhoneProtected(){
-  const newPhone=(smsAlertPhone.value||"").trim()||DEFAULT_SMS_PHONE,oldPhone=state.smsPhone||DEFAULT_SMS_PHONE;
+  const newPhone=(smsAlertPhone.value||"").trim()||DEFAULT_SMS_PHONE;
+  const oldPhone=state.smsPhone||DEFAULT_SMS_PHONE;
   if(newPhone===oldPhone)return;
-  reqPass(`Enter password to change SMS Phone to ${newPhone}`,()=>{state.smsPhone=newPhone;saveState();showMsg("SMS phone updated")},()=>{smsAlertPhone.value=oldPhone});
+  reqPass(
+    `Enter password to change SMS Phone to ${newPhone}`,
+    ()=>{
+      state.smsPhone=newPhone;
+      saveState();
+      showMsg("SMS phone updated");
+    },
+    ()=>{
+      smsAlertPhone.value=oldPhone;
+    }
+  );
 }
 function saveSmsWebhookProtected(){
-  const newUrl=(smsWebhookUrl.value||"").trim()||DEFAULT_SMS_WEBHOOK,oldUrl=state.smsWebhook||DEFAULT_SMS_WEBHOOK;
+  const newUrl=(smsWebhookUrl.value||"").trim()||DEFAULT_SMS_WEBHOOK;
+  const oldUrl=state.smsWebhook||DEFAULT_SMS_WEBHOOK;
   if(newUrl===oldUrl)return;
-  reqPass("Enter password to change MacroDroid Webhook URL",()=>{state.smsWebhook=newUrl;saveState();showMsg("MacroDroid Webhook URL updated")},()=>{smsWebhookUrl.value=oldUrl});
+  reqPass(
+    "Enter password to change MacroDroid Webhook URL",
+    ()=>{
+      state.smsWebhook=newUrl;
+      saveState();
+      showMsg("MacroDroid Webhook URL updated");
+    },
+    ()=>{
+      smsWebhookUrl.value=oldUrl;
+    }
+  );
 }
 function saveAllLowStockLimits(){
   const inputs=[...lowStockLimitsBody.querySelectorAll("input[data-iid]")];
-  reqPass("Enter password to save Low Stock Limits",()=>{
-    inputs.forEach(inp=>{const ing=state.ingredients.find(i=>i.id===inp.dataset.iid);if(ing)ing.lowLimit=Math.max(0,Number(inp.value)||0)});
-    saveState();checkLowStockAlerts();renderAll();showMsg("Limits saved");
+  reqPass("Enter password to save Low Stock Limits",async()=>{
+    inputs.forEach(inp=>{
+      const ing=state.ingredients.find(i=>i.id===inp.dataset.iid);
+      if(ing)ing.lowLimit=Math.max(0,Number(inp.value)||0);
+    });
+    await saveState();
+    await checkLowStockAlerts();
+    renderAll();
+    showMsg("Limits saved");
   });
 }
 async function dispatchSmsText(text,queueKey=null){
-  const webhook=(state.smsWebhook||DEFAULT_SMS_WEBHOOK).trim();if(!webhook)return false;
+  const webhook=(state.smsWebhook||DEFAULT_SMS_WEBHOOK).trim();
+  if(!webhook)return false;
   const url=`${webhook}${webhook.includes("?")?"&":"?"}msg=${encodeURIComponent(text)}`;
-  try{await fetch(url,{method:"GET",mode:"no-cors"});return true}
-  catch{
+  try{
+    await fetch(url,{method:"GET",mode:"no-cors"});
+    return true;
+  }catch{
     if(queueKey){
       state.pendingSmsQueue=normArr(state.pendingSmsQueue);
-      if(!state.pendingSmsQueue.some(q=>q.key===queueKey)){state.pendingSmsQueue.push({key:queueKey,text,createdAt:Date.now()});localStorage.setItem(KEY,JSON.stringify(state))}
+      if(!state.pendingSmsQueue.some(q=>q.key===queueKey)){
+        state.pendingSmsQueue.push({key:queueKey,text,createdAt:Date.now()});
+        localStorage.setItem(KEY,JSON.stringify(state));
+      }
     }
     return false;
   }
@@ -837,79 +922,143 @@ async function dispatchSmsText(text,queueKey=null){
 async function sendSmsAlert(ing){
   const text=`KTI ERP APP: LOW STOCK - ${ing.name} (${ing.stock} ${ing.unit||""} left, Limit: ${ing.lowLimit})`;
   const ok=await dispatchSmsText(text,"low_"+ing.id);
-  if(ok){state.lowStockAlerted[ing.id]=true;state.pendingSmsQueue=normArr(state.pendingSmsQueue).filter(q=>q.key!=="low_"+ing.id)}
+  if(ok){
+    state.lowStockAlerted[ing.id]=true;
+    state.pendingSmsQueue=normArr(state.pendingSmsQueue).filter(q=>q.key!=="low_"+ing.id);
+  }
 }
 async function flushPendingSmsQueue(){
   if(flushingSms||!navigator.onLine||!normArr(state.pendingSmsQueue).length)return;
   flushingSms=true;
   try{
-    const remaining=[];let sentAny=false;
+    const remaining=[];
+    let sentAny=false;
     for(const item of normArr(state.pendingSmsQueue)){
-      if(item.key?.startsWith("low_")&&state.lowStockAlerted[item.key.slice(4)]){sentAny=true;continue}
+      if(item.key?.startsWith("low_")&&state.lowStockAlerted[item.key.slice(4)]){
+        sentAny=true;
+        continue;
+      }
       const ok=await dispatchSmsText(item.text,null);
-      if(ok){sentAny=true;if(item.key?.startsWith("low_"))state.lowStockAlerted[item.key.slice(4)]=true}
-      else remaining.push(item);
+      if(ok){
+        sentAny=true;
+        if(item.key?.startsWith("low_")){
+          state.lowStockAlerted[item.key.slice(4)]=true;
+        }
+      }else{
+        remaining.push(item);
+      }
     }
     state.pendingSmsQueue=remaining;
-    if(sentAny){localStorage.setItem(KEY,JSON.stringify(state));renderLowStockReminder();saveState()}
-  }finally{flushingSms=false}
+    if(sentAny){
+      localStorage.setItem(KEY,JSON.stringify(state));
+      renderLowStockReminder();
+      saveState();
+    }
+  }finally{
+    flushingSms=false;
+  }
 }
 async function checkLowStockAlerts(){
   let changed=false;
   for(const ing of state.ingredients){
-    const lim=Number(ing.lowLimit)||0;if(lim<=0)continue;
-    if(Number(ing.stock)<=lim){if(!state.lowStockAlerted[ing.id]){await sendSmsAlert(ing);changed=true}}
-    else if(state.lowStockAlerted[ing.id]||normArr(state.pendingSmsQueue).some(q=>q.key==="low_"+ing.id)){
-      delete state.lowStockAlerted[ing.id];state.pendingSmsQueue=normArr(state.pendingSmsQueue).filter(q=>q.key!=="low_"+ing.id);changed=true;
+    const lim=Number(ing.lowLimit)||0;
+    if(lim<=0)continue;
+    if(Number(ing.stock)<=lim){
+      if(!state.lowStockAlerted[ing.id]){
+        await sendSmsAlert(ing);
+        changed=true;
+      }
+    }else if(state.lowStockAlerted[ing.id]||normArr(state.pendingSmsQueue).some(q=>q.key==="low_"+ing.id)){
+      delete state.lowStockAlerted[ing.id];
+      state.pendingSmsQueue=normArr(state.pendingSmsQueue).filter(q=>q.key!=="low_"+ing.id);
+      changed=true;
     }
   }
-  if(changed){localStorage.setItem(KEY,JSON.stringify(state));saveState()}
+  if(changed){
+    localStorage.setItem(KEY,JSON.stringify(state));
+    saveState();
+  }
 }
 function renderLowStockReminder(){
   if(!lowStockLimitsBody)return;
-  smsAlertPhone.value=state.smsPhone||DEFAULT_SMS_PHONE;smsWebhookUrl.value=state.smsWebhook||DEFAULT_SMS_WEBHOOK;
+  smsAlertPhone.value=state.smsPhone||DEFAULT_SMS_PHONE;
+  smsWebhookUrl.value=state.smsWebhook||DEFAULT_SMS_WEBHOOK;
   const qLen=normArr(state.pendingSmsQueue).length;
   if(pendingSmsBadge)pendingSmsBadge.textContent=qLen?`Queued SMS: ${qLen} (will auto-send when online)`:"";
-  lowStockLimitsBody.innerHTML=state.ingredients.map(i=>`<tr><td><strong>${esc(i.name)}</strong></td><td class="num">${i.stock} ${esc(i.unit||"")}</td><td class="num"><input type="number" step="any" min="0" style="width:90px" data-iid="${i.id}" value="${Number(i.lowLimit)||0}"></td></tr>`).join("")||`<tr><td colspan="3" class="muted">No ingredients added yet</td></tr>`;
+  lowStockLimitsBody.innerHTML=state.ingredients.map(i=>`
+    <tr>
+      <td><strong>${esc(i.name)}</strong></td>
+      <td class="num">${i.stock} ${esc(i.unit||"")}</td>
+      <td class="num"><input type="number" step="any" min="0" style="width:90px" data-iid="${i.id}" value="${Number(i.lowLimit)||0}"></td>
+    </tr>
+  `).join("")||`<tr><td colspan="3" class="muted">No ingredients added yet</td></tr>`;
 }
 
-function pushDriverCoords(lat,lng,acc){
+// GPS Tracking
+async function pushDriverCoords(lat,lng,acc){
   if(!logged)return;
   const loc={lat:+lat.toFixed(6),lng:+lng.toFixed(6),acc:Math.round(acc||0),updatedAt:Date.now(),timeStr:new Date().toLocaleTimeString()};
-  state.lorryLocations[logged]=loc;localStorage.setItem(KEY,JSON.stringify(state));
+  state.lorryLocations[logged]=loc;
+  localStorage.setItem(KEY,JSON.stringify(state));
   if(drvGpsStatus)drvGpsStatus.textContent=`GPS Active (${loc.lat}, ${loc.lng}) · ${loc.timeStr}`;
   const fb=cleanFb(state.firebaseUrl)||DEFAULT_FB;
-  if(fb.startsWith("https://"))fetch(`${fb}/kti_erp/lorryLocations/${encodeURIComponent(logged)}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(loc)}).catch(()=>{});
+  if(fb.startsWith("https://")){
+    try{await fetch(`${fb}/kti_erp/lorryLocations/${encodeURIComponent(logged)}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(loc)})}catch{}
+  }
 }
 function sendDriverGpsNow(){
   if(!navigator.geolocation)return showMsg("GPS not supported on this device",false);
   if(drvGpsStatus)drvGpsStatus.textContent="Getting GPS location...";
-  navigator.geolocation.getCurrentPosition(p=>{pushDriverCoords(p.coords.latitude,p.coords.longitude,p.coords.accuracy);showMsg("GPS location shared")},e=>showMsg("GPS error: "+e.message,false),{enableHighAccuracy:true,timeout:12000});
+  navigator.geolocation.getCurrentPosition(
+    p=>{pushDriverCoords(p.coords.latitude,p.coords.longitude,p.coords.accuracy);showMsg("GPS location shared")},
+    e=>showMsg("GPS error: "+e.message,false),
+    {enableHighAccuracy:true,timeout:12000}
+  );
 }
-function startDriverGpsWatch(){if(!navigator.geolocation||!logged)return;stopDriverGpsWatch();gpsWatchId=navigator.geolocation.watchPosition(p=>pushDriverCoords(p.coords.latitude,p.coords.longitude,p.coords.accuracy),()=>{if(drvGpsStatus)drvGpsStatus.textContent="GPS permission needed — tap Share GPS"},{enableHighAccuracy:true,maximumAge:10000,timeout:15000})}
+function startDriverGpsWatch(){
+  if(!navigator.geolocation||!logged)return;
+  stopDriverGpsWatch();
+  gpsWatchId=navigator.geolocation.watchPosition(
+    p=>pushDriverCoords(p.coords.latitude,p.coords.longitude,p.coords.accuracy),
+    ()=>{if(drvGpsStatus)drvGpsStatus.textContent="GPS permission needed — tap Share GPS"},
+    {enableHighAccuracy:true,maximumAge:10000,timeout:15000}
+  );
+}
 function stopDriverGpsWatch(){if(gpsWatchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(gpsWatchId);gpsWatchId=null}}
 
 function renderLorryMap(){
-  if(IS_MOB)return;
   const box=document.getElementById("lorryMapCanvas"),sel=document.getElementById("pcMapLorrySel"),st=document.getElementById("pcMapStatusText");
   if(!box||!sel)return;
   if(typeof L==="undefined"){if(st)st.textContent="Map library offline — check internet.";return}
-  if(!leafletMap){leafletMap=L.map(box).setView([7.8731,80.7718],7);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(leafletMap)}
+  if(!leafletMap){
+    leafletMap=L.map(box).setView([7.8731,80.7718],7);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(leafletMap);
+  }
   leafletMarkers.forEach(m=>m.remove());leafletMarkers=[];
   const chosen=sel.value||"ALL";
   const entries=Object.entries(state.lorryLocations||{}).filter(([name,loc])=>loc&&typeof loc.lat==="number"&&(chosen==="ALL"||name===chosen));
-  if(!entries.length){if(st)st.textContent=chosen==="ALL"?"No lorry GPS received yet. Driver must login & allow GPS.":"No GPS received yet for "+chosen;return}
+  if(!entries.length){
+    if(st)st.textContent=chosen==="ALL"?"No lorry GPS received yet. Driver must login & allow GPS.":"No GPS received yet for "+chosen;
+    return;
+  }
   const bounds=[];
-  entries.forEach(([name,loc])=>{const m=L.marker([loc.lat,loc.lng]).addTo(leafletMap).bindPopup(`<strong>${esc(name)}</strong><br>Updated: ${esc(loc.timeStr||"")}<br><a href="https://maps.google.com/?q=${loc.lat},${loc.lng}" target="_blank">Open Google Maps</a>`);leafletMarkers.push(m);bounds.push([loc.lat,loc.lng]);if(entries.length===1)m.openPopup()});
-  if(bounds.length===1)leafletMap.setView(bounds[0],15);else leafletMap.fitBounds(bounds,{padding:[30,30]});
+  entries.forEach(([name,loc])=>{
+    const m=L.marker([loc.lat,loc.lng]).addTo(leafletMap).bindPopup(`<strong>${esc(name)}</strong><br>Updated: ${esc(loc.timeStr||"")}<br><a href="https://maps.google.com/?q=${loc.lat},${loc.lng}" target="_blank">Open Google Maps</a>`);
+    leafletMarkers.push(m);bounds.push([loc.lat,loc.lng]);
+    if(entries.length===1)m.openPopup();
+  });
+  if(bounds.length===1)leafletMap.setView(bounds[0],15);
+  else leafletMap.fitBounds(bounds,{padding:[30,30]});
   const latest=entries[0];
-  if(st)st.innerHTML=entries.length===1?`<strong>${esc(latest[0])}</strong> · Updated ${esc(latest[1].timeStr||"")} · <a href="https://maps.google.com/?q=${latest[1].lat},${latest[1].lng}" target="_blank" style="color:var(--accent)">Google Maps ↗</a>`:`Showing ${entries.length} active lorries on map.`;
+  if(st)st.innerHTML=entries.length===1
+    ?`<strong>${esc(latest[0])}</strong> · Updated ${esc(latest[1].timeStr||"")} · <a href="https://maps.google.com/?q=${latest[1].lat},${latest[1].lng}" target="_blank" style="color:var(--accent)">Google Maps ↗</a>`
+    :`Showing ${entries.length} active lorries on map.`;
 }
 
 function toggleCustomUnit(){customUnitWrap.style.display=newIngUnitSelect.value==="custom"?"flex":"none"}
 function getIngUnit(){if(newIngUnitSelect.value==="none")return"-";if(newIngUnitSelect.value==="custom")return(newIngUnit.value||"").trim()||"-";return newIngUnitSelect.value}
 function renderProdEntry(){prodEntryBody.innerHTML=state.products.map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${p.mainStorage}</td><td class="num"><input type="number" min="0" step="any" style="width:90px" data-pid="${p.id}" placeholder="0"></td></tr>`).join("")}
-function saveProduction(){
+async function saveProduction(){
   const d=prodDate.value||today(),ent=[...prodEntryBody.querySelectorAll("input")].map(i=>({pid:i.dataset.pid,qty:+i.value||0})).filter(x=>x.qty>0);
   if(!ent.length)return showMsg("Enter qty",false);
   const need={};ent.forEach(({pid,qty})=>Object.entries(state.recipes[pid]||{}).forEach(([id,u])=>need[id]=(need[id]||0)+u*qty));
@@ -917,11 +1066,22 @@ function saveProduction(){
   for(const[id,req]of Object.entries(need))state.ingredients.find(i=>i.id===id).stock-=req;
   state.productionHistory[d]||={};
   ent.forEach(({pid,qty})=>{const p=state.products.find(x=>x.id===pid),rec=state.recipes[pid]||{},cost=Object.entries(rec).reduce((s,[id,u])=>s+(state.ingredients.find(i=>i.id===id)?.unitPrice||0)*u*qty,0);p.mainStorage+=qty;state.productionHistory[d][pid]=(state.productionHistory[d][pid]||0)+qty;state.productionLogs.unshift({id:"pl_"+Date.now()+Math.random(),date:d,pid,qty,ingCost:+cost.toFixed(2),recipeSnapshot:{...rec}})});
-  saveState();renderAll();showMsg("Saved");checkLowStockAlerts();
+  await saveState();
+  await checkLowStockAlerts();
+  renderAll();showMsg("Saved");
 }
 function renderFullProds(){fullProductsBody.innerHTML=state.products.map(p=>{const t=Object.values(state.productionHistory).reduce((s,d)=>s+(d[p.id]||0),0);return`<tr><td>${esc(p.name)}</td><td class="num">Rs.${Number(p.price||0).toFixed(2)}</td><td class="num">${t}</td><td class="num"><strong>${p.mainStorage}</strong></td><td><button class="warn sm" onclick="reqPass('Edit ${escA(p.name)}',()=>{const v=prompt('Storage:',${p.mainStorage});if(v!==null){state.products.find(x=>x.id==='${p.id}').mainStorage=Math.max(0,+v||0);saveState();renderAll()}})">Edit</button> <button class="danger sm" onclick="reqPass('Delete ${escA(p.name)}',()=>{state.products=state.products.filter(x=>x.id!=='${p.id}');saveState();renderAll()})">Del</button></td></tr>`}).join("")||`<tr><td colspan="5" class="muted">None</td></tr>`}
 function renderProdPrices(){if(!prodPricesBody)return;prodPricesBody.innerHTML=state.products.map(p=>`<tr><td>${esc(p.name)}</td><td class="num">Rs.${Number(p.price||0).toFixed(2)}</td><td><button class="primary sm" onclick="editProdPrice('${p.id}')">Set Price</button></td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`}
-function editProdPrice(pid){const p=state.products.find(x=>x.id===pid);if(!p)return;reqPass(`Enter password to change price for ${p.name}`,()=>{const v=prompt(`Enter new price (Rs.) for ${p.name}:`,Number(p.price||0));if(v===null)return;p.price=Math.max(0,Number(v)||0);saveState();renderAll();showMsg(`Price updated for ${p.name}`)})}
+function editProdPrice(pid){
+  const p=state.products.find(x=>x.id===pid);if(!p)return;
+  reqPass(`Enter password to change price for ${p.name}`,()=>{
+    const v=prompt(`Enter new price (Rs.) for ${p.name}:`,Number(p.price||0));
+    if(v===null)return;
+    p.price=Math.max(0,Number(v)||0);
+    saveState();renderAll();
+    showMsg(`Price updated for ${p.name}`);
+  });
+}
 function renderDateSearch(){const r=Object.entries(state.productionHistory[searchDate.value]||{}).filter(([,q])=>q>0);dateSearchBody.innerHTML=r.map(([pid,q])=>`<tr><td>${esc(state.products.find(p=>p.id===pid)?.name||pid)}</td><td class="num">${q}</td></tr>`).join("")||`<tr><td colspan="2" class="muted">None</td></tr>`}
 function renderProdLogs(){prodLogBody.innerHTML=state.productionLogs.slice(0,20).map(l=>`<tr><td>${l.date}</td><td>${esc(state.products.find(p=>p.id===l.pid)?.name||l.pid)}</td><td class="num">${l.qty}</td><td class="num">Rs.${(l.ingCost||0).toFixed(2)}</td><td><button class="danger sm" onclick="reqPass('Undo',()=>{const i=state.productionLogs.findIndex(x=>x.id==='${l.id}');if(i>-1){const x=state.productionLogs[i];const p=state.products.find(z=>z.id===x.pid);if(p)p.mainStorage=Math.max(0,p.mainStorage-x.qty);Object.entries(x.recipeSnapshot||{}).forEach(([id,u])=>{const ing=state.ingredients.find(g=>g.id===id);if(ing)ing.stock+=u*x.qty});state.productionLogs.splice(i,1);saveState();renderAll()}})">Undo</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">None</td></tr>`}
 function addOrTopUpIng(){
@@ -930,32 +1090,76 @@ function addOrTopUpIng(){
   const ex=state.ingredients.find(i=>i.name.toLowerCase()===n.toLowerCase());
   if(ex){ex.stock+=q;ex.unit=u;if(p>0)ex.unitPrice=p;if(newIngLimit.value!=="")ex.lowLimit=Math.max(0,lim)}
   else state.ingredients.push({id:"i_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),name:n,unit:u,stock:q,unitPrice:p,lowLimit:Math.max(0,lim)});
-  newIngName.value=newIngUnit.value=newIngQty.value=newIngPrice.value=newIngLimit.value="";newIngUnitSelect.value="kg";toggleCustomUnit();
+  newIngName.value=newIngUnit.value=newIngQty.value=newIngPrice.value=newIngLimit.value="";
+  newIngUnitSelect.value="kg";toggleCustomUnit();
   saveState();checkLowStockAlerts();renderAll();showMsg("Ingredient saved");
 }
-function openRestoreIngModal(id){const ing=state.ingredients.find(x=>x.id===id);if(!ing)return;restoreIngId=id;restoreIngName.value=ing.name;restoreIngUnit.value=ing.unit||"-";restoreIngQty.value="";restoreIngPrice.value=Number(ing.unitPrice)||0;restoreIngLimit.value=Number(ing.lowLimit)||0;restoreIngModalBackdrop.classList.add("open");restoreIngQty.focus()}
-function closeRestoreIngModal(){restoreIngModalBackdrop.classList.remove("open");restoreIngId=null}
+function openRestoreIngModal(id){
+  const ing=state.ingredients.find(x=>x.id===id);
+  if(!ing)return;
+  restoreIngId=id;
+  restoreIngName.value=ing.name;
+  restoreIngUnit.value=ing.unit||"-";
+  restoreIngQty.value="";
+  restoreIngPrice.value=Number(ing.unitPrice)||0;
+  restoreIngLimit.value=Number(ing.lowLimit)||0;
+  restoreIngModalBackdrop.classList.add("open");
+  restoreIngQty.focus();
+}
+function closeRestoreIngModal(){
+  restoreIngModalBackdrop.classList.remove("open");
+  restoreIngId=null;
+}
 function saveRestoredIng(){
-  const ing=state.ingredients.find(x=>x.id===restoreIngId);if(!ing)return;
-  const addQty=Number(restoreIngQty.value)||0;if(!(addQty>0))return showMsg("Enter Add Qty greater than 0",false);
-  const newPrice=Math.max(0,Number(restoreIngPrice.value)||0),newLimit=Math.max(0,Number(restoreIngLimit.value)||0);
-  const targetId=ing.id,targetName=ing.name;
-  reqPass(`Enter password to restore ${addQty} ${ing.unit||""} of ${targetName}`,()=>{
-    const cur=state.ingredients.find(x=>x.id===targetId);if(!cur)return;
-    cur.stock=Number(cur.stock||0)+addQty;cur.unitPrice=newPrice;cur.lowLimit=newLimit;
-    delete state.lowStockAlerted[targetId];state.pendingSmsQueue=normArr(state.pendingSmsQueue).filter(q=>q.key!=="low_"+targetId);
-    closeRestoreIngModal();saveState();renderAll();showMsg(`Restored +${addQty} ${cur.unit||""} to ${targetName}`);checkLowStockAlerts();
+  const ing=state.ingredients.find(x=>x.id===restoreIngId);
+  if(!ing)return;
+  const addQty=Number(restoreIngQty.value)||0;
+  if(!(addQty>0))return showMsg("Enter Add Qty greater than 0",false);
+  const newPrice=Math.max(0,Number(restoreIngPrice.value)||0);
+  const newLimit=Math.max(0,Number(restoreIngLimit.value)||0);
+  const targetId=ing.id;
+  const targetName=ing.name;
+  reqPass(`Enter password to restore ${addQty} ${ing.unit||""} of ${targetName}`,async()=>{
+    const cur=state.ingredients.find(x=>x.id===targetId);
+    if(!cur)return;
+    cur.stock=Number(cur.stock||0)+addQty;
+    cur.unitPrice=newPrice;
+    cur.lowLimit=newLimit;
+    delete state.lowStockAlerted[targetId];
+    state.pendingSmsQueue=normArr(state.pendingSmsQueue).filter(q=>q.key!=="low_"+targetId);
+    closeRestoreIngModal();
+    await saveState();
+    await checkLowStockAlerts();
+    renderAll();
+    showMsg(`Restored +${addQty} ${cur.unit||""} to ${targetName}`);
   });
 }
 function deleteIngredientProtected(id){
   const ing=state.ingredients.find(x=>x.id===id);
-  reqPass(`Enter password to delete ingredient ${ing?.name||""}`,()=>{state.ingredients=state.ingredients.filter(x=>x.id!==id);delete state.lowStockAlerted[id];state.pendingSmsQueue=normArr(state.pendingSmsQueue).filter(q=>q.key!=="low_"+id);saveState();renderAll();showMsg("Ingredient deleted")});
+  reqPass(`Enter password to delete ingredient ${ing?.name||""}`,()=>{
+    state.ingredients=state.ingredients.filter(x=>x.id!==id);
+    delete state.lowStockAlerted[id];
+    state.pendingSmsQueue=normArr(state.pendingSmsQueue).filter(q=>q.key!=="low_"+id);
+    saveState();renderAll();
+    showMsg("Ingredient deleted");
+  });
 }
-function renderRawStock(){rawStockBody.innerHTML=state.ingredients.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.unit||"-")}</td><td class="num">${i.stock}</td><td class="num">Rs.${(i.unitPrice||0).toFixed(2)}</td><td class="num">${Number(i.lowLimit)||0}</td><td><button class="danger sm" onclick="deleteIngredientProtected('${escA(i.id)}')">Del</button> <button class="success sm" onclick="openRestoreIngModal('${escA(i.id)}')">Restore</button></td></tr>`).join("")||`<tr><td colspan="6" class="muted">None</td></tr>`}
+function renderRawStock(){
+  rawStockBody.innerHTML=state.ingredients.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.unit||"-")}</td><td class="num">${i.stock}</td><td class="num">Rs.${(i.unitPrice||0).toFixed(2)}</td><td class="num">${Number(i.lowLimit)||0}</td><td><button class="danger sm" onclick="deleteIngredientProtected('${escA(i.id)}')">Del</button> <button class="success sm" onclick="openRestoreIngModal('${escA(i.id)}')">Restore</button></td></tr>`).join("")||`<tr><td colspan="6" class="muted">None</td></tr>`;
+}
 function addProd(){const n=newProdName.value.trim();if(!n)return;const pr=Math.max(0,Number(newProdPrice.value)||0);const id="p_"+Date.now()+"_"+Math.random().toString(36).slice(2,6);state.products.push({id,name:n,price:pr,mainStorage:0});state.recipes[id]={};newProdName.value=newProdPrice.value="";saveState();renderAll()}
 function renderRecipeSelects(){const pv=recipeProdSelect.value,iv=recipeIngSelect.value;recipeProdSelect.innerHTML=state.products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");recipeIngSelect.innerHTML=state.ingredients.map(i=>`<option value="${i.id}">${esc(i.name)} (${esc(i.unit||"-")})</option>`).join("");if(pv&&state.products.some(p=>p.id===pv))recipeProdSelect.value=pv;if(iv&&state.ingredients.some(i=>i.id===iv))recipeIngSelect.value=iv}
 function saveRecipeItem(){const pid=recipeProdSelect.value,id=recipeIngSelect.value,q=+recipeQtyInput.value;if(!pid||!id||!(q>0))return;state.recipes[pid]={...(state.recipes[pid]||{}),[id]:q};recipeQtyInput.value="";saveState();renderRecipeEditor()}
-function deleteRecipeItemProtected(pid,id){const ing=state.ingredients.find(i=>i.id===id);reqPass(`Enter password to delete ${ing?.name||"ingredient"} from recipe`,()=>{if(state.recipes?.[pid]){delete state.recipes[pid][id];saveState();renderRecipeEditor();showMsg("Recipe item deleted")}})}
+function deleteRecipeItemProtected(pid,id){
+  const ing=state.ingredients.find(i=>i.id===id);
+  reqPass(`Enter password to delete ${ing?.name||"ingredient"} from recipe`,()=>{
+    if(state.recipes?.[pid]){
+      delete state.recipes[pid][id];
+      saveState();renderRecipeEditor();
+      showMsg("Recipe item deleted");
+    }
+  });
+}
 function renderRecipeEditor(){const pid=recipeProdSelect.value;recipeBody.innerHTML=Object.entries(state.recipes[pid]||{}).map(([id,q])=>{const ing=state.ingredients.find(i=>i.id===id);return`<tr><td>${esc(ing?.name||id)}</td><td class="num">${q}</td><td class="num">Rs.${((ing?.unitPrice||0)*q).toFixed(2)}</td><td><button class="danger sm" onclick="deleteRecipeItemProtected('${escA(pid)}','${escA(id)}')">X</button></td></tr>`}).join("")||`<tr><td colspan="4" class="muted">None</td></tr>`}
 
 function loadRemark(){calRemarkText.value=state.calendarRemarks[calRemarkDate.value]||""}
@@ -965,15 +1169,41 @@ function renderRemarks(){
   calRemarksListBody.innerHTML=entries.map(([d,t])=>`<tr><td>${d}</td><td>${esc(t)}</td><td><button class="danger sm" onclick="delete state.calendarRemarks['${escA(d)}'];saveState();renderRemarks()">Del</button></td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`;
   renderDrvRemarksList();
 }
-function openDrvRemarks(){if(!logged)return;drvCalRemarkDate.value=drvSummaryDate.value||today();loadDrvRemark();renderDrvRemarksList();showDrvScreen("drvScreenRemarks")}
-function getDrvRemarkMap(){if(!logged)return{};if(!state.driverRemarks[logged]||typeof state.driverRemarks[logged]!=="object")state.driverRemarks[logged]={};return state.driverRemarks[logged]}
-function loadDrvRemark(){if(!logged)return;const map=getDrvRemarkMap();drvCalRemarkText.value=map[drvCalRemarkDate.value||today()]||""}
-function saveDrvRemark(){if(!logged)return;const map=getDrvRemarkMap();const d=drvCalRemarkDate.value||today(),t=drvCalRemarkText.value.trim();if(t)map[d]=t;else delete map[d];saveState();renderDrvRemarksList();showMsg("Mobile remark saved")}
-function deleteDrvRemark(d){if(!logged)return;const map=getDrvRemarkMap();delete map[d];saveState();renderDrvRemarksList()}
+function openDrvRemarks(){
+  if(!logged)return;
+  drvCalRemarkDate.value=drvSummaryDate.value||today();
+  loadDrvRemark();
+  renderDrvRemarksList();
+  showDrvScreen("drvScreenRemarks");
+}
+function getDrvRemarkMap(){
+  if(!logged)return{};
+  if(!state.driverRemarks[logged]||typeof state.driverRemarks[logged]!=="object")state.driverRemarks[logged]={};
+  return state.driverRemarks[logged];
+}
+function loadDrvRemark(){
+  if(!logged)return;
+  const map=getDrvRemarkMap();
+  drvCalRemarkText.value=map[drvCalRemarkDate.value||today()]||"";
+}
+function saveDrvRemark(){
+  if(!logged)return;
+  const map=getDrvRemarkMap();
+  const d=drvCalRemarkDate.value||today(),t=drvCalRemarkText.value.trim();
+  if(t)map[d]=t;else delete map[d];
+  saveState();renderDrvRemarksList();showMsg("Mobile remark saved");
+}
+function deleteDrvRemark(d){
+  if(!logged)return;
+  const map=getDrvRemarkMap();
+  delete map[d];
+  saveState();renderDrvRemarksList();
+}
 function renderDrvRemarksList(){
   if(!drvCalRemarksListBody)return;
   if(!logged){drvCalRemarksListBody.innerHTML=`<tr><td colspan="3" class="muted">Login to view remarks</td></tr>`;return}
-  const map=getDrvRemarkMap(),entries=Object.entries(map).sort((a,b)=>b[0].localeCompare(a[0]));
+  const map=getDrvRemarkMap();
+  const entries=Object.entries(map).sort((a,b)=>b[0].localeCompare(a[0]));
   drvCalRemarksListBody.innerHTML=entries.map(([d,t])=>`<tr><td>${d}</td><td>${esc(t)}</td><td><button class="danger sm" onclick="deleteDrvRemark('${escA(d)}')">Del</button></td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`;
 }
 
@@ -986,9 +1216,18 @@ function calcProfit(full){const ym=`${profitYear.value}-${profitMonth.value}`,in
 
 function loadLorry(){const p=state.products.find(x=>x.id===loadProdSelect.value),q=+loadQty.value;if(!p||!(q>0)||Number(p.mainStorage)<q)return showMsg("Invalid/low stock",false);p.mainStorage-=q;state.loadLogs.unshift({id:"ld_"+Date.now(),date:lorryDate.value||today(),lorry:loadLorrySelect.value,pid:p.id,qty:q});loadQty.value="";saveState();renderAll()}
 function recordReturn(){const p=state.products.find(x=>x.id===returnProdSelect.value),q=+returnQty.value;if(!p||!(q>0))return;p.mainStorage+=q;state.returnLogs.unshift({id:"rt_"+Date.now(),date:returnDate.value||today(),lorry:returnLorrySelect.value,pid:p.id,qty:q,autoMoved:false});returnQty.value="";saveState();renderAll()}
-function undoLoadLog(id){const i=state.loadLogs.findIndex(x=>x.id===id);if(i===-1)return;const x=state.loadLogs.splice(i,1)[0];const p=state.products.find(z=>z.id===x.pid);if(p)p.mainStorage+=Number(x.qty)||0;saveState();renderAll()}
+function undoLoadLog(id){
+  const i=state.loadLogs.findIndex(x=>x.id===id);
+  if(i===-1)return;
+  const x=state.loadLogs.splice(i,1)[0];
+  const p=state.products.find(z=>z.id===x.pid);
+  if(p)p.mainStorage+=Number(x.qty)||0;
+  saveState();renderAll();
+}
 function renderLorryLogs(){
-  const pn=id=>state.products.find(p=>p.id===id)?.name||id,ldDate=lorryDate?.value||today(),ldLorry=loadLorrySelect?.value||"";
+  const pn=id=>state.products.find(p=>p.id===id)?.name||id;
+  const ldDate=lorryDate?.value||today();
+  const ldLorry=loadLorrySelect?.value||"";
   const filteredLoads=state.loadLogs.filter(r=>r.date===ldDate&&(!ldLorry||r.lorry===ldLorry));
   loadLogBody.innerHTML=filteredLoads.map(r=>`<tr><td>${r.date}</td><td>${esc(r.lorry)}</td><td>${esc(pn(r.pid))}</td><td class="num">${r.qty}</td><td><button class="danger sm" onclick="undoLoadLog('${escA(r.id)}')">Undo</button></td></tr>`).join("");
   returnLogBody.innerHTML=state.returnLogs.slice(0,15).map((r,i)=>`<tr><td>${r.date}</td><td>${esc(r.lorry)}</td><td>${esc(pn(r.pid))}</td><td class="num">${r.qty}</td><td><button class="danger sm" onclick="const x=state.returnLogs.splice(${i},1)[0];const p=state.products.find(z=>z.id===x.pid);if(p)p.mainStorage=Math.max(0,p.mainStorage-x.qty);saveState();renderAll()">Undo</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">None</td></tr>`;
@@ -1003,41 +1242,35 @@ function computeLorrySummaryRows(d,f){
 }
 function renderSummary(){
   const d=lorrySummaryDate.value,f=lorrySummaryFilter.value||"ALL",rows=computeLorrySummaryRows(d,f);
-  lorrySummaryBody.innerHTML=rows.map(x=>{const rem=Math.max(0,x.ld-x.rt-x.bq);return`<tr><td>${esc(x.l)}</td><td>${esc(state.products.find(p=>p.id===x.p)?.name||x.p)}</td><td class="num">${x.ld}</td><td class="num">${x.rt}</td><td class="num">${x.bq}</td><td class="num"><strong>${rem}</strong></td><td class="num">${x.eq}</td><td class="num">Rs.${x.sr.toFixed(2)}</td></tr>`}).join("")||`<tr><td colspan="8" class="muted">None</td></tr>`;
+  lorrySummaryBody.innerHTML=rows.map(x=>{
+    const rem=Math.max(0,x.ld-x.rt-x.bq);
+    return`<tr><td>${esc(x.l)}</td><td>${esc(state.products.find(p=>p.id===x.p)?.name||x.p)}</td><td class="num">${x.ld}</td><td class="num">${x.rt}</td><td class="num">${x.bq}</td><td class="num"><strong>${rem}</strong></td><td class="num">${x.eq}</td><td class="num">Rs.${x.sr.toFixed(2)}</td></tr>`;
+  }).join("")||`<tr><td colspan="8" class="muted">None</td></tr>`;
 }
 function moveRemainingToMainStorage(){
-  const d=lorrySummaryDate.value||today(),f=lorrySummaryFilter.value||"ALL",rows=computeLorrySummaryRows(d,f);
+  const d=lorrySummaryDate.value||today(),f=lorrySummaryFilter.value||"ALL";
+  const rows=computeLorrySummaryRows(d,f);
   let movedCount=0,movedQtyTotal=0;
-  rows.forEach(x=>{const rem=Math.max(0,x.ld-x.rt-x.bq);if(rem>0){const p=state.products.find(z=>z.id===x.p);if(p){p.mainStorage=Number(p.mainStorage||0)+rem;state.returnLogs.unshift({id:"rt_auto_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),date:d,lorry:x.l,pid:x.p,qty:rem,autoMoved:true});movedCount++;movedQtyTotal+=rem}}});
+  rows.forEach(x=>{
+    const rem=Math.max(0,x.ld-x.rt-x.bq);
+    if(rem>0){
+      const p=state.products.find(z=>z.id===x.p);
+      if(p){
+        p.mainStorage=Number(p.mainStorage||0)+rem;
+        state.returnLogs.unshift({id:"rt_auto_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),date:d,lorry:x.l,pid:x.p,qty:rem,autoMoved:true});
+        movedCount++;movedQtyTotal+=rem;
+      }
+    }
+  });
   if(!movedCount)return showMsg("No remaining stock to move",false);
-  saveState();renderAll();showMsg(`Moved ${movedQtyTotal} units (${movedCount} items) to Main Storage`);
+  saveState();renderAll();
+  showMsg(`Moved ${movedQtyTotal} units (${movedCount} items) to Main Storage`);
 }
 
 function addLorry(){const n=newLorryName.value.trim(),p=newLorryPass.value.trim();if(!n||!p)return;state.lorries.push({name:n,password:p});newLorryName.value=newLorryPass.value="";saveState();renderAll()}
-function renameLorryProtected(oldName){
-  const l=state.lorries.find(x=>x.name===oldName);if(!l)return;
-  const newName=(prompt(`Enter new name for ${oldName}:`,oldName)||"").trim();
-  if(!newName||newName===oldName)return;
-  if(state.lorries.some(x=>x.name.toLowerCase()===newName.toLowerCase()))return showMsg("Lorry name already exists",false);
-  reqPass(`Enter password to rename ${oldName} to ${newName}`,()=>{
-    l.name=newName;
-    state.driverRoutes.forEach(r=>{if(r.lorry===oldName)r.lorry=newName});
-    state.driverShops.forEach(s=>{if(s.lorry===oldName)s.lorry=newName});
-    state.driverBills.forEach(b=>{if(b.lorry===oldName)b.lorry=newName});
-    state.loadLogs.forEach(r=>{if(r.lorry===oldName)r.lorry=newName});
-    state.returnLogs.forEach(r=>{if(r.lorry===oldName)r.lorry=newName});
-    if(state.driverRemarks?.[oldName]){state.driverRemarks[newName]=state.driverRemarks[oldName];delete state.driverRemarks[oldName]}
-    if(state.lorryLocations?.[oldName]){state.lorryLocations[newName]=state.lorryLocations[oldName];delete state.lorryLocations[oldName]}
-    if(state.lorryResets?.[oldName]){state.lorryResets[newName]=state.lorryResets[oldName];delete state.lorryResets[oldName]}
-    Object.keys(state.lorryTargets||{}).forEach(k=>{if(k.startsWith(oldName+"__")){state.lorryTargets[newName+"__"+k.slice(oldName.length+2)]=state.lorryTargets[k];delete state.lorryTargets[k]}});
-    Object.keys(state.companyDiscounts||{}).forEach(k=>{if(k.startsWith(oldName+"__")){state.companyDiscounts[newName+"__"+k.slice(oldName.length+2)]=state.companyDiscounts[k];delete state.companyDiscounts[k]}});
-    if(logged===oldName){logged=newName;loggedLorryBadge.textContent=newName}
-    saveState();renderAll();showMsg(`Renamed ${oldName} to ${newName}`);
-  });
-}
 function changeLorryPass(name){const l=state.lorries.find(x=>x.name===name);if(!l)return;const oldP=prompt(`Enter current password for ${name}:`);if(oldP===null)return;if(oldP.trim()!==String(l.password))return showMsg("Old lorry password is wrong",false);const newP=prompt(`Enter new password for ${name}:`);if(!newP||!newP.trim())return showMsg("New password cannot be empty",false);l.password=newP.trim();saveState();renderAll();showMsg(`${name} password updated`)}
 function renderLorries(){
-  lorryAdminBody.innerHTML=state.lorries.map(l=>`<tr><td>${esc(l.name)}</td><td><code>${esc(l.password)}</code></td><td><button class="primary sm" onclick="renameLorryProtected('${escA(l.name)}')">Rename</button> <button class="warn sm" onclick="changeLorryPass('${escA(l.name)}')">Pass</button> <button class="danger sm" onclick="state.lorries=state.lorries.filter(x=>x.name!=='${escA(l.name)}');saveState();renderAll()">Del</button></td></tr>`).join("");
+  lorryAdminBody.innerHTML=state.lorries.map(l=>`<tr><td>${esc(l.name)}</td><td><code>${esc(l.password)}</code></td><td><button class="warn sm" onclick="changeLorryPass('${escA(l.name)}')">Pass</button> <button class="danger sm" onclick="state.lorries=state.lorries.filter(x=>x.name!=='${escA(l.name)}');saveState();renderAll()">Del</button></td></tr>`).join("");
   const lo=state.lorries.map(l=>`<option value="${escA(l.name)}">${esc(l.name)}</option>`).join("");
   [loadLorrySelect,returnLorrySelect,pcTargetLorrySel,pcInspectLorrySel,pcDiscLorrySel].forEach(el=>{if(!el)return;const v=el.value;el.innerHTML=lo;if(v)el.value=v});
   if(pcMapLorrySel){const mv=pcMapLorrySel.value;pcMapLorrySel.innerHTML=`<option value="ALL">All Lorries</option>`+lo;if(mv)pcMapLorrySel.value=mv}
@@ -1048,224 +1281,348 @@ function renderLorries(){
   driverLorryCards.innerHTML=state.lorries.map(l=>`<button type="button" class="primary" onclick="driverPassForm.style.display='flex';loginLorryName.value='${escA(l.name)}';loginLorryPass.value='';loginLorryPass.focus()">${esc(l.name)}</button>`).join("");
 }
 function saveTarget(){const k=`${pcTargetLorrySel.value}__${pcTargetMonth.value||month()}`,pid=pcTargetProdSel.value,q=+pcTargetQty.value,p=+pcTargetPrice.value;if(pid&&q>0){(state.lorryTargets[k]||={})[pid]={qty:q,price:p||0};pcTargetQty.value="";saveState();renderTargets()}}
-function deleteTargetItem(k,pid){const prodName=state.products.find(p=>p.id===pid)?.name||pid;reqPass(`Enter password to delete target for ${prodName}`,()=>{if(state.lorryTargets?.[k]){delete state.lorryTargets[k][pid];saveState();renderTargets();showMsg(`Target deleted for ${prodName}`)}})}
+function deleteTargetItem(k,pid){
+  const prodName=state.products.find(p=>p.id===pid)?.name||pid;
+  reqPass(`Enter password to delete target for ${prodName}`,()=>{
+    if(state.lorryTargets?.[k]){
+      delete state.lorryTargets[k][pid];
+      saveState();renderTargets();
+      showMsg(`Target deleted for ${prodName}`);
+    }
+  });
+}
 function renderTargets(){const k=`${pcTargetLorrySel.value}__${pcTargetMonth.value||month()}`,m=state.lorryTargets[k]||{};pcTargetBody.innerHTML=Object.entries(m).map(([pid,o])=>`<tr><td>${esc(state.products.find(p=>p.id===pid)?.name||pid)}</td><td class="num">${o.qty}</td><td class="num">${o.price}</td><td class="num">${(o.qty*o.price).toFixed(2)}</td><td><button class="danger sm" onclick="deleteTargetItem('${escA(k)}','${escA(pid)}')">Del</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">None</td></tr>`}
 function inspectLorry(){const l=state.lorries.find(x=>x.name===pcInspectLorrySel.value);if(!l||l.password!==pcInspectPass.value)return showMsg("Wrong pass",false);pcInspectResult.style.display="block";pcInspectShopsBody.innerHTML=state.driverShops.filter(s=>s.lorry===l.name).map(s=>`<tr><td>${esc(s.route)}</td><td>${esc(s.shop)}</td><td>${esc(s.phone)}</td></tr>`).join("")||`<tr><td colspan="3" class="muted">None</td></tr>`;pcInspectBillsBody.innerHTML=state.driverBills.filter(b=>b.lorry===l.name&&(!pcInspectDate.value||b.date===pcInspectDate.value)).map(b=>`<tr><td>${b.date}</td><td>${esc(b.shop)}</td><td>${b.payType}</td><td class="num">Rs.${Number(b.netTotal||0).toFixed(2)}</td></tr>`).join("")||`<tr><td colspan="4" class="muted">None</td></tr>`}
 
 function showDrvScreen(id,push=true){const cur=["drvScreenLogin","drvScreenDash","drvScreenRemarks","drvScreenProducts","drvScreenDaySummaries","drvScreenMonthlySummary","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].find(x=>document.getElementById(x).style.display!=="none");if(push&&cur&&cur!==id)drvStack.push(cur);["drvScreenLogin","drvScreenDash","drvScreenRemarks","drvScreenProducts","drvScreenDaySummaries","drvScreenMonthlySummary","drvScreenRoutes","drvScreenShops","drvScreenShopDetail","drvScreenBilling","drvScreenPayment"].forEach(x=>document.getElementById(x).style.display=x===id?"block":"none")}
 function drvBack(){const prev=drvStack.pop();if(prev)showDrvScreen(prev,false);else if(logged)drvLogout()}
-function drvLogin(){const l=state.lorries.find(x=>x.name===loginLorryName.value&&x.password===loginLorryPass.value);if(!l)return showMsg("Invalid pass",false);logged=l.name;drvStack=[];driverSessionBar.style.display="flex";loggedLorryBadge.textContent=logged;syncRealLifeDates(true);startDriverGpsWatch();renderDrvDash();renderDrvRemarksList();showDrvScreen("drvScreenDash",false);pullCloud(false)}
+async function drvLogin(){const l=state.lorries.find(x=>x.name===loginLorryName.value&&x.password===loginLorryPass.value);if(!l)return showMsg("Invalid pass",false);logged=l.name;drvStack=[];driverSessionBar.style.display="flex";loggedLorryBadge.textContent=logged;syncRealLifeDates(true);await pullCloud(false);startDriverGpsWatch();renderDrvDash();renderDrvRemarksList();showDrvScreen("drvScreenDash",false)}
 function drvLogout(){stopDriverGpsWatch();logged=null;drvStack=[];driverSessionBar.style.display="none";driverPassForm.style.display="none";renderDrvRemarksList();showDrvScreen("drvScreenLogin",false)}
 
 function getLorryRemainingMap(lorry,dateStr){
   const loaded={},billed={};
   state.loadLogs.filter(r=>r.lorry===lorry&&r.date===dateStr).forEach(r=>{loaded[r.pid]=(loaded[r.pid]||0)+(Number(r.qty)||0)});
-  state.driverBills.filter(b=>b.lorry===lorry&&b.date===dateStr).forEach(b=>{normArr(b.items).forEach(it=>{billed[it.pid]=(billed[it.pid]||0)+(Number(it.qty)||0)+(Number(it.freeQty)||0)+(Number(it.expQty)||0)})});
-  const ids=new Set([...Object.keys(loaded),...Object.keys(billed)]),out={};
-  ids.forEach(pid=>{const ld=loaded[pid]||0,bl=billed[pid]||0;out[pid]={pid,loaded:ld,billed:bl,remaining:ld-bl}});
+  state.driverBills.filter(b=>b.lorry===lorry&&b.date===dateStr).forEach(b=>{
+    normArr(b.items).forEach(it=>{billed[it.pid]=(billed[it.pid]||0)+(Number(it.qty)||0)+(Number(it.freeQty)||0)+(Number(it.expQty)||0)});
+  });
+  const ids=new Set([...Object.keys(loaded),...Object.keys(billed)]);
+  const out={};
+  ids.forEach(pid=>{
+    const ld=loaded[pid]||0,bl=billed[pid]||0;
+    out[pid]={pid,loaded:ld,billed:bl,remaining:ld-bl};
+  });
   return out;
 }
 
-function openDrvProducts(){if(!logged)return;drvProdStockDate.value=drvSummaryDate.value||today();renderDrvProducts();showDrvScreen("drvScreenProducts")}
+function openDrvProducts(){
+  if(!logged)return;
+  drvProdStockDate.value=drvSummaryDate.value||today();
+  renderDrvProducts();
+  showDrvScreen("drvScreenProducts");
+}
 function renderDrvProducts(){
-  if(!logged)return;const d=drvProdStockDate.value||today(),rows=Object.values(getLorryRemainingMap(logged,d));
-  drvProductsBody.innerHTML=rows.map(r=>{const p=state.products.find(x=>x.id===r.pid),remStyle=r.remaining<=0?'style="color:#fca5a5"':'style="color:#86efac"';return`<tr><td><strong>${esc(p?.name||r.pid)}</strong></td><td class="num">Rs.${Number(p?.price||0).toFixed(2)}</td><td class="num">${r.loaded}</td><td class="num">${r.billed}</td><td class="num" ${remStyle}><strong>${r.remaining}</strong></td></tr>`}).join("")||`<tr><td colspan="5" class="muted">No products loaded for ${d}</td></tr>`;
+  if(!logged)return;
+  const d=drvProdStockDate.value||today();
+  const map=getLorryRemainingMap(logged,d);
+  const rows=Object.values(map);
+  drvProductsBody.innerHTML=rows.map(r=>{
+    const p=state.products.find(x=>x.id===r.pid);
+    const remStyle=r.remaining<=0?'style="color:#fca5a5"':'style="color:#86efac"';
+    return`<tr><td><strong>${esc(p?.name||r.pid)}</strong></td><td class="num">Rs.${Number(p?.price||0).toFixed(2)}</td><td class="num">${r.loaded}</td><td class="num">${r.billed}</td><td class="num" ${remStyle}><strong>${r.remaining}</strong></td></tr>`;
+  }).join("")||`<tr><td colspan="5" class="muted">No products loaded for ${d}</td></tr>`;
 }
 
 function buildPeriodSummaryData(lorry,prefix,isMonth){
-  const bills=state.driverBills.filter(b=>b.lorry===lorry&&(isMonth?b.date.startsWith(prefix):b.date===prefix)),prodMap=new Map();
+  const bills=state.driverBills.filter(b=>b.lorry===lorry&&(isMonth?b.date.startsWith(prefix):b.date===prefix));
+  const prodMap=new Map();
   let achieved=0,cash=0,credit=0,cheque=0,expVal=0,discVal=0,freeQtyTotal=0,expQtyTotal=0;
   bills.forEach(b=>{
-    achieved+=billAchievedValue(b);cash+=Number(b.cashPaid||0);credit+=Number(b.creditBalance||0);
-    if(b.payType==="CHEQUE")cheque+=Number(b.netTotal||0);expVal+=Number(b.expiredTotal||0);discVal+=Number(b.discountTotal||0);
+    achieved+=billAchievedValue(b);
+    cash+=Number(b.cashPaid||0);
+    credit+=Number(b.creditBalance||0);
+    if(b.payType==="CHEQUE")cheque+=Number(b.netTotal||0);
+    expVal+=Number(b.expiredTotal||0);
+    discVal+=Number(b.discountTotal||0);
     normArr(b.items).forEach(it=>{
-      const prodPrice=Number(state.products.find(p=>p.id===it.pid)?.price)||0,price=Number(it.price)||prodPrice,qty=Number(it.qty)||0,freeQty=Number(it.freeQty)||0,expQty=Number(it.expQty)||0;
+      const prodPrice=Number(state.products.find(p=>p.id===it.pid)?.price)||0;
+      const price=Number(it.price)||prodPrice;
+      const qty=Number(it.qty)||0;
+      const freeQty=Number(it.freeQty)||0;
+      const expQty=Number(it.expQty)||0;
       freeQtyTotal+=freeQty;expQtyTotal+=expQty;
       const cur=prodMap.get(it.pid)||{name:it.name||it.pid,qty:0,freeQty:0,expQty:0,price,total:0};
-      cur.qty+=qty;cur.freeQty+=freeQty;cur.expQty+=expQty;cur.price=price;cur.total+=qty*price;prodMap.set(it.pid,cur);
+      cur.qty+=qty;cur.freeQty+=freeQty;cur.expQty+=expQty;cur.price=price;cur.total+=qty*price;
+      prodMap.set(it.pid,cur);
     });
   });
   const recovery=state.driverBills.filter(b=>b.lorry===lorry).reduce((s,b)=>s+normArr(b.recoveries).filter(r=>isMonth?String(r.date||"").startsWith(prefix):r.date===prefix).reduce((a,r)=>a+Number(r.amount||0),0),0);
-  const totalCash=cash+recovery,rawDisc=state.companyDiscounts?.[`${lorry}__${prefix}`],compPct=Number(typeof rawDisc==="object"&&rawDisc!==null?rawDisc.pct:rawDisc)||0,compDiscRs=(achieved*compPct)/100;
+  const totalCash=cash+recovery;
+  const rawDisc=state.companyDiscounts?.[`${lorry}__${prefix}`];
+  const compPct=Number(typeof rawDisc==="object"&&rawDisc!==null?rawDisc.pct:rawDisc)||0;
+  const compDiscRs=(achieved*compPct)/100;
   return{billsCount:bills.length,products:[...prodMap.values()],achieved,cash,credit,cheque,recovery,totalCash,expVal,discVal,freeQtyTotal,expQtyTotal,compPct,compDiscRs};
 }
 
 function renderSummarySheetHtml(titleLabel,periodLabel,lorry,s,logoId,includeCompDisc){
   const prodRows=s.products.map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${p.qty}</td><td class="num">${p.freeQty}</td><td class="num">${p.expQty}</td><td class="num">${p.price.toFixed(2)}</td><td class="num">${p.total.toFixed(2)}</td></tr>`).join("")||`<tr><td colspan="6" style="color:#64748b">No products sold</td></tr>`;
-  const compRow=includeCompDisc?`<div style="display:flex;justify-content:space-between;font-size:12px"><span>Company Discount (${s.compPct}%)</span><span>Rs. ${s.compDiscRs.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Discount + Exp</span><span>Rs. ${(s.discVal+s.expVal).toFixed(2)}</span></div>`:"";
-  return`<div class="receipt-box">${companyHeaderHtml(logoId,`${titleLabel} · ${periodLabel} · ${lorry}`)}<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><span><strong>Bills:</strong> ${s.billsCount}</span><span><strong>Free:</strong> ${s.freeQtyTotal} · <strong>Exp:</strong> ${s.expQtyTotal}</span><span><strong>Achieved:</strong> Rs. ${s.achieved.toFixed(2)}</span></div><table style="width:100%;font-size:11px;color:#0f172a;border-collapse:collapse"><thead><tr><th style="color:#334155">Product</th><th class="num" style="color:#334155">Qty</th><th class="num" style="color:#334155">Free</th><th class="num" style="color:#334155">Exp</th><th class="num" style="color:#334155">Price</th><th class="num" style="color:#334155">Amt</th></tr></thead><tbody>${prodRows}</tbody></table><hr style="border:0;border-top:1px dashed #94a3b8;margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>Cash</span><span>Rs. ${s.cash.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit</span><span>Rs. ${s.credit.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Cheque</span><span>Rs. ${s.cheque.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit Recovery</span><span>Rs. ${s.recovery.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-top:4px"><span>Total Cash (Cash+Rec)</span><span>Rs. ${s.totalCash.toFixed(2)}</span></div>${compRow}<div class="receipt-thanks">${esc(COMPANY_INFO.thanks)}</div></div>`;
+  const compRow=includeCompDisc
+    ?`<div style="display:flex;justify-content:space-between;font-size:12px"><span>Company Discount (${s.compPct}%)</span><span>Rs. ${s.compDiscRs.toFixed(2)}</span></div>
+       <div style="display:flex;justify-content:space-between;font-size:12px"><span>Discount + Exp</span><span>Rs. ${(s.discVal+s.expVal).toFixed(2)}</span></div>`
+    :"";
+  return`<div class="receipt-box">${companyHeaderHtml(logoId,`${titleLabel} · ${periodLabel} · ${lorry}`)}<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><span><strong>Bills:</strong> ${s.billsCount}</span><span><strong>Free:</strong> ${s.freeQtyTotal} · <strong>Exp:</strong> ${s.expQtyTotal}</span><span><strong>Achieved:</strong> Rs. ${s.achieved.toFixed(2)}</span></div><table style="width:100%;font-size:11px;color:#0f172a;border-collapse:collapse"><thead><tr><th style="color:#334155">Product</th><th class="num" style="color:#334155">Qty</th><th class="num" style="color:#334155">Free</th><th class="num" style="color:#334155">Exp</th><th class="num" style="color:#334155">Price</th><th class="num" style="color:#334155">Amt</th></tr></thead><tbody>${prodRows}</tbody></table><hr style="border:0;border-top:1px dashed #94a3b8;margin:8px 0">${compRow}<div style="display:flex;justify-content:space-between;font-size:12px"><span>Cash</span><span>Rs. ${s.cash.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit</span><span>Rs. ${s.credit.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Cheque</span><span>Rs. ${s.cheque.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit Recovery</span><span>Rs. ${s.recovery.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-top:6px"><span>TOTAL CASH</span><span>Rs. ${s.totalCash.toFixed(2)}</span></div></div>`;
 }
 
-function openDrvDaySummaries(){if(!logged)return;drvDaySumDate.value=drvSummaryDate.value||today();renderDrvDaySummarySheet();showDrvScreen("drvScreenDaySummaries")}
-function renderDrvDaySummarySheet(){if(!logged)return;const d=drvDaySumDate.value||today(),s=buildPeriodSummaryData(logged,d,false);drvDaySummarySheet.innerHTML=renderSummarySheetHtml("DAY SUMMARY",d,logged,s,"daySumLogo",false);mountKtiLogo(document.getElementById("daySumLogo"))}
-function openDrvMonthlySummary(){if(!logged)return;drvMonthSumInput.value=(drvSummaryDate.value||today()).slice(0,7);renderDrvMonthlySummarySheet();showDrvScreen("drvScreenMonthlySummary")}
-function renderDrvMonthlySummarySheet(){if(!logged)return;const ym=drvMonthSumInput.value||month(),s=buildPeriodSummaryData(logged,ym,true);drvMonthlySummarySheet.innerHTML=renderSummarySheetHtml("MONTHLY SUMMARY",ym,logged,s,"monthSumLogo",true);mountKtiLogo(document.getElementById("monthSumLogo"))}
+function openDrvDaySummaries(){
+  if(!logged)return;
+  drvDaySumDate.value=drvSummaryDate.value||today();
+  renderDrvDaySummarySheet();
+  showDrvScreen("drvScreenDaySummaries");
+}
+function renderDrvDaySummarySheet(){
+  if(!logged)return;
+  const d=drvDaySumDate.value||today();
+  const s=buildPeriodSummaryData(logged,d,false);
+  drvDaySummarySheet.innerHTML=renderSummarySheetHtml("Day Summary",d,logged,s,"daySumLogoBox",false);
+  mountKtiLogo(document.getElementById("daySumLogoBox"));
+}
+
+function openDrvMonthlySummary(){
+  if(!logged)return;
+  drvMonthSumInput.value=(drvSummaryDate.value||today()).slice(0,7);
+  renderDrvMonthlySummarySheet();
+  showDrvScreen("drvScreenMonthlySummary");
+}
+function renderDrvMonthlySummarySheet(){
+  if(!logged)return;
+  const ym=drvMonthSumInput.value||month();
+  const s=buildPeriodSummaryData(logged,ym,true);
+  drvMonthlySummarySheet.innerHTML=renderSummarySheetHtml("Monthly Summary",ym,logged,s,"monthSumLogoBox",true);
+  mountKtiLogo(document.getElementById("monthSumLogoBox"));
+}
 
 function printSheetArea(containerId){
-  const src=document.getElementById(containerId);if(!src||!src.innerHTML.trim())return;
-  const pa=document.getElementById("printArea");pa.innerHTML=src.innerHTML;mountKtiLogo(pa.querySelector(".receipt-logo"));pa.style.display="block";
-  const cleanup=()=>{pa.style.display="none";pa.innerHTML=""};
-  window.addEventListener("afterprint",cleanup,{once:true});setTimeout(()=>{window.print();setTimeout(cleanup,1500)},50);
+  const el=document.getElementById(containerId);
+  if(!el)return;
+  const pa=document.getElementById("printArea");
+  pa.innerHTML=el.innerHTML;
+  mountKtiLogo(pa.querySelector(".receipt-logo"));
+  pa.style.display="block";
+  const cleanup=()=>{
+    pa.style.display="none";
+    pa.innerHTML="";
+    window.removeEventListener("afterprint",cleanup);
+  };
+  window.addEventListener("afterprint",cleanup);
+  setTimeout(()=>{
+    window.print();
+    setTimeout(cleanup,1500);
+  },80);
 }
-function downloadSummaryText(filename,title,period,lorry,s,includeCompDisc){
-  const lines=[COMPANY_INFO.name,COMPANY_INFO.address,`Reg: ${COMPANY_INFO.regNo}`,`Telephone: ${COMPANY_INFO.telephone} | WhatsApp: ${COMPANY_INFO.whatsapp}`,`${title} | ${period} | ${lorry}`,"----------------------------------------",...s.products.map(p=>`${p.name}: Qty ${p.qty}, Free ${p.freeQty}, Exp ${p.expQty} x ${p.price.toFixed(2)} = Rs.${p.total.toFixed(2)}`),"----------------------------------------",`Bills: ${s.billsCount} | Achieved: Rs.${s.achieved.toFixed(2)}`,`Cash: Rs.${s.cash.toFixed(2)} | Credit: Rs.${s.credit.toFixed(2)} | Cheque: Rs.${s.cheque.toFixed(2)}`,`Recovery: Rs.${s.recovery.toFixed(2)} | Total Cash: Rs.${s.totalCash.toFixed(2)}`];
-  if(includeCompDisc){lines.push(`Company Discount (${s.compPct}%): Rs.${s.compDiscRs.toFixed(2)}`);lines.push(`Discount + Exp: Rs.${(s.discVal+s.expVal).toFixed(2)}`)}
-  lines.push("",COMPANY_INFO.thanks);
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/plain"}));a.download=filename;a.click();
+function downloadDaySummary(){
+  if(!logged)return;
+  const d=drvDaySumDate.value||today(),s=buildPeriodSummaryData(logged,d,false);
+  const txt=[COMPANY_INFO.name,COMPANY_INFO.address,`Reg: ${COMPANY_INFO.regNo}`,`Telephone: ${COMPANY_INFO.telephone} | WhatsApp: ${COMPANY_INFO.whatsapp}`,"DAY SUMMARY",`Date: ${d} | Lorry: ${logged}`,`Bills Count: ${s.billsCount} | Free: ${s.freeQtyTotal} | Exp: ${s.expQtyTotal}`,...s.products.map(p=>`${p.name}: Qty ${p.qty} | Free ${p.freeQty} | Exp ${p.expQty} x ${p.price.toFixed(2)} = ${p.total.toFixed(2)}`),`Achieved: Rs.${s.achieved.toFixed(2)}`,`Cash: Rs.${s.cash.toFixed(2)}`,`Credit: Rs.${s.credit.toFixed(2)}`,`Cheque: Rs.${s.cheque.toFixed(2)}`,`Credit Recovery: Rs.${s.recovery.toFixed(2)}`,`TOTAL CASH: Rs.${s.totalCash.toFixed(2)}`].join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_DaySummary_${logged}_${d}.txt`;a.click();
 }
-function downloadDaySummary(){if(!logged)return;const d=drvDaySumDate.value||today();downloadSummaryText(`KTI_DaySummary_${logged}_${d}.txt`,"DAY SUMMARY",d,logged,buildPeriodSummaryData(logged,d,false),false)}
-function downloadMonthlySummary(){if(!logged)return;const ym=drvMonthSumInput.value||month();downloadSummaryText(`KTI_MonthlySummary_${logged}_${ym}.txt`,"MONTHLY SUMMARY",ym,logged,buildPeriodSummaryData(logged,ym,true),true)}
+function downloadMonthlySummary(){
+  if(!logged)return;
+  const ym=drvMonthSumInput.value||month(),s=buildPeriodSummaryData(logged,ym,true);
+  const txt=[COMPANY_INFO.name,COMPANY_INFO.address,`Reg: ${COMPANY_INFO.regNo}`,`Telephone: ${COMPANY_INFO.telephone} | WhatsApp: ${COMPANY_INFO.whatsapp}`,"MONTHLY SUMMARY",`Month: ${ym} | Lorry: ${logged}`,`Bills Count: ${s.billsCount} | Free: ${s.freeQtyTotal} | Exp: ${s.expQtyTotal}`,...s.products.map(p=>`${p.name}: Qty ${p.qty} | Free ${p.freeQty} | Exp ${p.expQty} x ${p.price.toFixed(2)} = ${p.total.toFixed(2)}`),`Achieved: Rs.${s.achieved.toFixed(2)}`,`Company Discount (${s.compPct}%): Rs.${s.compDiscRs.toFixed(2)}`,`Discount + Exp: Rs.${(s.discVal+s.expVal).toFixed(2)}`,`Cash: Rs.${s.cash.toFixed(2)}`,`Credit: Rs.${s.credit.toFixed(2)}`,`Cheque: Rs.${s.cheque.toFixed(2)}`,`Credit Recovery: Rs.${s.recovery.toFixed(2)}`,`TOTAL CASH: Rs.${s.totalCash.toFixed(2)}`].join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_MonthlySummary_${logged}_${ym}.txt`;a.click();
+}
 
 function renderDrvDash(){
   if(!logged)return;
-  const d=drvSummaryDate.value||today(),ym=d.slice(0,7),tMap=state.lorryTargets[`${logged}__${ym}`]||{};
-  const target=Object.values(tMap).reduce((s,o)=>s+(Number(o.qty)||0)*(Number(o.price)||0),0);
-  const dayS=buildPeriodSummaryData(logged,d,false),monS=buildPeriodSummaryData(logged,ym,true);
-  dStatTarget.textContent="Rs. "+target.toFixed(2);dStatAchieved.textContent="Rs. "+monS.achieved.toFixed(2);
-  dStatCompanyDisc.textContent=`${monS.compPct}% - Rs. ${monS.compDiscRs.toFixed(2)}`;
-  dStatDisc.textContent="Rs. "+(monS.discVal+monS.expVal).toFixed(2);
-  dStatCash.textContent="Rs. "+dayS.cash.toFixed(2);dStatCredit.textContent="Rs. "+dayS.credit.toFixed(2);
-  dStatCheque.textContent="Rs. "+dayS.cheque.toFixed(2);dStatRecovery.textContent="Rs. "+dayS.recovery.toFixed(2);
-  dStatTotalCash.textContent="Rs. "+dayS.totalCash.toFixed(2);
-  const bills=state.driverBills.filter(b=>b.lorry===logged&&b.date===d);
-  drvDateSummaryBody.innerHTML=bills.map(b=>`<tr><td>${esc(b.shop)}</td><td>${esc(b.route)}</td><td>${esc(b.payType)}</td><td class="num">Rs.${(Number(b.discountTotal||0)+Number(b.expiredTotal||0)).toFixed(2)}</td><td class="num">Rs.${Number(b.netTotal||0).toFixed(2)}</td><td><button class="sm" onclick="openSavedReceipt('${b.id}')">Receipt</button></td></tr>`).join("")||`<tr><td colspan="6" class="muted">No bills on ${d}</td></tr>`;
+  const d=drvSummaryDate.value||today(),ym=d.slice(0,7);
+  const allLorryBills=state.driverBills.filter(b=>b.lorry===logged);
+  const mb=allLorryBills.filter(b=>b.date.startsWith(ym));
+  const tm=state.lorryTargets?.[`${logged}__${ym}`]||{};
+  const targetRs=Object.values(tm).reduce((s,o)=>(s+(+o.qty||0)*(+o.price||0)),0);
+  const achRs=mb.reduce((s,b)=>s+billAchievedValue(b),0);
+
+  const rawDisc=state.companyDiscounts?.[`${logged}__${ym}`];
+  const compPct=Number(typeof rawDisc==="object"&&rawDisc!==null?rawDisc.pct:rawDisc)||0;
+  const compDiscRs=(achRs*compPct)/100;
+  const monthlyDiscAndExp=mb.reduce((s,b)=>s+Number(b.discountTotal||0)+Number(b.expiredTotal||0),0);
+
+  const db=allLorryBills.filter(b=>b.date===d);
+  const cash=db.reduce((s,b)=>s+Number(b.cashPaid||0),0);
+  const credit=db.reduce((s,b)=>s+Number(b.creditBalance||0),0);
+  const cheque=db.filter(b=>b.payType==="CHEQUE").reduce((s,b)=>s+Number(b.netTotal||0),0);
+  const rec=allLorryBills.reduce((s,b)=>s+normArr(b.recoveries).filter(r=>r.date===d).reduce((a,r)=>a+Number(r.amount||0),0),0);
+
+  dStatTarget.textContent="Rs."+targetRs.toFixed(2);
+  dStatAchieved.textContent="Rs."+achRs.toFixed(2);
+  dStatCompanyDisc.textContent=`${compPct}% - Rs. ${compDiscRs.toFixed(2)}`;
+  dStatDisc.textContent="Rs."+monthlyDiscAndExp.toFixed(2);
+  dStatCash.textContent="Rs."+cash.toFixed(2);
+  dStatCredit.textContent="Rs."+credit.toFixed(2);
+  dStatCheque.textContent="Rs."+cheque.toFixed(2);
+  dStatRecovery.textContent="Rs."+rec.toFixed(2);
+  dStatTotalCash.textContent="Rs."+(cash+rec).toFixed(2);
+
+  drvDateSummaryBody.innerHTML=db.map(b=>{
+    const info=b.payType==="CREDIT"?`CREDIT (Bal ${Number(b.creditBalance||0).toFixed(2)})`:(b.payType+(b.chequeNo?" #"+esc(b.chequeNo):""));
+    const de=Number(b.discountTotal||0)+Number(b.expiredTotal||0);
+    return`<tr><td>${esc(b.shop)}</td><td>${esc(b.route)}</td><td>${info}</td><td class="num">${de.toFixed(2)}</td><td class="num">${Number(b.netTotal||0).toFixed(2)}</td><td><button class="sm" onclick="viewPastReceipt('${b.id}')">View</button></td></tr>`;
+  }).join("")||`<tr><td colspan="6" class="muted">No bills for ${d}</td></tr>`;
 }
 
 function drvOpenMenu(){renderRoutes();showDrvScreen("drvScreenRoutes")}
-function addRoute(){const n=newRouteName.value.trim();if(!n||!logged)return;if(!state.driverRoutes.some(r=>r.lorry===logged&&r.name===n))state.driverRoutes.push({id:"rt_"+Date.now(),lorry:logged,name:n});newRouteName.value="";saveState();renderRoutes()}
-function renderRoutes(){const rs=state.driverRoutes.filter(r=>r.lorry===logged);drvRouteList.innerHTML=rs.map(r=>`<button type="button" class="primary" onclick="openRouteShops('${escA(r.name)}')">${esc(r.name)}</button>`).join("")||`<span class="muted">No routes yet</span>`}
-function openRouteShops(r){activeRoute=r;drvShopsTitle.textContent=`${logged} — ${r}`;renderRouteShops();showDrvScreen("drvScreenShops")}
+function addRoute(){const n=newRouteName.value.trim();if(!n||!logged)return;if(!state.driverRoutes.some(r=>r.lorry===logged&&r.name.toLowerCase()===n.toLowerCase()))state.driverRoutes.push({id:"rt_"+Date.now(),lorry:logged,name:n});newRouteName.value="";saveState();renderRoutes()}
+function renderRoutes(){const list=state.driverRoutes.filter(r=>r.lorry===logged);drvRouteList.innerHTML=list.map(r=>`<button type="button" class="primary" onclick="openRouteShops('${escA(r.name)}')">${esc(r.name)}</button>`).join("")||`<span class="muted">No routes yet. Add one above.</span>`}
+function openRouteShops(route){activeRoute=route;drvShopsTitle.textContent="Shops — "+route;renderRouteShops();showDrvScreen("drvScreenShops")}
 function saveShopInRoute(){const n=shopNameInput.value.trim();if(!n||!logged||!activeRoute)return;state.driverShops.push({id:"sh_"+Date.now(),lorry:logged,route:activeRoute,shop:n,address:shopAddrInput.value.trim(),phone:shopPhoneInput.value.trim()});shopNameInput.value=shopAddrInput.value=shopPhoneInput.value="";saveState();renderRouteShops()}
-function renderRouteShops(){const ss=state.driverShops.filter(s=>s.lorry===logged&&s.route===activeRoute);drvRouteShopsBody.innerHTML=ss.map(s=>`<tr><td><a href="#" class="shop-link" onclick="openShopDetail('${s.id}');return false">${esc(s.shop)}</a></td><td>${esc(s.address||"")}</td><td>${esc(s.phone||"")}</td><td><button class="danger sm" onclick="state.driverShops=state.driverShops.filter(x=>x.id!=='${s.id}');saveState();renderRouteShops()">Del</button></td></tr>`).join("")||`<tr><td colspan="4" class="muted">No shops</td></tr>`}
-function shopCreditBalance(shopId){return state.driverBills.filter(b=>b.shopId===shopId).reduce((s,b)=>s+(Number(b.creditBalance)||0),0)}
-function openShopDetail(id){
-  activeShopId=id;const s=state.driverShops.find(x=>x.id===id);if(!s)return;
-  shopDetailTitle.textContent=s.shop;shopDetailSub.textContent=`${s.route} · ${s.address||""} · ${s.phone||""}`;
-  const bal=shopCreditBalance(id);shopCreditDot.className="dot "+(bal>0?"red":"green");
-  showShopSub("subSummary");renderShopBills();renderShopCredit();
-  editShopAddr.value=s.address||"";editShopPhone.value=s.phone||"";showDrvScreen("drvScreenShopDetail");
+function renderRouteShops(){const list=state.driverShops.filter(s=>s.lorry===logged&&s.route===activeRoute);drvRouteShopsBody.innerHTML=list.map(s=>`<tr><td><a href="#" class="shop-link" onclick="openShopDetail('${s.id}');return false">${esc(s.shop)}</a></td><td>${esc(s.address||"-")}</td><td>${esc(s.phone||"-")}</td><td><button class="sm" onclick="openShopDetail('${s.id}')">Open</button></td></tr>`).join("")||`<tr><td colspan="4" class="muted">No shops yet</td></tr>`}
+
+function openShopDetail(id){activeShopId=id;const s=state.driverShops.find(x=>x.id===id);if(!s)return;shopDetailTitle.textContent=s.shop;shopDetailSub.textContent=`${s.route} · ${s.phone||""}`;editShopAddr.value=s.address||"";editShopPhone.value=s.phone||"";const unpaid=state.driverBills.filter(b=>b.shopId===id&&b.payType==="CREDIT"&&!b.creditPaid&&Number(b.creditBalance||0)>0);shopCreditDot.className="dot "+(unpaid.length?"red":"green");renderShopBills(id);renderShopCredit(id);showShopSub("subSummary");showDrvScreen("drvScreenShopDetail")}
+function showShopSub(id){document.querySelectorAll(".shop-sub").forEach(x=>x.style.display=x.id===id?"block":"none")}
+function updateShopInfo(){const s=state.driverShops.find(x=>x.id===activeShopId);if(!s)return;s.address=editShopAddr.value.trim();s.phone=editShopPhone.value.trim();saveState();showMsg("Shop info saved")}
+function renderShopBills(sid){const list=state.driverBills.filter(b=>b.shopId===sid);shopBillsHistoryBody.innerHTML=list.map(b=>{const itemsTxt=normArr(b.items).map(i=>`${i.name}(${i.qty}${i.freeQty?`+${i.freeQty}F`:""}${i.expQty?`/${i.expQty}E`:""})`).join(", ");const expSum=normArr(b.items).reduce((a,i)=>a+(i.expQty||0),0);const pt=b.payType==="CREDIT"&&Number(b.cashPaid||0)>0?`CREDIT (Cash ${Number(b.cashPaid).toFixed(0)})`:b.payType;return`<tr><td>${b.date}${b.time?` <small class="muted">${esc(b.time)}</small>`:""}</td><td>${esc(itemsTxt)}</td><td class="num">${Number(b.discountTotal||0).toFixed(2)}</td><td class="num">${expSum}</td><td class="num">${Number(b.netTotal||0).toFixed(2)}</td><td>${pt}</td></tr>`}).join("")||`<tr><td colspan="6" class="muted">No bills yet</td></tr>`}
+function renderShopCredit(sid){
+  const unpaid=state.driverBills.filter(b=>b.shopId===sid&&b.payType==="CREDIT"&&!b.creditPaid&&Number(b.creditBalance||0)>0);
+  shopCreditBody.innerHTML=unpaid.map(b=>`<tr><td>${b.date}</td><td>${esc(b.billNo||b.id)}</td><td class="num">Rs.${Number(b.creditBalance||0).toFixed(2)}</td><td><input id="rec_${b.id}" type="number" min="0" step="any" style="width:95px" placeholder="Amt" onkeydown="if(event.key==='Enter')recoverCreditBill('${b.id}')"> <button type="button" class="success sm" onclick="recoverCreditBill('${b.id}')">Enter</button></td></tr>`).join("")||`<tr><td colspan="4" class="muted">No pending credit</td></tr>`;
 }
-function showShopSub(id){document.querySelectorAll(".shop-sub").forEach(el=>el.style.display=el.id===id?"block":"none")}
-function updateShopInfo(){const s=state.driverShops.find(x=>x.id===activeShopId);if(!s)return;s.address=editShopAddr.value.trim();s.phone=editShopPhone.value.trim();saveState();shopDetailSub.textContent=`${s.route} · ${s.address||""} · ${s.phone||""}`;showMsg("Updated")}
-function renderShopBills(){const bs=state.driverBills.filter(b=>b.shopId===activeShopId);shopBillsHistoryBody.innerHTML=bs.map(b=>`<tr><td>${b.date}</td><td>${normArr(b.items).map(i=>`${esc(i.name)}x${i.qty}`).join(", ")}</td><td class="num">${Number(b.discountTotal||0).toFixed(2)}</td><td class="num">${Number(b.expiredTotal||0).toFixed(2)}</td><td class="num">Rs.${Number(b.netTotal||0).toFixed(2)}</td><td>${esc(b.payType)}</td></tr>`).join("")||`<tr><td colspan="6" class="muted">No bills</td></tr>`}
-function renderShopCredit(){
-  const bs=state.driverBills.filter(b=>b.shopId===activeShopId&&(Number(b.creditBalance)||0)>0);
-  shopCreditBody.innerHTML=bs.map(b=>`<tr><td>${b.date}</td><td>${esc(b.billNo||b.id.slice(-5))}</td><td class="num">Rs.${Number(b.creditBalance).toFixed(2)}</td><td><input type="number" min="0" max="${Number(b.creditBalance)}" step="any" style="width:95px" id="rec_${b.id}" placeholder="Amount"> <button class="success sm" onclick="payCredit('${b.id}')">Enter</button></td></tr>`).join("")||`<tr><td colspan="4" class="muted">No pending credit</td></tr>`;
-}
-function payCredit(billId){
-  const b=state.driverBills.find(x=>x.id===billId),inp=document.getElementById("rec_"+billId);if(!b||!inp)return;
-  const amt=Number(inp.value)||0,bal=Number(b.creditBalance)||0;
-  if(!(amt>0)||amt>bal)return showMsg("Enter valid credit payment",false);
-  b.creditBalance=+(bal-amt).toFixed(2);b.creditPaid=b.creditBalance<=0;
-  b.recoveries=normArr(b.recoveries);b.recoveries.push({date:today(),amount:amt});
+function recoverCreditBill(bid){
+  const b=state.driverBills.find(x=>x.id===bid);if(!b)return;
+  const inp=document.getElementById("rec_"+bid);
+  const amt=+inp?.value||0;
+  const bal=Number(b.creditBalance||0);
+  if(!(amt>0))return showMsg("Enter recovery amount",false);
+  const pay=Math.min(bal,amt);
+  const rem=+(bal-pay).toFixed(2);
+  const recDate=drvSummaryDate?.value||today();
+  b.creditBalance=rem;
+  b.recoveries=normArr(b.recoveries);
+  b.recoveries.push({date:recDate,amount:+pay.toFixed(2)});
   b.recoveredToday=b.recoveries.reduce((s,r)=>s+Number(r.amount||0),0);
-  saveState();renderShopCredit();renderDrvDash();const totalBal=shopCreditBalance(activeShopId);shopCreditDot.className="dot "+(totalBal>0?"red":"green");showMsg(`Recovered Rs.${amt.toFixed(2)}`);
+  if(rem<=0){b.creditPaid=true;b.creditBalance=0}
+  saveState();openShopDetail(activeShopId);renderDrvDash();
+  showMsg(rem>0?`Recovered Rs.${pay.toFixed(2)} (Left: Rs.${rem.toFixed(2)})`:`Credit bill settled!`);
 }
 
-function addCatalogProduct(){
-  const name=catalogProdName.value.trim(),price=Math.max(0,Number(catalogProdPrice.value)||0);
-  if(!name)return showMsg("Enter product name",false);
-  const existing=state.products.find(p=>p.name.toLowerCase()===name.toLowerCase());
-  if(existing){if(price>0)existing.price=price}
-  else state.products.push({id:"p_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),name,price,mainStorage:0});
-  catalogProdName.value=catalogProdPrice.value="";saveState();renderBillingGrid();showMsg("Product added to catalog");
-}
-function openBilling(){
-  const s=state.driverShops.find(x=>x.id===activeShopId);if(!s)return;
-  draftBillTime=nowTime();billingTitle.textContent=`Billing — ${s.shop}`;billingBillNo.textContent=`Bill #${Date.now().toString().slice(-6)} · ${today()} ${draftBillTime}`;
-  renderBillingGrid();showDrvScreen("drvScreenBilling");
-}
-function renderBillingGrid(){
-  billingGridBody.innerHTML=state.products.map(p=>`<tr data-pid="${p.id}"><td><strong>${esc(p.name)}</strong></td><td><input type="number" step="any" min="0" class="b-price" value="${Number(p.price||0)}" style="width:85px"></td><td><input type="number" step="any" min="0" class="b-qty" placeholder="0" style="width:70px"></td><td><input type="number" step="any" min="0" class="b-free" placeholder="0" style="width:70px"></td><td><input type="number" step="any" min="0" class="b-disc" placeholder="0" style="width:75px"></td><td><input type="number" step="any" min="0" class="b-exp" placeholder="0" style="width:70px"></td></tr>`).join("")||`<tr><td colspan="6" class="muted">No products. Add one above.</td></tr>`;
-}
-function clearBillingInputs(){billingGridBody.querySelectorAll("input").forEach(i=>{if(!i.classList.contains("b-price"))i.value=""})}
-function collectBillDraft(){
-  const s=state.driverShops.find(x=>x.id===activeShopId);if(!s)return null;
-  const items=[];let gross=0,discTotal=0,expTotal=0,netTotal=0;
-  billingGridBody.querySelectorAll("tr[data-pid]").forEach(tr=>{
-    const pid=tr.dataset.pid,prod=state.products.find(x=>x.id===pid);if(!prod)return;
-    const price=Math.max(0,Number(tr.querySelector(".b-price").value)||0),qty=Math.max(0,Number(tr.querySelector(".b-qty").value)||0),freeQty=Math.max(0,Number(tr.querySelector(".b-free").value)||0),disc=Math.max(0,Number(tr.querySelector(".b-disc").value)||0),expQty=Math.max(0,Number(tr.querySelector(".b-exp").value)||0);
-    if(qty<=0&&freeQty<=0&&expQty<=0)return;
-    const expAmt=expQty*price,lineGross=qty*price,lineNet=Math.max(0,lineGross-disc-expAmt);
-    gross+=lineGross;discTotal+=disc;expTotal+=expAmt;netTotal+=lineNet;
-    items.push({pid,name:prod.name,price,qty,freeQty,disc,expQty,expAmt,lineNet});
+function openBilling(){const s=state.driverShops.find(x=>x.id===activeShopId);if(!s)return;draftBillTime=nowTime();billingTitle.textContent="Billing — "+s.shop;billingBillNo.textContent="Bill #"+(Date.now().toString().slice(-6))+" · "+draftBillTime;renderBillingGrid();showDrvScreen("drvScreenBilling")}
+function addCatalogProduct(){const n=catalogProdName.value.trim();if(!n)return;const pr=Math.max(0,Number(catalogProdPrice.value)||0);const id="p_"+Date.now()+"_"+Math.random().toString(36).slice(2,5);state.products.push({id,name:n,price:pr,mainStorage:0});state.recipes[id]={};catalogProdName.value=catalogProdPrice.value="";saveState();renderBillingGrid();renderAll()}
+function renderBillingGrid(){billingGridBody.innerHTML=state.products.map(p=>`<tr data-pid="${p.id}"><td><strong>${esc(p.name)}</strong></td><td><input type="number" step="any" class="b-price" style="width:85px" value="${Number(p.price||0)}" placeholder="0"></td><td><input type="number" step="any" class="b-qty" style="width:70px" placeholder="0"></td><td><input type="number" step="any" class="b-free" style="width:70px" placeholder="0"></td><td><input type="number" step="any" class="b-disc" style="width:75px" placeholder="0"></td><td><input type="number" step="any" class="b-exp" style="width:70px" placeholder="0"></td></tr>`).join("")||`<tr><td colspan="6" class="muted">Add products first</td></tr>`}
+function clearBillingInputs(){billingGridBody.querySelectorAll("input").forEach(i=>{if(!i.classList.contains("b-price"))i.value=""});showMsg("Bill inputs cleared")}
+function collectBillItems(){
+  const rows=[...billingGridBody.querySelectorAll("tr[data-pid]")],items=[];
+  rows.forEach(tr=>{
+    const pid=tr.dataset.pid,p=state.products.find(x=>x.id===pid);
+    const pr=+tr.querySelector(".b-price").value||0,q=+tr.querySelector(".b-qty").value||0,fr=+tr.querySelector(".b-free").value||0,di=+tr.querySelector(".b-disc").value||0,ex=+tr.querySelector(".b-exp").value||0;
+    if(q>0||fr>0||ex>0){
+      const ld=di*q,ln=Math.max(0,q*pr-ld),le=ex*pr;
+      items.push({pid,name:p?.name||pid,price:pr,qty:q,freeQty:fr,discPerItem:di,lineDisc:ld,expQty:ex,lineExpVal:le,lineNet:ln});
+    }
   });
-  if(!items.length){showMsg("Enter Qty, Free, or Exp for at least one product",false);return null}
-  return{id:"bill_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),billNo:"INV-"+Date.now().toString().slice(-6),date:today(),time:draftBillTime||nowTime(),lorry:logged,route:s.route,shopId:s.id,shop:s.shop,shopAddr:s.address||"",shopPhone:s.phone||"",items,grossTotal:+gross.toFixed(2),discountTotal:+discTotal.toFixed(2),expiredTotal:+expTotal.toFixed(2),netTotal:+netTotal.toFixed(2),payType:"CASH",chequeNo:"",cashPaid:+netTotal.toFixed(2),creditBalance:0,creditPaid:true,recoveries:[],recoveredToday:0};
+  return items;
 }
-function openPaymentScreen(){const draft=collectBillDraft();if(!draft)return;lastReceipt=draft;partialCreditBox.style.display="none";partialCashWrap.style.display="none";chequeNoInput.style.display="none";receiptPreviewWrap.style.display="none";showDrvScreen("drvScreenPayment")}
-function selectPayType(type){
-  if(!lastReceipt)return;selectedPayType=type;partialCreditBox.style.display="none";
-  chequeNoInput.style.display=type==="CHEQUE"?"inline-block":"none";
-  const chNo=type==="CHEQUE"?chequeNoInput.value.trim():"";
-  lastReceipt={...lastReceipt,payType:type,chequeNo:chNo,cashPaid:type==="CASH"?lastReceipt.netTotal:0,creditBalance:0,creditPaid:true};
-  renderReceipt(lastReceipt);
+function openPaymentScreen(){const items=collectBillItems();if(!items.length)return showMsg("Enter Qty, Free, or Exp for at least 1 product",false);receiptPreviewWrap.style.display="none";partialCreditBox.style.display="none";partialCashWrap.style.display="none";chequeNoInput.style.display="none";showDrvScreen("drvScreenPayment")}
+
+function buildDraftBill(type,cashPaid,creditBalance){
+  const items=collectBillItems(),s=state.driverShops.find(x=>x.id===activeShopId);
+  const net=+items.reduce((a,b)=>a+b.lineNet,0).toFixed(2);
+  const disc=+items.reduce((a,b)=>a+b.lineDisc,0).toFixed(2);
+  const expVal=+items.reduce((a,b)=>a+(b.lineExpVal||0),0).toFixed(2);
+  const billNo=(billingBillNo.textContent.replace("Bill #","").split("·")[0]||Date.now().toString().slice(-6)).trim();
+  const billTime=draftBillTime||(draftBillTime=nowTime());
+  const chNo=type==="CHEQUE"?(chequeNoInput.value.trim()||"N/A"):"";
+  return{id:"b_"+Date.now(),billNo,date:today(),time:billTime,lorry:logged,route:activeRoute,shopId:activeShopId,shop:s?.shop||"Shop",phone:s?.phone||"",address:s?.address||"",payType:type,chequeNo:chNo,cashPaid:+Number(cashPaid||0).toFixed(2),creditBalance:+Number(creditBalance||0).toFixed(2),creditPaid:type==="CREDIT"?Number(creditBalance||0)<=0:true,recoveries:[],recoveredToday:0,items,netTotal:net,discountTotal:disc,expiredTotal:expVal};
 }
+
 function handleCreditPayClick(){
-  if(!lastReceipt)return;selectedPayType="CREDIT";chequeNoInput.style.display="none";receiptPreviewWrap.style.display="none";
-  partialCreditBox.style.display="block";partialCashWrap.style.display="none";partialCashInput.value="";
-  creditBillInfo.textContent=`Bill Total: Rs. ${Number(lastReceipt.netTotal).toFixed(2)} — Did the shop pay any cash now?`;
+  const items=collectBillItems();
+  const net=items.reduce((a,b)=>a+b.lineNet,0);
+  selectedPayType="CREDIT";
+  chequeNoInput.style.display="none";
+  receiptPreviewWrap.style.display="none";
+  partialCashWrap.style.display="none";
+  partialCashInput.value="";
+  creditBillInfo.textContent=`Bill Total: Rs. ${net.toFixed(2)} — Any cash paid now?`;
+  partialCreditBox.style.display="block";
 }
-function applyCreditChoice(hasPartial){
-  if(!lastReceipt)return;let paid=0;
-  if(hasPartial){paid=Math.max(0,Math.min(Number(lastReceipt.netTotal),Number(partialCashInput.value)||0));if(!(paid>0))return showMsg("Enter partial cash amount",false)}
-  const bal=+(Number(lastReceipt.netTotal)-paid).toFixed(2);
-  lastReceipt={...lastReceipt,payType:"CREDIT",chequeNo:"",cashPaid:+paid.toFixed(2),creditBalance:bal,creditPaid:bal<=0};
-  partialCreditBox.style.display="none";renderReceipt(lastReceipt);
+
+function applyCreditChoice(hasPartialCash){
+  const items=collectBillItems();
+  const net=+items.reduce((a,b)=>a+b.lineNet,0).toFixed(2);
+  let cash=0;
+  if(hasPartialCash){
+    cash=+partialCashInput.value||0;
+    if(!(cash>0)||cash>=net)return showMsg("Enter cash amount greater than 0 and less than total",false);
+  }
+  const bal=+(net-cash).toFixed(2);
+  lastReceipt=buildDraftBill("CREDIT",cash,bal);
+  partialCreditBox.style.display="none";
+  renderReceipt(lastReceipt);receiptPreviewWrap.style.display="block";
 }
+
+function selectPayType(type){
+  selectedPayType=type;
+  partialCreditBox.style.display="none";
+  chequeNoInput.style.display=type==="CHEQUE"?"inline-block":"none";
+  const items=collectBillItems(),net=+items.reduce((a,b)=>a+b.lineNet,0).toFixed(2);
+  lastReceipt=buildDraftBill(type,type==="CASH"?net:0,0);
+  renderReceipt(lastReceipt);receiptPreviewWrap.style.display="block";
+}
+
 function renderReceipt(b){
-  const rows=normArr(b.items).map(it=>`<tr><td>${esc(it.name)}</td><td class="num">${it.qty}</td><td class="num">${it.freeQty||0}</td><td class="num">${it.expQty||0}</td><td class="num">${Number(it.disc||0).toFixed(2)}</td><td class="num">${Number(it.lineNet).toFixed(2)}</td></tr>`).join("");
-  const payBadge=b.payType==="CHEQUE"?`CHEQUE (${b.chequeNo||"N/A"})`:b.payType;
-  const creditLine=b.payType==="CREDIT"?`<div style="display:flex;justify-content:space-between;font-size:12px"><span>Cash Paid Now</span><span>Rs. ${Number(b.cashPaid||0).toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#b45309"><span>Credit Balance</span><span>Rs. ${Number(b.creditBalance||0).toFixed(2)}</span></div>`:"";
-  receiptBox.innerHTML=`${companyHeaderHtml("receiptLogoBox",`Bill: ${b.billNo} · ${b.date} ${b.time||""}`)}<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div><strong>${esc(b.shop)}</strong><div style="font-size:11px;color:#475569">${esc(b.route)} · ${esc(b.lorry)}</div></div><span class="receipt-badge">${esc(payBadge)}</span></div><table style="width:100%;font-size:11px;color:#0f172a;border-collapse:collapse"><thead><tr><th style="color:#334155">Item</th><th class="num" style="color:#334155">Qty</th><th class="num" style="color:#334155">Free</th><th class="num" style="color:#334155">Exp</th><th class="num" style="color:#334155">Disc</th><th class="num" style="color:#334155">Net</th></tr></thead><tbody>${rows}</tbody></table><hr style="border:0;border-top:1px dashed #94a3b8;margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>Discount</span><span>Rs. ${Number(b.discountTotal||0).toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Expired Deducted</span><span>Rs. ${Number(b.expiredTotal||0).toFixed(2)}</span></div>${creditLine}<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-top:4px"><span>NET TOTAL</span><span>Rs. ${Number(b.netTotal||0).toFixed(2)}</span></div><div class="sig-line">Authorized Signature</div><div class="receipt-thanks">${esc(COMPANY_INFO.thanks)}</div>`;
-  mountKtiLogo(document.getElementById("receiptLogoBox"));receiptPreviewWrap.style.display="block";
+  const tStr=b.time||draftBillTime||nowTime();
+  const expRow=Number(b.expiredTotal||0)>0
+    ?`<div style="display:flex;justify-content:space-between;font-size:12px"><span>Expired Value</span><span>Rs. ${Number(b.expiredTotal||0).toFixed(2)}</span></div>`
+    :"";
+  const payRows=b.payType==="CREDIT"
+    ?`<div style="display:flex;justify-content:space-between;font-size:12px"><span>Cash Paid</span><span>Rs. ${Number(b.cashPaid||0).toFixed(2)}</span></div>
+       <div style="display:flex;justify-content:space-between;font-size:12px"><span>Credit Balance</span><span>Rs. ${Number(b.creditBalance||0).toFixed(2)}</span></div>`
+    :"";
+  receiptBox.innerHTML=`${companyHeaderHtml("receiptLogoBox",`Bill #${b.billNo} · ${b.date} · ${tStr}`)}<div style="font-size:12px;margin-bottom:8px"><strong>${esc(b.shop)}</strong> (${esc(b.route)})<br>${esc(b.address||"")} ${esc(b.phone||"")}</div><table style="width:100%;font-size:12px;color:#0f172a;border-collapse:collapse"><thead><tr><th style="color:#334155">Item</th><th class="num" style="color:#334155">Qty</th><th class="num" style="color:#334155">Free</th><th class="num" style="color:#334155">Price</th><th class="num" style="color:#334155">Net</th></tr></thead><tbody>${normArr(b.items).map(i=>`<tr><td>${esc(i.name)}${i.expQty?` <small>(Exp ${i.expQty})</small>`:""}</td><td class="num">${i.qty}</td><td class="num">${Number(i.freeQty||0)}</td><td class="num">${i.price}</td><td class="num">${i.lineNet.toFixed(2)}</td></tr>`).join("")}</tbody></table><hr style="border:0;border-top:1px dashed #94a3b8;margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>Discount</span><span>Rs. ${Number(b.discountTotal||0).toFixed(2)}</span></div>${expRow}${payRows}<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-top:4px"><span>TOTAL</span><span>Rs. ${Number(b.netTotal||0).toFixed(2)}</span></div><div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><span class="receipt-badge">${b.payType}${b.chequeNo?" · Cheque #"+esc(b.chequeNo):""}</span><span style="font-size:11px;color:#475569">${esc(b.lorry)}</span></div><div class="receipt-thanks">${esc(COMPANY_INFO.thanks)}</div><div class="sig-line">Customer Signature</div>`;
+  mountKtiLogo(document.getElementById("receiptLogoBox"));
 }
-function openSavedReceipt(id){const b=state.driverBills.find(x=>x.id===id);if(!b)return;lastReceipt=b;renderReceipt(b);showDrvScreen("drvScreenPayment")}
-function finalizeAndPrintBill(){
+
+function viewPastReceipt(bid){const b=state.driverBills.find(x=>x.id===bid);if(!b)return;lastReceipt=b;partialCreditBox.style.display="none";renderReceipt(b);receiptPreviewWrap.style.display="block";showDrvScreen("drvScreenPayment")}
+async function finalizeAndPrintBill(){
   if(!lastReceipt)return;
-  const idx=state.driverBills.findIndex(x=>x.id===lastReceipt.id),saved={...lastReceipt};
-  if(idx>-1)state.driverBills[idx]=saved;else state.driverBills.unshift(saved);
-  lastReceipt=saved;renderReceipt(saved);renderDrvDash();
+  if(lastReceipt.payType==="CHEQUE")lastReceipt.chequeNo=chequeNoInput.value.trim()||lastReceipt.chequeNo||"N/A";
+  const saved=state.driverBills.find(x=>x.id===lastReceipt.id);
+  if(!saved){
+    if(!lastReceipt.date)lastReceipt.date=today();
+    if(!lastReceipt.time)lastReceipt.time=draftBillTime||nowTime();
+    const remMap=getLorryRemainingMap(lastReceipt.lorry,lastReceipt.date);
+    for(const it of normArr(lastReceipt.items)){
+      const need=(Number(it.qty)||0)+(Number(it.freeQty)||0)+(Number(it.expQty)||0);
+      const curRem=remMap[it.pid]?.remaining??0;
+      if(need>0&&curRem<need){
+        const pName=state.products.find(p=>p.id===it.pid)?.name||it.name||it.pid;
+        return showMsg(`Low lorry stock for ${pName}: Remaining ${curRem}, Need ${need}`,false);
+      }
+    }
+    state.driverBills.unshift(lastReceipt);
+  }else{
+    lastReceipt=saved;
+  }
+  renderReceipt(lastReceipt);
+  await saveState();renderDrvDash();renderSummary();renderDrvProducts();
   const pa=document.getElementById("printArea");
-  pa.innerHTML=receiptBox.outerHTML;mountKtiLogo(pa.querySelector(".receipt-logo"));pa.style.display="block";
-  const cleanup=()=>{pa.style.display="none";pa.innerHTML=""};
-  window.addEventListener("afterprint",cleanup,{once:true});
-  window.print();setTimeout(cleanup,1500);
-  saveState();
+  pa.innerHTML=receiptBox.outerHTML;
+  mountKtiLogo(pa.querySelector(".receipt-logo"));
+  pa.style.display="block";
+  const cleanup=()=>{pa.style.display="none";pa.innerHTML="";window.removeEventListener("afterprint",cleanup)};
+  window.addEventListener("afterprint",cleanup);
+  setTimeout(()=>{window.print();setTimeout(cleanup,1500)},80);
 }
-function downloadReceiptFile(){
-  if(!lastReceipt)return;const b=lastReceipt;
-  const lines=[COMPANY_INFO.name,COMPANY_INFO.address,`Reg: ${COMPANY_INFO.regNo}`,`Telephone: ${COMPANY_INFO.telephone} | WhatsApp: ${COMPANY_INFO.whatsapp}`,`Bill: ${b.billNo} | Date: ${b.date} ${b.time||""}`,`Shop: ${b.shop} (${b.route}) | Lorry: ${b.lorry}`,`Payment: ${b.payType}${b.chequeNo?" #"+b.chequeNo:""}`,"----------------------------------------",...normArr(b.items).map(it=>`${it.name} | Qty:${it.qty} Free:${it.freeQty||0} Exp:${it.expQty||0} Disc:${it.disc||0} | Net:Rs.${Number(it.lineNet).toFixed(2)}`),"----------------------------------------",`Discount: Rs.${Number(b.discountTotal||0).toFixed(2)}`,`Expired: Rs.${Number(b.expiredTotal||0).toFixed(2)}`,...(b.payType==="CREDIT"?[`Cash Paid: Rs.${Number(b.cashPaid||0).toFixed(2)}`,`Credit Balance: Rs.${Number(b.creditBalance||0).toFixed(2)}`]:[]),`NET TOTAL: Rs.${Number(b.netTotal||0).toFixed(2)}`,"","Authorized Signature: ____________________",COMPANY_INFO.thanks];
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/plain"}));a.download=`${b.billNo}.txt`;a.click();
-}
+function downloadReceiptFile(){if(!lastReceipt)return;const b=lastReceipt,txt=[COMPANY_INFO.name,COMPANY_INFO.address,`Reg: ${COMPANY_INFO.regNo}`,`Telephone: ${COMPANY_INFO.telephone} | WhatsApp: ${COMPANY_INFO.whatsapp}`,`Bill #${b.billNo} | ${b.date} ${b.time||""} | ${b.lorry}`,`Shop: ${b.shop} (${b.route})`,`Payment: ${b.payType}${b.chequeNo?" #"+b.chequeNo:""}`,...normArr(b.items).map(i=>`${i.name} | Qty ${i.qty} | Free ${Number(i.freeQty||0)} | Exp ${Number(i.expQty||0)} @ ${i.price} = ${i.lineNet.toFixed(2)}`),`Discount: Rs.${Number(b.discountTotal||0).toFixed(2)}`,...(Number(b.expiredTotal||0)>0?[`Expired Value: Rs.${Number(b.expiredTotal||0).toFixed(2)}`]:[]),...(b.payType==="CREDIT"?[`Cash Paid: Rs.${Number(b.cashPaid||0).toFixed(2)}`,`Credit Balance: Rs.${Number(b.creditBalance||0).toFixed(2)}`]:[]),`TOTAL: Rs.${Number(b.netTotal||0).toFixed(2)}`,COMPANY_INFO.thanks,"Customer Signature: ____________________"].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=`KTI_Bill_${b.billNo}.txt`;a.click()}
 
-function exportCSV(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["Date,Lorry,Shop,Type,Cash,Credit,Net,Exp\n"+state.driverBills.map(b=>`${b.date},"${b.lorry}","${b.shop}",${b.payType},${b.cashPaid||0},${b.creditBalance||0},${b.netTotal||0},${b.expiredTotal||0}`).join("\n")],{type:"text/csv"}));a.download=`kti_erp_${today()}.csv`;a.click()}
+function exportCSV(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([["Date,Time,Lorry,Shop,Type,Cash,CreditBal,Net,Disc,ExpVal",...state.driverBills.map(b=>`${b.date},"${b.time||""}","${b.lorry}","${b.shop}",${b.payType},${b.cashPaid||0},${b.creditBalance||0},${b.netTotal},${b.discountTotal},${b.expiredTotal||0}`)].join("\n")],{type:"text/csv"}));a.download=`kti_erp_${today()}.csv`;a.click()}
 function backupJSON(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));a.download=`kti_backup_${today()}.json`;a.click()}
-function restoreJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{state={...empty(),...JSON.parse(r.result)};normalizeState();saveState();renderAll();showMsg("Restored")}catch{showMsg("Invalid JSON",false)}};r.readAsText(f)}
+function restoreJSON(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{state={...empty(),...JSON.parse(r.result)};normalizeState();saveState();checkLowStockAlerts();renderAll();showMsg("Restored")}catch{showMsg("Invalid file",false)}};r.readAsText(f);e.target.value=""}
 
-function applyMobileAppMode(){
-  if(!IS_MOB)return;
-  document.body.classList.add("mobile-driver-mode");
-  document.querySelectorAll("#mainNavTabs .tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab==="mobile"));
-  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id==="mobile"));
-  if(drvHeaderBackBtn)drvHeaderBackBtn.style.display="none";
-  if(drvDashBackBtn)drvDashBackBtn.style.display="none";
-  if(!logged)showDrvScreen("drvScreenLogin",false);
-}
-
-function renderAll(){
-  try{normalizeState();renderProdEntry();renderFullProds();renderProdPrices();renderDateSearch();renderProdLogs();renderRawStock();renderRecipeSelects();renderRecipeEditor();renderLowStockReminder();renderRemarks();renderDailyCost();renderExpenses();renderLorries();renderTargets();renderLorryLogs();renderSummary();renderLorryMap();if(logged)renderDrvDash();applyMobileAppMode()}catch(err){console.error(err)}
-}
+function renderAll(){try{normalizeState();renderProdEntry();renderFullProds();renderProdPrices();renderDateSearch();renderProdLogs();renderRawStock();renderRecipeSelects();renderRecipeEditor();renderLowStockReminder();renderRemarks();renderDailyCost();renderExpenses();renderLorryLogs();renderSummary();renderLorries();renderTargets();renderLorryMap();updateQr();if(logged){renderDrvDash();renderDrvProducts()}}catch(err){showMsg("Render error: "+(err?.message||err),false)}}
 
 syncRealLifeDates(true);
-state.firebaseUrl=cleanFb(state.firebaseUrl)||DEFAULT_FB;
-firebaseUrlInput.value=state.firebaseUrl;
-const savedMobUrl=localStorage.getItem(URL_KEY);
-mobileUrlInput.value=ensureMobileParam(savedMobUrl||(location.origin+location.pathname+"?mode=mobile"));
-if(savedMobUrl&&savedMobUrl!==mobileUrlInput.value)localStorage.setItem(URL_KEY,mobileUrlInput.value);
-updateQr();renderAll();pullCloud(false);flushPendingSmsQueue();
+state.firebaseUrl=cleanFb(state.firebaseUrl)||DEFAULT_FB;firebaseUrlInput.value=state.firebaseUrl;mobileUrlInput.value=localStorage.getItem(URL_KEY)||location.href.split("?")[0];
+if(IS_MOB){mainNavTabs.style.display=btnExport.style.display=btnBackup.style.display=btnRestore.style.display=pcMobileAdminArea.style.display="none";document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));mobile.classList.add("active");appHeaderTitle.textContent=COMPANY_INFO.name;showDrvScreen("drvScreenLogin",false)}
+loadRemark();renderAll();pullCloud(false);flushPendingSmsQueue();
 window.addEventListener("online",()=>{flushPendingSmsQueue();pullCloud(false)});
-setInterval(()=>{if(!document.hidden){if(syncRealLifeDates(false))renderAll();pullCloud(false);flushPendingSmsQueue()}},30000);
+setInterval(()=>{if(!document.hidden){if(syncRealLifeDates(false))renderAll();pullCloud(false);flushPendingSmsQueue()}},10000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(syncRealLifeDates(false))renderAll();pullCloud(false);flushPendingSmsQueue()}});
 </script>
 </body>
