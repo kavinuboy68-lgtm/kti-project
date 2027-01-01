@@ -1,169 +1,160 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KTI FOOD PRODUCT — ERP</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <style>
-    :root{
-      --bg:#0b1220;--panel:#111a2e;--panel2:#16223b;--border:#263654;
-      --text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--ok:#22c55e;
-      --warn:#f59e0b;--danger:#ef4444
-    }
-    *{box-sizing:border-box}
-    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
-    header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
-    .brand{display:flex;align-items:center;gap:10px}
-    .brand-logo{width:38px;height:38px;border-radius:8px;background:#fff;padding:3px;display:flex;align-items:center;justify-content:center}
-    nav{display:flex;flex-wrap:wrap;gap:6px}
-    .tab-btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);padding:7px 12px;border-radius:8px;cursor:pointer;font-size:13px}
-    .tab-btn.active{background:var(--accent);color:#06121f;font-weight:700;border-color:var(--accent)}
-    main{max-width:1320px;margin:0 auto;padding:16px}
-    .tab-panel{display:none}.tab-panel.active{display:block}
-    .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
-    .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-    .grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
-    .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
-    h2,h3{margin:0 0 10px}
-    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
-    label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
-    input,select,textarea{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:13px}
-    button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:13px}
-    button.primary{background:#0284c7;border-color:#0284c7;color:#fff}
-    button.success{background:#16a34a;border-color:#16a34a;color:#fff}
-    button.warn{background:#d97706;border-color:#d97706;color:#fff}
-    button.danger{background:#dc2626;border-color:#dc2626;color:#fff}
-    button.sm{padding:4px 9px;font-size:12px}
-    .tbl-wrap{overflow-x:auto}
-    table{width:100%;border-collapse:collapse;font-size:13px}
-    th,td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:left}
-    th.num,td.num{text-align:right}
-    .muted{color:var(--muted);font-size:12px}
-    .stat-box{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px}
-    .stat-box .lbl{font-size:11px;color:var(--muted)}
-    .stat-box .val{font-size:17px;font-weight:700;margin-top:3px}
-    .badge{padding:4px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--border);font-size:12px}
-    .msg{padding:6px 10px;border-radius:8px;font-size:12px;display:none}
-    .msg.ok{display:inline-block;background:#14532d;color:#bbf7d0}
-    .msg.err{display:inline-block;background:#7f1d1d;color:#fecaca}
-    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
-    .modal-backdrop.open{display:flex}
-    .modal{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;width:100%;max-width:440px}
-    #lorryMapCanvas{height:340px;border-radius:10px;overflow:hidden;border:1px solid var(--border);margin-top:8px}
-    .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
-    .dot.green{background:var(--ok)}.dot.red{background:var(--danger)}
-
-    /* Route athule shop links - White */
-    #drvScreenShops a.shop-link,
-    #drvRouteShopsBody a.shop-link,
-    a.shop-link{
-      color:#ffffff !important;
-      font-weight:600;
-      text-decoration:underline;
-    }
-    a.shop-link:hover{color:#e2e8f0 !important}
-
-    .receipt-box{background:#ffffff;color:#0f172a;border-radius:10px;padding:14px;max-width:480px;margin:0 auto}
-    .receipt-head{display:flex;gap:10px;align-items:center;border-bottom:1px dashed #94a3b8;padding-bottom:8px;margin-bottom:8px}
-    .receipt-logo{width:54px;height:54px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-    .receipt-logo img{max-width:100%;max-height:100%;display:none}
-    .receipt-badge{background:#0f172a;color:#fff;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700}
-    .sig-line{margin-top:18px;border-top:1px solid #334155;padding-top:4px;font-size:11px;text-align:right}
-    .receipt-thanks{margin-top:10px;font-size:11px;text-align:center;color:#334155}
-    @media print{
-      body > *:not(#printArea){display:none !important}
-      #printArea{display:block !important;padding:0;margin:0}
-    }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KTI FOOD PRODUCT — ERP & Mobile Lorry System</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<style>
+:root{--bg:#070d1a;--panel:#0f172a;--card:#172236;--border:#2b3b55;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--ok:#22c55e;--warn:#d97706;--danger:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at 12% 0%,rgba(56,189,248,.14),transparent 36%),radial-gradient(circle at 90% 10%,rgba(34,197,94,.1),transparent 32%),var(--bg);color:var(--text);min-height:100vh}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;background:rgba(15,23,42,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-logo{width:76px;height:44px;border-radius:10px;background:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35);position:relative;overflow:hidden;flex:0 0 auto;padding:2px}
+.brand-logo svg,.receipt-logo svg{width:100%;height:100%;display:block}
+.brand-logo img,.receipt-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;display:none}
+.brand-text h1{margin:0;font-size:17px;letter-spacing:.2px;line-height:1.15}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#syncBadge{padding:4px 9px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-size:11px;font-weight:600}
+button,input,select,textarea{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:7px 11px;font-size:13px;transition:border-color .15s,transform .1s}
+input[readonly],input:disabled{opacity:.72;background:#0d1526;cursor:not-allowed}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--accent);transform:translateY(-1px)}
+.primary{background:linear-gradient(135deg,#0284c7,#0ea5e9);border-color:#0ea5e9}
+.success{background:linear-gradient(135deg,#15803d,#22c55e);border-color:#22c55e;color:#052e16}
+.warn{background:#b45309;border-color:#d97706}
+.danger{background:#991b1b;border-color:#ef4444}
+.sm{padding:5px 9px;font-size:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px 0;background:rgba(15,23,42,.75);border-bottom:1px solid var(--border)}
+.tab-btn{border-bottom:none;border-radius:10px 10px 0 0;opacity:.72;background:rgba(23,34,54,.65)}
+.tab-btn.active{background:var(--bg);border-color:var(--accent);opacity:1}
+main{max-width:1360px;margin:0 auto;padding:18px}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
+.card{background:linear-gradient(180deg,rgba(15,23,42,.95),rgba(15,23,42,.82));border:1px solid var(--border);border-radius:14px;padding:15px;margin-bottom:14px;box-shadow:0 10px 26px rgba(0,0,0,.22)}
+.card h2,.card h3{margin:0 0 11px;font-size:15px;display:flex;align-items:center;gap:7px}
+.card h2::before{content:"";width:4px;height:15px;border-radius:4px;background:linear-gradient(180deg,#38bdf8,#22c55e);display:inline-block}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:10px}
+label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid rgba(51,65,85,.7);padding:7px 8px;text-align:left}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:12px}
+.msg{padding:10px 13px;border-radius:10px;margin-bottom:12px;font-size:13px;display:none}
+.msg.ok{display:block;background:rgba(34,197,94,.15);border:1px solid var(--ok)}
+.msg.err{display:block;background:rgba(239,68,68,.15);border:1px solid var(--danger)}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px}
+.stat-box .lbl{font-size:11px;color:var(--muted)}
+.stat-box .val{font-size:18px;font-weight:800;margin-top:3px;color:#e0f2fe}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.dot.red{background:#ef4444;box-shadow:0 0 8px #ef4444}
+.dot.green{background:#22c55e;box-shadow:0 0 8px #22c55e}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:14px;max-width:440px;width:100%;padding:18px}
+.receipt-box{background:#fff;color:#0f172a;border-radius:12px;padding:16px;font-family:system-ui,sans-serif;max-width:440px;margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.receipt-head{display:flex;align-items:center;gap:10px;border-bottom:2px dashed #cbd5e1;padding-bottom:10px;margin-bottom:10px}
+.receipt-logo{width:84px;height:48px;position:relative;flex:0 0 auto}
+.receipt-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#e2e8f0;color:#0f172a}
+.sig-line{margin-top:26px;padding-top:6px;border-top:1px solid #0f172a;width:190px;font-size:12px;font-weight:700;color:#0f172a}
+.receipt-thanks{margin-top:12px;padding-top:8px;border-top:1px dashed #cbd5e1;text-align:center;font-size:12px;font-weight:700;color:#0f172a;line-height:1.45}
+.tbl-wrap{overflow-x:auto}
+#lorryMapCanvas{height:330px;width:100%;border-radius:12px;border:1px solid var(--border);background:#0b1324;z-index:1}
+@media print{
+  html,body{background:#fff !important;color:#000 !important;margin:0 !important;padding:0 !important}
+  header,nav,main,.modal-backdrop{display:none !important}
+  #printArea{display:block !important;visibility:visible !important;position:static !important;width:100% !important;background:#fff !important;color:#000 !important;padding:0 !important;margin:0 !important}
+  #printArea *{visibility:visible !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .receipt-box{max-width:100% !important;width:100% !important;box-shadow:none !important;border-radius:0 !important;padding:8px !important}
+}
+</style>
 </head>
 <body>
 <template id="ktiLogoSvgTpl">
-  <svg viewBox="0 0 64 64" width="48" height="48" aria-label="KTI">
-    <circle cx="32" cy="32" r="30" fill="#0f172a"/>
-    <text x="32" y="39" text-anchor="middle" fill="#38bdf8" font-size="18" font-weight="800">KTI</text>
+  <svg viewBox="0 0 220 110" aria-label="KTI FOOD PRODUCT">
+    <polygon points="0,55 48,26 48,84" fill="#facc15"/>
+    <polygon points="220,55 172,26 172,84" fill="#facc15"/>
+    <polygon points="110,6 186,55 110,104 34,55" fill="#dc2626"/>
+    <text x="110" y="62" text-anchor="middle" fill="#facc15" font-family="Arial Black,Impact,sans-serif" font-size="38" font-weight="900">KTi</text>
+    <text x="110" y="83" text-anchor="middle" fill="#facc15" font-family="Arial,sans-serif" font-size="14" font-weight="800" letter-spacing="1.5">FOODS</text>
   </svg>
 </template>
-
 <header>
   <div class="brand">
-    <div class="brand-logo" id="headerLogoBox"></div>
-    <div>
-      <strong>KTI FOOD PRODUCT</strong>
-      <div class="muted">ERP &amp; Distribution</div>
+    <div class="brand-logo" id="headerLogoBox" title="KTI FOOD PRODUCT">
+      <img id="customLogoImg" src="logo.png" alt="KTI FOOD PRODUCT Logo" onload="this.style.display='block'" onerror="this.remove()">
     </div>
-    <span class="badge" id="syncBadge">Local Mode</span>
-    <span class="msg" id="statusMsg"></span>
+    <div class="brand-text">
+      <h1 id="appHeaderTitle">KTI FOOD PRODUCT ERP</h1>
+      <div class="brand-sub">Production, Lorry &amp; Cloud Sync</div>
+    </div>
   </div>
-  <nav id="mainNavTabs">
-    <button type="button" class="tab-btn active" data-tab="production">Production</button>
-    <button type="button" class="tab-btn" data-tab="inventory">Inventory</button>
-    <button type="button" class="tab-btn" data-tab="costs">Costs &amp; Profit</button>
-    <button type="button" class="tab-btn" data-tab="lorry">Lorry Load</button>
-    <button type="button" class="tab-btn" data-tab="mobile">Mobile &amp; GPS</button>
-  </nav>
-  <div class="row" style="margin:0">
-    <button type="button" class="sm" onclick="exportCSV()">CSV</button>
-    <button type="button" class="sm" onclick="backupJSON()">Backup</button>
-    <label class="badge" style="cursor:pointer">Restore <input type="file" accept="application/json" style="display:none" onchange="restoreJSON(event)"></label>
+  <div class="toolbar">
+    <span id="syncBadge" class="muted">Local Mode</span>
+    <button id="btnExport" type="button" onclick="exportCSV()">Export CSV</button>
+    <button id="btnBackup" type="button" class="primary" onclick="backupJSON()">Backup</button>
+    <button id="btnRestore" type="button" onclick="restoreFileInput.click()">Restore</button>
+    <input id="restoreFileInput" type="file" accept=".json,application/json" style="display:none" onchange="restoreJSON(event)">
   </div>
 </header>
-
+<nav class="tabs" id="mainNavTabs">
+  <button type="button" class="tab-btn active" data-tab="production">1. Production &amp; Storage</button>
+  <button type="button" class="tab-btn" data-tab="recipes">2. Ingredients &amp; Recipes</button>
+  <button type="button" class="tab-btn" data-tab="costs">3. Costs, Calendar &amp; Profit</button>
+  <button type="button" class="tab-btn" data-tab="lorry">4. Lorry Loading &amp; Returns</button>
+  <button type="button" class="tab-btn" data-tab="mobile">5. Mobile &amp; Security</button>
+</nav>
 <main>
+  <div id="statusMsg" class="msg"></div>
+
   <section id="production" class="tab-panel active">
-    <div class="grid-2">
-      <div class="card">
-        <h2>Daily Production Entry</h2>
-        <div class="row">
-          <label>Date <input type="date" id="prodDate" data-auto-date="1"></label>
-          <button type="button" class="success" onclick="saveProduction()">Record Production</button>
-        </div>
-        <div class="tbl-wrap"><table><thead><tr><th>Product</th><th class="num">Main Storage</th><th class="num">Produced Qty</th></tr></thead><tbody id="prodEntryBody"></tbody></table></div>
-      </div>
-      <div class="card">
-        <h2>Production History Search</h2>
-        <div class="row"><label>Date <input type="date" id="searchDate" data-auto-date="1" onchange="renderDateSearch()"></label></div>
-        <table><thead><tr><th>Product</th><th class="num">Qty</th></tr></thead><tbody id="dateSearchBody"></tbody></table>
-        <h3 style="margin-top:14px">Recent Logs</h3>
-        <div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Product</th><th class="num">Qty</th><th class="num">Ing Cost</th><th>Action</th></tr></thead><tbody id="prodLogBody"></tbody></table></div>
-      </div>
+    <div class="card">
+      <h2>Record Today's Production</h2>
+      <div class="row"><label>Date <input type="date" id="prodDate" data-auto-date="1"></label><span class="muted">Deducts ingredients, records cost, adds to Main Storage.</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Product</th><th class="num">Main Storage</th><th class="num">Produced Qty</th></tr></thead><tbody id="prodEntryBody"></tbody></table></div>
+      <div class="row" style="margin-top:10px"><button type="button" class="primary" onclick="saveProduction()">Save Production</button></div>
     </div>
     <div class="card">
-      <h2>All Products &amp; Main Storage</h2>
-      <div class="tbl-wrap"><table><thead><tr><th>Product</th><th class="num">Price</th><th class="num">Total Produced</th><th class="num">Main Storage</th><th>Action</th></tr></thead><tbody id="fullProductsBody"></tbody></table></div>
+      <h2>Full Products &amp; Main Storage (Password Protected)</h2>
+      <div class="tbl-wrap"><table><thead><tr><th>Product</th><th class="num">Price (Rs.)</th><th class="num">Total Produced</th><th class="num">Main Storage</th><th>Action</th></tr></thead><tbody id="fullProductsBody"></tbody></table></div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><h2>Search Produced by Date</h2><div class="row"><label>Date <input type="date" id="searchDate" data-auto-date="1" onchange="renderDateSearch()"></label></div><table><thead><tr><th>Product</th><th class="num">Qty</th></tr></thead><tbody id="dateSearchBody"></tbody></table></div>
+      <div class="card"><h2>Recent Production Logs</h2><table><thead><tr><th>Date</th><th>Product</th><th class="num">Qty</th><th class="num">Cost</th><th>Action</th></tr></thead><tbody id="prodLogBody"></tbody></table></div>
     </div>
   </section>
 
-  <section id="inventory" class="tab-panel">
+  <section id="recipes" class="tab-panel">
     <div class="grid-2">
       <div class="card">
-        <h2>Raw Ingredients</h2>
+        <h2>Raw Ingredients Stock &amp; Price</h2>
         <div class="row">
-          <input id="newIngName" placeholder="Ingredient name">
-          <select id="newIngUnitSelect" onchange="toggleCustomUnit()">
-            <option value="kg">kg</option>
-            <option value="g">g</option>
-            <option value="L">L</option>
-            <option value="ml">ml</option>
-            <option value="pcs">pcs</option>
-            <option value="none">none</option>
-            <option value="custom">custom</option>
-          </select>
-          <span id="customUnitWrap" style="display:none"><input id="newIngUnit" placeholder="Unit" style="width:75px"></span>
-          <input id="newIngQty" type="number" step="any" placeholder="Qty" style="width:80px">
-          <input id="newIngPrice" type="number" step="any" placeholder="Price/Unit" style="width:95px">
-          <input id="newIngLimit" type="number" step="any" placeholder="Low Limit" style="width:90px">
-          <button type="button" class="primary" onclick="addOrTopUpIng()">Save</button>
+          <label>Name <input id="newIngName" placeholder="Sugar / Cups"></label>
+          <label>Unit Type
+            <select id="newIngUnitSelect" onchange="toggleCustomUnit()">
+              <option value="kg">kg</option><option value="g">g</option><option value="cups">cups</option>
+              <option value="pcs">pcs</option><option value="ml">ml</option><option value="pkt">pkt</option>
+              <option value="none">No unit (-)</option><option value="custom">Custom...</option>
+            </select>
+          </label>
+          <label id="customUnitWrap" style="display:none">Custom <input id="newIngUnit" style="width:90px"></label>
+          <label>Add Qty <input id="newIngQty" type="number" step="any" style="width:80px"></label>
+          <label>Price/Unit <input id="newIngPrice" type="number" step="any" style="width:90px"></label>
+          <label>Low Limit <input id="newIngLimit" type="number" step="any" style="width:80px" placeholder="0"></label>
+          <button type="button" class="primary" onclick="addOrTopUpIng()">Add / Update</button>
         </div>
-        <div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Unit</th><th class="num">Stock</th><th class="num">Price</th><th class="num">Limit</th><th>Action</th></tr></thead><tbody id="rawStockBody"></tbody></table></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Ingredient</th><th>Unit</th><th class="num">Stock</th><th class="num">Price</th><th class="num">Limit</th><th>Action</th></tr></thead><tbody id="rawStockBody"></tbody></table></div>
       </div>
-
       <div class="card">
-        <h2>Products &amp; Recipes</h2>
+        <h2>Products &amp; Prices</h2>
         <div class="row">
-          <input id="newProdName" placeholder="New product name">
-          <input id="newProdPrice" type="number" step="any" placeholder="Price (Rs.)" style="width:110px">
+          <input id="newProdName" placeholder="New product (e.g. Yoghurt)">
+          <input id="newProdPrice" type="number" step="any" min="0" placeholder="Price (Rs.)" style="width:110px">
           <button type="button" class="primary" onclick="addProd()">Add Product</button>
         </div>
         <div class="tbl-wrap" style="margin-bottom:10px"><table><thead><tr><th>Product</th><th class="num">Price (Rs.)</th><th>Action</th></tr></thead><tbody id="prodPricesBody"></tbody></table></div>
